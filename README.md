@@ -13,6 +13,8 @@ Antimatter, Aetherald, Auronyx, Feralyth, Fluxite, Mystralite, Nebulazul and Voi
 
 You start by upgrading netherite gear to Antimatter with the Antimatter Upgrade Template, then branch into the other variants using the Tool and Armor Upgrade Templates together with ore and gem blocks. There's also an Antimatter Elytra.
 
+Scythes take Sharpness, Smite, Bane of Arthropods, Knockback, Looting, Unbreaking and Mending from enchanted books in an anvil. The enchanting table does not enchant them.
+
 ### The Magic Wand
 Charging now draws a spinning magic circle under you and hovering circles above and behind you that grow with the charge: a tunnel of rings with a crown for Ember Lance, a wide fan of lances for Frost Burst, orbiting circles for Life Bloom. When the charge is full the circles spin faster for a moment and sparks rise. On release the beams leave the circles, each spell ends in its own particle explosion, and the circles fade out slowly. Nothing destroys blocks. The hovering circles are best seen in third person.
 
