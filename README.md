@@ -32,6 +32,7 @@ Charge level scales range, damage, radius and effect duration, so a full charge 
 - **Pull** — drags the target toward you on hit.
 
 - **Elytra Boost** — treasure enchantment for both elytras (levels I-III). Press the keybind (default R, rebindable under Bully) while gliding for a free firework boost: flight duration 1/2/3, cooldown 60/45/30 s. Found only in End City treasure and Ancient City chests, never from villagers or the enchanting table.
+- **Crossbow** — vanilla Flame, Infinity and Power now work on crossbows. Apply them with an enchanted book in the anvil; the enchanting table never offers them, but randomly enchanted loot can carry them. Punch stays bow-only.
 
 ### Grievous Wounds and sword coatings
 **Grievous Wounds** is a status effect that shuts off healing and regeneration, golden apples included. You brew it with a Rosarium Crystal and it comes in the usual forms: normal, long and strong, as a drinking, splash and lingering potion, and on tipped arrows. A honey bottle clears it if you get hit with it.
