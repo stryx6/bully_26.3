@@ -22,6 +22,28 @@ public final class ModSounds {
 	public static final SoundEvent MUSIC_DISC_SILVERROAD = register(MUSIC_DISC_SILVERROAD_ID);
 	public static final Identifier MUSIC_DISC_UNDERTALE_ID = Identifier.fromNamespaceAndPath(Bully.MOD_ID, "music_disc.undertale");
 	public static final SoundEvent MUSIC_DISC_UNDERTALE = register(MUSIC_DISC_UNDERTALE_ID);
+	public static final SoundEvent EMBER_CAST = register(Identifier.fromNamespaceAndPath(Bully.MOD_ID, "spell.ember_cast"));
+	public static final SoundEvent EMBER_IMPACT = register(Identifier.fromNamespaceAndPath(Bully.MOD_ID, "spell.ember_impact"));
+	public static final SoundEvent FROST_CAST = register(Identifier.fromNamespaceAndPath(Bully.MOD_ID, "spell.frost_cast"));
+	public static final SoundEvent FROST_SHATTER = register(Identifier.fromNamespaceAndPath(Bully.MOD_ID, "spell.frost_shatter"));
+	public static final SoundEvent BLOOM_CAST = register(Identifier.fromNamespaceAndPath(Bully.MOD_ID, "spell.bloom_cast"));
+	public static final SoundEvent BLOOM_CHIME = register(Identifier.fromNamespaceAndPath(Bully.MOD_ID, "spell.bloom_chime"));
+	public static final SoundEvent STORM_CAST = register(Identifier.fromNamespaceAndPath(Bully.MOD_ID, "spell.storm_cast"));
+	public static final SoundEvent STORM_STRIKE = register(Identifier.fromNamespaceAndPath(Bully.MOD_ID, "spell.storm_strike"));
+	public static final SoundEvent HOLE_OPEN = register(Identifier.fromNamespaceAndPath(Bully.MOD_ID, "spell.hole_open"));
+	public static final SoundEvent HOLE_COLLAPSE = register(Identifier.fromNamespaceAndPath(Bully.MOD_ID, "spell.hole_collapse"));
+	public static final SoundEvent SHADOW_OUT = register(Identifier.fromNamespaceAndPath(Bully.MOD_ID, "spell.shadow_out"));
+	public static final SoundEvent SHADOW_IN = register(Identifier.fromNamespaceAndPath(Bully.MOD_ID, "spell.shadow_in"));
+
+	/** Every mod sound by key, for /bully sound. */
+	public static final java.util.Map<String, SoundEvent> ALL = new java.util.LinkedHashMap<>();
+
+	public static final SoundEvent SHOCKWAVE = fx("fx.shockwave");
+	private static SoundEvent fx(String key) {
+		SoundEvent e = register(Identifier.fromNamespaceAndPath(Bully.MOD_ID, key));
+		ALL.put(key, e);
+		return e;
+	}
 
 	private ModSounds() {
 	}

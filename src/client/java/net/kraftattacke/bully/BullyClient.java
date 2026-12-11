@@ -19,6 +19,7 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.kraftattacke.bully.client.BurningShieldParticle;
+import net.kraftattacke.bully.ModParticles;
 import net.kraftattacke.bully.client.MagicWandVisuals;
 
 public class BullyClient implements ClientModInitializer {
@@ -27,7 +28,20 @@ public class BullyClient implements ClientModInitializer {
 		net.kraftattacke.bully.client.UtilityMenuClient.register();
 		net.kraftattacke.bully.client.PortableClient.register();
 		BurningShieldParticle.registerFactory();
+		net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(ModParticles.GOLD_FLAME, net.minecraft.client.particle.FlameParticle.Provider::new);
+		net.kraftattacke.bully.client.PixParticle.registerFactory();
+		net.kraftattacke.bully.client.PixelFx.register();
+		net.kraftattacke.bully.client.GeoFx.register();
+		net.kraftattacke.bully.client.StripParticle.register();
 		MagicWandVisuals.register();
+		net.kraftattacke.bully.client.SpellFx.register();
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(net.kraftattacke.bully.entity.EmberBoltEntity.TYPE, net.kraftattacke.bully.client.EmberBoltRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(net.kraftattacke.bully.entity.SpellFxEntity.TYPE, net.kraftattacke.bully.client.SpellFxRenderer::new);
+		net.kraftattacke.bully.client.ThornedHuskRenderer.register();
+		net.kraftattacke.bully.client.FangRavagerRenderer.register();
+		net.kraftattacke.bully.client.CrownedBruteRenderer.register();
+		net.kraftattacke.bully.client.SculkGolemRenderer.register();
+		net.kraftattacke.bully.client.RiftShulkerRenderer.register();
 
 		net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents.MODIFY_OUTPUT_ALL.register((group, entries) -> {
 			java.util.function.Predicate<ItemStack> emptyBook = stack -> stack.is(Items.ENCHANTED_BOOK)
@@ -43,6 +57,19 @@ public class BullyClient implements ClientModInitializer {
 				if (client.player != null && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(net.kraftattacke.bully.enchantment.ElytraBoostPayload.TYPE)) {
 					net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new net.kraftattacke.bully.enchantment.ElytraBoostPayload());
 				}
+			}
+		});
+
+		var wheelKey = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(new net.minecraft.client.KeyMapping(
+				"key.bully.wand_wheel", com.mojang.blaze3d.platform.InputConstants.KEY_LALT, net.kraftattacke.bully.client.UtilityMenuClient.BULLY_CATEGORY));
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			if (client.player == null || client.gui.screen() != null || !wheelKey.isDown()) {
+				return;
+			}
+			ItemStack wand = client.player.getMainHandItem().getItem() instanceof net.kraftattacke.bully.item.MagicWandItem ? client.player.getMainHandItem() : client.player.getOffhandItem();
+			var ids = net.kraftattacke.bully.item.MagicWandItem.availableModeIds(wand);
+			if (wand.getItem() instanceof net.kraftattacke.bully.item.MagicWandItem && ids.size() > 1) {
+				client.gui.setScreen(new net.kraftattacke.bully.client.WandWheelScreen(wheelKey, ids, net.kraftattacke.bully.item.MagicWandItem.getModeId(wand)));
 			}
 		});
 
@@ -99,3 +126,5 @@ public class BullyClient implements ClientModInitializer {
 		return value == (long) value ? Long.toString((long) value) : String.format(Locale.ROOT, "%.1f", value);
 	}
 }
+
+

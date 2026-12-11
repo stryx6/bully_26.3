@@ -1,0 +1,58 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bully:fang_armor_trim_smithing_template"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:saddle"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            { "type": "minecraft:set_count", "count": { "type": "minecraft:uniform", "max": 4, "min": 1 } },
+            { "type": "minecraft:enchanted_count_increase", "count": { "type": "minecraft:uniform", "max": 1.0, "min": 0.0 }, "enchantment": "minecraft:looting" }
+          ],
+          "name": "minecraft:bone"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            { "type": "minecraft:set_count", "count": { "type": "minecraft:uniform", "max": 4, "min": 3 } }
+          ],
+          "name": "bully:fang_amber"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bully:fang_rune"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "bully:entities/fang_ravager"
+}

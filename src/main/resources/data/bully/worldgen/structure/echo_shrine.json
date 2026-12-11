@@ -1,0 +1,7 @@
+{
+  "type": "bully:echo_shrine",
+  "biomes": "#bully:has_structure/echo_shrine",
+  "spawn_overrides": {},
+  "step": "underground_structures",
+  "terrain_adaptation": "none"
+}

@@ -1,6 +1,6 @@
 {
     "type":  "minecraft:smithing_transform",
-    "addition":  "minecraft:lapis_block",
+    "addition":  "bully:echo_core",
     "base":  "#bully:upgrade_targets/azurith_chestplate",
     "result":  {
                    "id":  "bully:azurith_chestplate"

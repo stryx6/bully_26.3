@@ -162,6 +162,20 @@ public final class ModItems {
 					.fireResistant()
 	);
 
+	// Dropped by the five trim mini-elites: one needed per ingot and per antimatter upgrade of its tier.
+	public static final Item THORN_HEART = register("thorn_heart", Item::new, new Item.Properties());
+	public static final Item FANG_AMBER = register("fang_amber", Item::new, new Item.Properties());
+	public static final Item CROWN_INGOT = register("crown_ingot", Item::new, new Item.Properties());
+	public static final Item ECHO_CORE = register("echo_core", Item::new, new Item.Properties());
+	public static final Item RIFT_CRYSTAL = register("rift_crystal", Item::new, new Item.Properties());
+
+	// Wand runes, applied to the Magic Wand in the anvil (see WandRunes).
+	public static final Item CROWN_RUNE = register("crown_rune", Item::new, new Item.Properties().rarity(Rarity.RARE));
+	public static final Item FANG_RUNE = register("fang_rune", Item::new, new Item.Properties().rarity(Rarity.RARE));
+	public static final Item THORN_RUNE = register("thorn_rune", Item::new, new Item.Properties().rarity(Rarity.RARE));
+	public static final Item ECHO_RUNE = register("echo_rune", Item::new, new Item.Properties().rarity(Rarity.RARE));
+	public static final Item RIFT_RUNE = register("rift_rune", Item::new, new Item.Properties().rarity(Rarity.RARE));
+
 	public static final Item LARGE_STICK = register(
 			"large_stick",
 			Item::new,

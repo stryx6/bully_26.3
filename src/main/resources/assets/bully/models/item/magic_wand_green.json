@@ -87,6 +87,11 @@
 		}
 	],
 	"display": {
+		"on_shelf": {
+			"rotation": [0, 0, 0],
+			"translation": [2.74, -2.23, 2.4],
+			"scale": [0.343, 0.343, 0.343]
+		},
 		"thirdperson_righthand": {
 			"rotation": [0, 90, 0],
 			"translation": [7, -4.5, -5.75]

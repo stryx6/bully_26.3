@@ -48,6 +48,16 @@ Hold **Alt** with the wand in hand to open the spell wheel, a honeycomb of hexag
 
 Charge level scales range, damage, radius and effect duration, so a full charge hits a lot harder than a tap.
 
+### Wand runes
+
+Runes are applied to the Magic Wand in an anvil for 1 level. All 5 can be on one wand. The anvil refuses a rune the wand already has. Applied runes are listed in the tooltip.
+
+- **Crown rune**: Ember Lance pierces up to 2 more enemies.
+- **Fang rune**: Frost Burst freezes for 3 s, blocks jumping and knocks back harder.
+- **Thorn rune**: allies healed by Life Bloom reflect 3 damage to melee attackers for 5 s.
+- **Echo rune**: Black Hole gives Darkness inside the pull and does 25 % more collapse damage.
+- **Rift rune**: cast Shadow Step again within 3 s to return to where you started.
+
 ### Enchantments
 - **Hunger Leech** — a sword enchantment that drains hunger and saturation from whoever you hit, more per level.
 - **Mace Guard** — armor enchantment that cuts the mace's fall-damage bonus. It counts all four armor pieces, so a full set holds up against a mace slam from a long fall.
@@ -67,17 +77,14 @@ Charge level scales range, damage, radius and effect duration, so a full charge 
 ### Armor trims
 Five custom trim patterns — Echo, Rift, Crown, Fang and Thorn — applied with their smithing templates, plus Rosarium Crystal as a trim material.
 
-Echo and Rift are crafted from an Empty Trim Template surrounded by their theme blocks and give 4:
-
-| Trim | Surround | Accent |
-|---|---|---|
-| Echo | Sculk | Echo Shard |
-| Rift | Crying Obsidian | Ender Pearl |
-
 **Finding templates.** Templates are moving from crafting to exploration, one trim at a time:
-- **Thorn** — the **Thorn Grove**, a small ruin in the desert: an old well in a ring of cacti, with one chest and one barrel. It is guarded by the **Thorned Husk**, a husk grown through with cactus. It hits back with thorn damage when you strike it in melee, and its blows slow you. It always drops the Thorn template. Ordinary husks anywhere drop it rarely (1 %).
-- **Fang** — the **Giant Skull**, the bleached skull of a huge horned beast half sunk in the badlands, with curled horns, deep eye sockets and a few cacti around it. It is made of bone, smooth quartz and calcite, and its open jaw is lined with dripstone teeth. Inside the cranium wait one chest and one barrel, and the **Fang Ravager** (150 health) lairs right there. Its warm badlands hide carries ribs that wrap over the back into its spine and bone bands on the legs, and never joins raids. Its bite inflicts Grievous Wounds I for 8 seconds. It always drops the Fang template. Ordinary ravagers drop it rarely (1 %).
-- **Crown** — the **Ruined Throne Hall**, a crumbling hall of polished blackstone and gold in the Nether, with a red carpet leading up to a gilded throne, one chest and one barrel. Two piglin guards stand by the throne, and on it sits the **Crowned Brute** (100 health), a gold-crowned piglin brute that never zombifies. Its first hit triggers **Royal Command**: nearby piglins turn on the attacker with Strength I for 30 seconds. It always drops the Crown template. Ordinary piglin brutes drop it rarely (1 %). From outside the hall is a fallen fortress: three broken towers of different heights, slanted buttresses, a collapsed side room, a stepped gable over the door and a ragged ring of rubble. It keeps the surrounding rock instead of cutting out a box.
+- **Thorn** — the **Thorn Grove**, a small ruin in the desert: an old well in a ring of cacti, with one chest and one barrel. It is guarded by the **Thorned Husk**, a husk grown through with cactus. It hits back with thorn damage when you strike it in melee, and its blows slow you. It always drops the Thorn template. Ordinary husks anywhere drop it rarely (1 %). The Thorned Husk drops 3-4 Thorn Hearts and exactly 1 Thorn rune.
+- **Fang** — the **Giant Skull**, the bleached skull of a huge horned beast half sunk in the badlands, with curled horns, deep eye sockets and a few cacti around it. It is made of bone, smooth quartz and calcite, and its open jaw is lined with dripstone teeth. Inside the cranium wait one chest and one barrel, and the **Fang Ravager** (150 health) lairs right there. Its warm badlands hide carries ribs that wrap over the back into its spine and bone bands on the legs, and never joins raids. Its bite inflicts Grievous Wounds I for 8 seconds. It always drops the Fang template. Ordinary ravagers drop it rarely (1 %). The Fang Ravager drops 3-4 Fang Ambers and exactly 1 Fang rune.
+- **Crown** — the **Ruined Throne Hall**, a crumbling hall of polished blackstone and gold in the Nether, with a red carpet leading up to a gilded throne, one chest and one barrel. Two piglin guards stand by the throne, and on it sits the **Crowned Brute** (100 health), a gold-crowned piglin brute that never zombifies. Its first hit triggers **Royal Command**: nearby piglins turn on the attacker with Strength I for 30 seconds. It always drops the Crown template. Ordinary piglin brutes drop it rarely (1 %). From outside the hall is a fallen fortress: three broken towers of different heights, slanted buttresses, a collapsed side room, a stepped gable over the door and a ragged ring of rubble. It keeps the surrounding rock instead of cutting out a box. The Crowned Brute drops 3-4 Crown Ingots and exactly 1 Crown rune.
+- **Echo** — the **Echo Shrine**, a ruined altar sanctum in open cave rooms at roughly Ancient City depth (floor between Y -58 and -40). It has a stepped oval podium with a tuff altar and a sculk catalyst, a curved deepslate wall behind it with soul lanterns, and a path leading up. Its sculk shriekers only give Darkness and never summon a warden, and one chest and one barrel sit inside. Within about 24 blocks of the altar the area becomes real **deep dark** biome. The **Sculk Golem** (120 health, an iron golem the sculk grew over) guards it and hunts players. Its **Echo Slam** hits twice, one second apart: 3 hearts and Darkness for 10 seconds to everyone within 7 blocks who is standing on the ground (jump to avoid it). It always drops the Echo template. Only iron golems that came with a village and are killed by a player drop it rarely (1 %); golems you built or that villagers summoned never do. Echo is no longer craftable. The Sculk Golem drops 3-4 Echo Cores and exactly 1 Echo rune.
+- **Rift** — the **Rift Scar**, a meteor impact crater carved into the large outer End islands, about 31 blocks across and 8 deep. It is ringed by 11 inward-leaning obsidian spikes with crying obsidian tips. Rays of thrown rock run outward, and a cracked meteor is half buried at the bottom. On the meteor stands a purpur altar, and the **Rift Shulker** sits on it (60 health, 4 armor). It fires faster than a normal shulker, and its bullets do not cause Levitation. Instead they blink you up to 16 blocks away, like a chorus fruit. It always drops the Rift template, and one chest is half buried in the crater wall. Vanilla shulkers drop the Rift template with a 1 % chance when killed by a player. The Rift Shulker drops 3-4 Rift Crystals and exactly 1 Rift rune.
+
+Vanilla husks (Thorn Heart), ravagers (Fang Amber), piglin brutes (Crown Ingot), shulkers (Rift Crystal) and iron golems that spawned in villages (Echo Core) drop their material with a 2 % chance when a player kills them.
 
 Structure chests (Sky Ruins, Giant Skull, Thorn Grove, Throne Hall) hold mostly everyday items, each stack kept together in one slot instead of being scattered as singles, with plenty of empty slots, a little treasure, and only a small chance of something rare.
 
@@ -87,6 +94,7 @@ Eight collectible music discs, and a new villager profession — the **Discograp
 ### Fallen Seraph (boss)
 The Fallen Seraph waits in the arena of the Sky Ruins. Right-click the altar there to summon it (ops can also use `/bully summon_seraph`). Until then the bow is shown on the altar like a dropped item that always turns its front to you. The fight has three phases, and its winged gold boss bar, with the name "Vaelith" in its top plate, shows which one you're in: white wings in phase 1, wider wings and a glowing halo in phase 2, black wings with red tips and cracks in phase 3. When you land a hit, the lost health stays visible for a moment as a pale trail before the bar catches up.
 - Achievements: a new **Bully** tab tracks finding the Sky Ruins, summoning Vaelith and defeating it, plus two hidden challenges.
+- Smoother animation: the boss now blends between its moves instead of snapping, and the big impacts (dive landing, collapse, judgment, nova, phase change) shake the camera (can be turned off in the Visuals config).
 - Scythe combos that branch depending on where you stand: step sideways and it follows with a backhand, back off and it leaps after you.
 - Halo Scales: shields that stay up for 8 seconds. Break them before its sword lands, or you lose your sword and are stunned.
 - Feather Reflection, Judgement Chain, a light cage, wing sweeps, feather waves, a nova and a blade storm.

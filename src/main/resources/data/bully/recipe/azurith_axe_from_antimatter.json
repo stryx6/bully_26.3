@@ -2,7 +2,7 @@
     "type":  "minecraft:smithing_transform",
     "template":  "bully:tool_upgrade_smithing_template",
     "base":  "#bully:upgrade_targets/azurith_axe",
-    "addition":  "minecraft:lapis_block",
+    "addition":  "bully:echo_core",
     "result":  {
                    "id":  "bully:azurith_axe"
                }

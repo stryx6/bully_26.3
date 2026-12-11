@@ -11,6 +11,10 @@ base {
 }
 
 repositories {
+	exclusiveContent {
+		forRepository { maven { url = "https://api.modrinth.com/maven" } }
+		filter { includeGroup "maven.modrinth" }
+	}
 	// Add repositories to retrieve artifacts from in here.
 	// You should only use this when depending on other mods because
 	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
@@ -47,6 +51,11 @@ dependencies {
 	// ModMenu + Cloth Config are compile-only; jars are committed in libs/ so CI can build; runtime copies live in run/mods.
 	clientCompileOnly files("libs/modmenu-21.0.0.jar")
 	clientCompileOnly files("libs/cloth-config-26.3.158.jar")
+
+	// GeckoLib 5.5.7 (MIT) animates the spell effects; bundled via jar-in-jar.
+	implementation "maven.modrinth:geckolib:kSxHvs99"
+	include "maven.modrinth:geckolib:kSxHvs99"
+
 }
 
 sourceSets {
@@ -200,3 +209,154 @@ publishing {
 		// retrieving dependencies.
 	}
 }
+
+// Opt-in Fang Ravager + Giant Skull check: .\gradlew.bat runClientGameTest -PfangRavager
+def fangRavager = providers.gradleProperty("fangRavager").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("fangRavager", fangRavager)
+	if (fangRavager) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.FangRavagerGameTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in Thorned Husk + Thorn Grove check: .\gradlew.bat runClientGameTest -PthornHusk
+def thornHusk = providers.gradleProperty("thornHusk").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("thornHusk", thornHusk)
+	if (thornHusk) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.ThornedHuskGameTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in Sculk Golem + Echo Shrine check: .\gradlew.bat runClientGameTest -PsculkGolem
+def sculkGolem = providers.gradleProperty("sculkGolem").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("sculkGolem", sculkGolem)
+	if (sculkGolem) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.SculkGolemGameTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in check of the elite drops, tier recipes, wand runes and their spell effects: .\gradlew.bat runClientGameTest -PeliteLinks
+def eliteLinks = providers.gradleProperty("eliteLinks").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("eliteLinks", eliteLinks)
+	if (eliteLinks) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.EliteLinksGameTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in screenshots of the elite materials and wand runes (held, in item frames, rune wand) into the screenshots folder: .\gradlew.bat runClientGameTest -PeliteItemShots
+def eliteItemShots = providers.gradleProperty("eliteItemShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("eliteItemShots", eliteItemShots)
+	if (eliteItemShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.EliteItemShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in screenshots of the Sculk Golem model from all sides, vs an iron golem and in the Echo Shrine: .gradlew.bat runClientGameTest -PsculkGolemShots
+def sculkGolemShots = providers.gradleProperty("sculkGolemShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("sculkGolemShots", sculkGolemShots)
+	if (sculkGolemShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.SculkGolemShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in screenshots of the Echo Shrine from outside and inside: .\gradlew.bat runClientGameTest -PechoShrineShots
+def echoShrineShots = providers.gradleProperty("echoShrineShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("echoShrineShots", echoShrineShots)
+	if (echoShrineShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.EchoShrineShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in Rift Shulker + Rift Scar check: .\gradlew.bat runClientGameTest -PriftShulker
+def riftShulker = providers.gradleProperty("riftShulker").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("riftShulker", riftShulker)
+	if (riftShulker) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.RiftShulkerGameTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in screenshots of the Rift Shulker and the Rift Scar: .\gradlew.bat runClientGameTest -PriftShulkerShots
+def riftShulkerShots = providers.gradleProperty("riftShulkerShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("riftShulkerShots", riftShulkerShots)
+	if (riftShulkerShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.RiftShulkerShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in Crowned Brute + Ruined Throne Hall check: .\gradlew.bat runClientGameTest -PcrownBrute
+def crownBrute = providers.gradleProperty("crownBrute").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("crownBrute", crownBrute)
+	if (crownBrute) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.CrownedBruteGameTest"]'
+					: line
+			}
+		}
+	}
+}
+

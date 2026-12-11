@@ -26,6 +26,14 @@ public final class BullyConfig {
 	public MagicWand magicWand = new MagicWand();
 	public Features features = new Features();
 	public ElytraBoost elytraBoost = new ElytraBoost();
+	public Visuals visuals = new Visuals();
+
+	/** Client-only looks: each player's own config decides what they see, also on servers. */
+	public static final class Visuals {
+		/** Seconds the magic circles stay hanging in the air (pinned where you cast) after a wand cast. */
+		public float circleHoldSeconds = 1.5F;
+	}
+
 
 	/** Everything defaults to on; set one to false to make that content unobtainable (existing items stay but do nothing). */
 	public static final class Features {
@@ -76,16 +84,74 @@ public final class BullyConfig {
 		public int minChargeTicks = 10;
 		public int fullChargeTicks = 200;
 		public int chargeStepTicks = 20;
+		/** "enhanced" = improved spells + Storm, Black Hole, Shadow Step; "classic" = the original three spells exactly as before. */
+		public String spellSet = "enhanced";
+		public Enhanced enhanced = new Enhanced();
+		public Ascension ascension = new Ascension();
 		public EmberLance emberLance = new EmberLance();
 		public FrostBurst frostBurst = new FrostBurst();
 		public LifeBloom lifeBloom = new LifeBloom();
 	}
 
+	public static final class Enhanced {
+		// Ember Lance: impact shockwave pushes enemies away (particles only, never touches blocks)
+		public double emberBlastRadius = 3.5;
+		public double emberChargedBlastRadiusBonus = 2.5;
+		public double emberKnockback = 1.4;
+		// Elemental reactions: two different elements on the same enemy within the window trigger a bonus hit
+		public boolean reactionsEnabled = true;
+		public int reactionWindowTicks = 240;
+		public float reactionDamage = 12.0F;
+		// Frost Burst: frost field on the ground
+		public float frostFieldSeconds = 5.0F;
+		public float frostChargedFieldSecondsBonus = 3.0F;
+		public int frostFieldSlownessLevel = 2;
+		public float frostShatterDamage = 4.0F;
+		// Life Bloom: bloom zone that heals every second
+		public float bloomZoneSeconds = 5.0F;
+		public float bloomChargedZoneSecondsBonus = 3.0F;
+		public float bloomHealPerSecond = 2.0F;
+		public float bloomChargedHealPerSecondBonus = 2.0F;
+		public float bloomHostileDamagePerSecond = 1.5F;
+		// Storm (yellow)
+		public double stormRange = 30.0;
+		public double stormHitRadius = 3.5;
+		public double stormBaseRadius = 5.0;
+		public double stormChargedRadiusBonus = 3.0;
+		public int stormBaseStrikes = 8;
+		public int stormChargedStrikesBonus = 10;
+		public float stormStrikeDamage = 10.0F;
+		public float stormChargedStrikeDamageBonus = 12.0F;
+		public int stormStunTicks = 20;
+		public int stormCooldownTicks = 60;
+		// Black Hole (purple)
+		public double holeRange = 48.0;
+		public double holeBaseRadius = 6.0;
+		public double holeChargedRadiusBonus = 3.0;
+		public float holeSeconds = 5.0F;
+		public double holePullStrength = 0.30;
+		public double holeFlingSpeed = 1.8;
+		public float holeBaseDamage = 25.0F;
+		public float holeChargedDamageBonus = 30.0F;
+		public int holeCooldownTicks = 100;
+		// Shadow Step (black)
+		public double shadowMinDistance = 4.0;
+		public double shadowMaxDistance = 24.0;
+		public int shadowCooldownTicks = 15;
+	}
+
+	/** Bonuses of a wand upgraded with the Ascension template and a Halo Shard. */
+	public static final class Ascension {
+		public float damageMultiplier = 1.5F;
+		public float cooldownMultiplier = 0.7F;
+		public float durabilityMultiplier = 2.0F;
+	}
+
 	public static final class EmberLance {
 		public double baseRange = 40.0;
 		public double chargedRangeBonus = 20.0;
-		public float baseDamage = 10.0F;
-		public float chargedDamageBonus = 50.0F;
+		public float baseDamage = 12.0F;
+		public float chargedDamageBonus = 60.0F;
 		public float baseFireSeconds = 5.0F;
 		public float chargedFireSecondsBonus = 5.0F;
 		public int cooldownTicks = 10;
@@ -100,9 +166,9 @@ public final class BullyConfig {
 		public double chargedRangeBonus = 15.0;
 		public double baseRadius = 3.0;
 		public double chargedRadiusBonus = 3.0;
-		public float baseDamage = 6.0F;
-		public float chargedDamageBonus = 6.0F;
-		public int cooldownTicks = 30;
+		public float baseDamage = 8.0F;
+		public float chargedDamageBonus = 8.0F;
+		public int cooldownTicks = 24;
 		public float slownessSeconds = 5.0F;
 		public float chargedSlownessSecondsBonus = 25.0F;
 	}
@@ -116,9 +182,9 @@ public final class BullyConfig {
 		public float chargedSelfHealBonus = 5.0F;
 		public float allyHeal = 3.0F;
 		public float chargedAllyHealBonus = 3.0F;
-		public float hostileDamage = 3.0F;
-		public float chargedHostileDamageBonus = 3.0F;
-		public int cooldownTicks = 50;
+		public float hostileDamage = 4.0F;
+		public float chargedHostileDamageBonus = 4.0F;
+		public int cooldownTicks = 40;
 		public float saturationSeconds = 5.0F;
 		public float chargedSaturationSecondsBonus = 5.0F;
 		public float regenSeconds = 5.0F;

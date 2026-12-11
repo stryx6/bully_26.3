@@ -2,7 +2,7 @@
     "type":  "minecraft:smithing_transform",
     "template":  "bully:tool_upgrade_smithing_template",
     "base":  "#bully:upgrade_targets/ambrion_shovel",
-    "addition":  "minecraft:resin_bricks",
+    "addition":  "bully:fang_amber",
     "result":  {
                    "id":  "bully:ambrion_shovel"
                }

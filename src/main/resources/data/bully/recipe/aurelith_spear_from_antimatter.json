@@ -2,7 +2,7 @@
     "type":  "minecraft:smithing_transform",
     "template":  "bully:tool_upgrade_smithing_template",
     "base":  "#bully:upgrade_targets/aurelith_spear",
-    "addition":  "minecraft:gold_block",
+    "addition":  "bully:crown_ingot",
     "result":  {
                    "id":  "bully:aurelith_spear"
                }

@@ -1,6 +1,6 @@
 {
     "type":  "minecraft:smithing_transform",
-    "addition":  "minecraft:gold_block",
+    "addition":  "bully:crown_ingot",
     "base":  "#bully:upgrade_targets/aurelith_boots",
     "result":  {
                    "id":  "bully:aurelith_boots"

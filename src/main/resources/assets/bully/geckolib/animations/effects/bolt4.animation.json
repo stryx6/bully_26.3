@@ -1,0 +1,114 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"idle": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.75,
+			"bones": {
+				"trunk": {
+					"scale": {
+						"0.0": {
+							"vector": [1, 0.001, 1]
+						},
+						"0.05": {
+							"vector": [1, 1, 1],
+							"easing": "easeOutExpo"
+						},
+						"0.12": {
+							"vector": [0.3, 1, 0.3]
+						},
+						"0.18": {
+							"vector": [1.8, 1, 1.8]
+						},
+						"0.3": {
+							"vector": [0.6, 1, 0.6]
+						},
+						"0.38": {
+							"vector": [1.5, 1, 1.5]
+						},
+						"0.75": {
+							"vector": [0.001, 1, 0.001],
+							"easing": "easeInQuad"
+						}
+					}
+				},
+				"branch1": {
+					"scale": {
+						"0.0": {
+							"vector": [1, 0.001, 1]
+						},
+						"0.03": {
+							"vector": [1, 0.001, 1]
+						},
+						"0.1": {
+							"vector": [1, 1, 1],
+							"easing": "easeOutExpo"
+						},
+						"0.45": {
+							"vector": [0.5, 1, 0.5]
+						},
+						"0.6": {
+							"vector": [0.001, 1, 0.001],
+							"easing": "easeInQuad"
+						}
+					}
+				},
+				"branch2": {
+					"scale": {
+						"0.0": {
+							"vector": [1, 0.001, 1]
+						},
+						"0.06": {
+							"vector": [1, 0.001, 1]
+						},
+						"0.13": {
+							"vector": [1, 1, 1],
+							"easing": "easeOutExpo"
+						},
+						"0.49": {
+							"vector": [0.5, 1, 0.5]
+						},
+						"0.6": {
+							"vector": [0.001, 1, 0.001],
+							"easing": "easeInQuad"
+						}
+					}
+				},
+				"ring": {
+					"scale": {
+						"0.0": {
+							"vector": [0.001, 0.001, 0.001]
+						},
+						"0.05": {
+							"vector": [0.15, 0.15, 0.15]
+						},
+						"0.75": {
+							"vector": [1, 1, 1],
+							"easing": "easeOutCubic"
+						}
+					}
+				},
+				"flash": {
+					"scale": {
+						"0.0": {
+							"vector": [0.001, 0.001, 0.001]
+						},
+						"0.05": {
+							"vector": [2.4, 2.4, 2.4],
+							"easing": "easeOutExpo"
+						},
+						"0.45": {
+							"vector": [0.4, 0.4, 0.4],
+							"easing": "easeOutQuad"
+						},
+						"0.75": {
+							"vector": [0.001, 0.001, 0.001],
+							"easing": "easeInQuad"
+						}
+					}
+				}
+			}
+		}
+	},
+	"geckolib_format_version": 2
+}

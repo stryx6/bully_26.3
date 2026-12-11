@@ -3,10 +3,11 @@
   "category": "misc",
   "key": {
     "Y": "minecraft:emerald_block",
-    "C": "bully:antimatter"
+    "C": "bully:antimatter",
+    "D": "bully:thorn_heart"
   },
   "pattern": [
-    " Y ",
+    " D ",
     "YCY",
     " Y "
   ],

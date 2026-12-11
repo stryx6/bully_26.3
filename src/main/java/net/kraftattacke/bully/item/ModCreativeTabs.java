@@ -105,6 +105,16 @@ public final class ModCreativeTabs {
 	private static void addAntimatterSection(CreativeModeTab.Output output) {
 		output.accept(ModItems.ANTIMATTER);
 		output.accept(ModBlocks.ANTIMATTER_BLOCK);
+		output.accept(ModItems.THORN_HEART);
+		output.accept(ModItems.FANG_AMBER);
+		output.accept(ModItems.CROWN_INGOT);
+		output.accept(ModItems.ECHO_CORE);
+		output.accept(ModItems.RIFT_CRYSTAL);
+		output.accept(ModItems.CROWN_RUNE);
+		output.accept(ModItems.FANG_RUNE);
+		output.accept(ModItems.THORN_RUNE);
+		output.accept(ModItems.ECHO_RUNE);
+		output.accept(ModItems.RIFT_RUNE);
 		output.accept(ModItems.ROSARIUM_CRYSTAL);
 		output.accept(ModBlocks.ROSARIUM_CRYSTAL_BLOCK);
 		output.accept(ModItems.LARGE_STICK);

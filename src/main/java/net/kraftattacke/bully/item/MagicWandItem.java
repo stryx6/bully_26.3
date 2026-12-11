@@ -1,11 +1,13 @@
 package net.kraftattacke.bully.item;
 
+import net.kraftattacke.bully.ModSounds;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
 import net.kraftattacke.bully.Bully;
 import net.kraftattacke.bully.ModParticles;
+import net.kraftattacke.bully.config.BullyConfig;
 import net.kraftattacke.bully.effect.ModEffects;
 import net.kraftattacke.bully.network.MagicWandBeamPayload;
 import net.minecraft.ChatFormatting;
@@ -56,6 +58,8 @@ public class MagicWandItem extends Item {
 	private static final ResourceKey<DamageType> EMBER_LANCE_DAMAGE = damageType("magic_wand_ember_lance");
 	private static final ResourceKey<DamageType> FROST_BURST_DAMAGE = damageType("magic_wand_frost_burst");
 	private static final ResourceKey<DamageType> LIFE_BLOOM_DAMAGE = damageType("magic_wand_life_bloom");
+	private static final ResourceKey<DamageType> STORM_DAMAGE = damageType("magic_wand_storm");
+	private static final ResourceKey<DamageType> BLACK_HOLE_DAMAGE = damageType("magic_wand_black_hole");
 
 	// Spell tuning loaded from config/bully.json in applyConfig(); defaults match the original values.
 	private static int MIN_CHARGE_TICKS = 10;
@@ -177,7 +181,7 @@ public class MagicWandItem extends Item {
 		ItemStack stack = player.getItemInHand(hand);
 
 		if (player.isSecondaryUseActive()) {
-			SpellMode nextMode = getMode(stack).next();
+			SpellMode nextMode = getMode(stack).next(stack);
 			setMode(stack, nextMode);
 			player.getCooldowns().addCooldown(stack, 6);
 
@@ -220,15 +224,37 @@ public class MagicWandItem extends Item {
 		// Integer division keeps the selected values constant between 20-tick boundaries.
 		float steppedCharge = Math.max(0, Math.min(chargeTicks, FULL_CHARGE_TICKS) / CHARGE_STEP_TICKS)
 				/ (float) (FULL_CHARGE_TICKS / CHARGE_STEP_TICKS);
-		boolean cast = switch (mode) {
-			case RED -> castEmberLance(serverLevel, player, hand, charge, steppedCharge);
-			case BLUE -> castFrostBurst(serverLevel, player, hand, charge, steppedCharge);
-			case GREEN -> castLifeBloom(serverLevel, player, hand, charge, steppedCharge);
+		BullyConfig.Ascension asc = BullyConfig.get().magicWand.ascension;
+		boolean ascendedWand = ascended(stack);
+		castScale = ascendedWand ? asc.damageMultiplier : 1.0F;
+		WandRunes.startCast(stack);
+		boolean cast;
+		try {
+			cast = enhancedSpells() ? EnhancedSpells.cast(mode, serverLevel, player, hand, charge, steppedCharge) : switch (mode) {
+			case RED -> castEmberLance(serverLevel, player, hand, charge, steppedCharge, true);
+			case BLUE -> castFrostBurst(serverLevel, player, hand, charge, steppedCharge, true);
+			case GREEN -> castLifeBloom(serverLevel, player, hand, charge, steppedCharge, true);
+			default -> false;
 		};
+		} finally {
+			castScale = 1.0F;
+			WandRunes.endCast();
+		}
 
 		if (cast) {
-			stack.hurtAndBreak(1, player, livingEntity.getUsedItemHand());
-			player.getCooldowns().addCooldown(stack, cooldownTicks(mode));
+			// an ascended wand lasts longer (chance not to lose durability) and recharges faster
+			if (!ascendedWand || level.getRandom().nextFloat() < 1.0F / Math.max(1.0F, asc.durabilityMultiplier)) {
+				stack.hurtAndBreak(1, player, livingEntity.getUsedItemHand());
+			}
+			int cooldown = cooldownTicks(mode);
+			cooldown = ascendedWand ? Math.max(1, Math.round(cooldown * asc.cooldownMultiplier)) : cooldown;
+			if (WandRunes.riftWindowOpened) {
+				// Rift rune: the cooldown waits until the return window is over, so the recast is possible
+				WandRunes.riftWindowOpened = false;
+				WandRunes.cooldownAfterWindow(player, stack.copy(), cooldown);
+			} else {
+				player.getCooldowns().addCooldown(stack, cooldown);
+			}
 		}
 
 		return cast;
@@ -254,6 +280,7 @@ public class MagicWandItem extends Item {
 
 	@Override
 	public ItemUseAnimation getUseAnimation(ItemStack stack) {
+		// BOW gives the two-handed pose in third person; the client mixin FirstPersonHandsMixin removes the first-person stretch
 		return ItemUseAnimation.BOW;
 	}
 
@@ -261,6 +288,12 @@ public class MagicWandItem extends Item {
 	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag flag) {
 		SpellMode mode = getMode(stack);
 		tooltip.accept(Component.translatable("tooltip.bully.magic_wand.mode", Component.translatable(mode.translationKey()).withStyle(mode.formatting)).withStyle(ChatFormatting.GRAY));
+		if (ascended(stack)) {
+			tooltip.accept(Component.translatable("tooltip.bully.magic_wand.ascended").withStyle(ChatFormatting.GOLD));
+		}
+		for (String rune : WandRunes.runes(stack)) {
+			tooltip.accept(Component.translatable("tooltip.bully.wand_rune." + rune).withStyle(ChatFormatting.LIGHT_PURPLE));
+		}
 		tooltip.accept(Component.translatable("tooltip.bully.magic_wand.use").withStyle(ChatFormatting.DARK_GRAY));
 	}
 
@@ -280,16 +313,18 @@ public class MagicWandItem extends Item {
 		return 0xFF000000 | getMode(stack).particleColor;
 	}
 
-	private static boolean castEmberLance(ServerLevel level, Player player, InteractionHand hand, float charge, float steppedCharge) {
+	static boolean castEmberLance(ServerLevel level, Player player, InteractionHand hand, float charge, float steppedCharge, boolean particles) {
 		double range = EMBER_LANCE_BASE_RANGE + charge * EMBER_LANCE_CHARGED_RANGE_BONUS;
 		SpellTarget target = findTarget(level, player, range);
 		Vec3 origin = getWandParticleOrigin(player, hand);
+		if (particles) {
 		spawnBeam(level, origin, target.location(), SpellMode.RED);
 		spawnHelix(level, origin, target.location(), SpellMode.RED);
 		spawnPillar(level, target.location(), SpellMode.RED, 2.2 + charge * 2.0, 0.55);
 		spawnExplosion(level, target.location(), SpellMode.RED, charge);
 		spawnBurst(level, target.location(), SpellMode.RED, 24 + (int) (charge * 24), 0.16 + charge * 0.14);
 		level.sendParticles(ParticleTypes.FLAME, target.location().x, target.location().y + 0.2, target.location().z, 30 + (int) (charge * 30), 0.5, 0.4, 0.5, 0.12);
+		}
 		playCastSound(level, origin, target.location(), SpellMode.RED, charge);
 
 		if (target.entity() == null) {
@@ -298,28 +333,35 @@ public class MagicWandItem extends Item {
 
 		burnBlockingShield(level, target.entity(), charge);
 		DamageSource source = createDamageSource(level, SpellMode.RED, player);
-		target.entity().hurtServer(level, source, EMBER_LANCE_BASE_DAMAGE + steppedCharge * EMBER_LANCE_CHARGED_DAMAGE_BONUS);
+		target.entity().hurtServer(level, source, (EMBER_LANCE_BASE_DAMAGE + steppedCharge * EMBER_LANCE_CHARGED_DAMAGE_BONUS) * castScale);
 		target.entity().igniteForSeconds(EMBER_LANCE_BASE_FIRE_SECONDS + charge * EMBER_LANCE_CHARGED_FIRE_SECONDS_BONUS);
+		if (target.entity() instanceof LivingEntity struck) {
+			ElementalReactions.hit(level, player, struck, SpellMode.RED);
+		}
 
 		// Sparks jump to nearby enemies: a quarter of the damage and a short burn. Entities only, no blocks.
-		float splashDamage = (EMBER_LANCE_BASE_DAMAGE + steppedCharge * EMBER_LANCE_CHARGED_DAMAGE_BONUS) * 0.25F;
+		float splashDamage = (EMBER_LANCE_BASE_DAMAGE + steppedCharge * EMBER_LANCE_CHARGED_DAMAGE_BONUS) * 0.25F * castScale;
 		for (LivingEntity nearby : getLivingEntitiesAround(level, player, target.location(), 2.0 + charge * 2.0)) {
 			if (nearby != target.entity()) {
 				nearby.hurtServer(level, source, splashDamage);
 				nearby.igniteForSeconds(3.0F);
 			}
 		}
+		if (WandRunes.casting(WandRunes.CROWN) && target.entity() instanceof LivingEntity first) {
+			WandRunes.pierce(level, player, first, source, (EMBER_LANCE_BASE_DAMAGE + steppedCharge * EMBER_LANCE_CHARGED_DAMAGE_BONUS) * castScale);
+		}
 		return true;
 	}
 
-	private static boolean castFrostBurst(ServerLevel level, Player player, InteractionHand hand, float charge, float steppedCharge) {
+	static boolean castFrostBurst(ServerLevel level, Player player, InteractionHand hand, float charge, float steppedCharge, boolean particles) {
 		SpellTarget target = findTarget(level, player, FROST_BURST_BASE_RANGE + charge * FROST_BURST_CHARGED_RANGE_BONUS);
-		Vec3 center = target.location();
+		Vec3 center = target.ground();
 		double radius = FROST_BURST_BASE_RADIUS + charge * FROST_BURST_CHARGED_RADIUS_BONUS;
 		List<LivingEntity> targets = getLivingEntitiesAround(level, player, center, radius);
 
 		Vec3 origin = getWandParticleOrigin(player, hand);
 		spawnBeam(level, origin, center, SpellMode.BLUE);
+		if (particles) {
 		spawnBurst(level, center, SpellMode.BLUE, 54 + (int) (charge * 42), radius * 0.18);
 		spawnImpactRing(level, center, SpellMode.BLUE, radius, 42);
 		spawnHelix(level, origin, center, SpellMode.BLUE);
@@ -328,11 +370,13 @@ public class MagicWandItem extends Item {
 		spawnExplosion(level, center, SpellMode.BLUE, charge);
 		level.sendParticles(ParticleTypes.SNOWFLAKE, center.x, center.y + 0.25, center.z, 46 + (int) (charge * 36), radius * 0.38, 0.45, radius * 0.38, 0.025);
 		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, center.x, center.y + 0.25, center.z, 12 + (int) (charge * 14), radius * 0.18, 0.18, radius * 0.18, 0.02);
+		}
 		playCastSound(level, origin, center, SpellMode.BLUE, charge);
 
 		DamageSource source = createDamageSource(level, SpellMode.BLUE, player);
 		for (LivingEntity livingTarget : targets) {
-			livingTarget.hurtServer(level, source, FROST_BURST_BASE_DAMAGE + charge * FROST_BURST_CHARGED_DAMAGE_BONUS);
+			livingTarget.hurtServer(level, source, (FROST_BURST_BASE_DAMAGE + charge * FROST_BURST_CHARGED_DAMAGE_BONUS) * castScale);
+			ElementalReactions.hit(level, player, livingTarget, SpellMode.BLUE);
 			livingTarget.setTicksFrozen(livingTarget.getTicksRequiredToFreeze() + 60 + (int) (charge * 100));
 			livingTarget.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, effectDurationTicks(FROST_BURST_SLOWNESS_SECONDS, FROST_BURST_CHARGED_SLOWNESS_SECONDS_BONUS, steppedCharge), 4, false, true, true));
 			Vec3 push = livingTarget.position().subtract(center);
@@ -340,24 +384,29 @@ public class MagicWandItem extends Item {
 				push = player.getLookAngle();
 			}
 			livingTarget.setDeltaMovement(livingTarget.getDeltaMovement().add(push.normalize().scale(0.35 + charge * 0.45)).add(0.0, 0.12 + charge * 0.08, 0.0));
+			if (WandRunes.casting(WandRunes.FANG)) {
+				WandRunes.freeze(level, livingTarget, push);
+			}
 		}
 
 		return true;
 	}
 
-	private static boolean castLifeBloom(ServerLevel level, Player player, InteractionHand hand, float charge, float steppedCharge) {
+	static boolean castLifeBloom(ServerLevel level, Player player, InteractionHand hand, float charge, float steppedCharge, boolean particles) {
 		SpellTarget target = findTarget(level, player, LIFE_BLOOM_BASE_RANGE + charge * LIFE_BLOOM_CHARGED_RANGE_BONUS);
-		Vec3 center = target.location();
+		Vec3 center = target.ground();
 		double radius = LIFE_BLOOM_BASE_RADIUS + charge * LIFE_BLOOM_CHARGED_RADIUS_BONUS;
 		List<LivingEntity> targets = getLifeBloomEntitiesAround(level, player, center, radius);
 
 		Vec3 origin = getWandParticleOrigin(player, hand);
 		spawnBeam(level, origin, center, SpellMode.GREEN);
+		if (particles) {
 		spawnLifeBloomField(level, center, radius, charge);
 		spawnHelix(level, origin, center, SpellMode.GREEN);
 		spawnRisingRings(level, center, SpellMode.GREEN, radius * 0.8, 4);
 		spawnPillar(level, center, SpellMode.GREEN, 2.5 + charge * 1.5, 0.6);
 		spawnExplosion(level, center, SpellMode.GREEN, charge);
+		}
 		boolean hitLivingTarget = !targets.isEmpty();
 		applyLifeBloomHealing(level, player, LIFE_BLOOM_SELF_HEAL + charge * LIFE_BLOOM_CHARGED_SELF_HEAL_BONUS, charge, hitLivingTarget);
 		playCastSound(level, origin, center, SpellMode.GREEN, charge);
@@ -369,7 +418,8 @@ public class MagicWandItem extends Item {
 				continue;
 			}
 
-			livingTarget.hurtServer(level, source, LIFE_BLOOM_HOSTILE_DAMAGE + charge * LIFE_BLOOM_CHARGED_HOSTILE_DAMAGE_BONUS);
+			livingTarget.hurtServer(level, source, (LIFE_BLOOM_HOSTILE_DAMAGE + charge * LIFE_BLOOM_CHARGED_HOSTILE_DAMAGE_BONUS) * castScale);
+			ElementalReactions.hit(level, player, livingTarget, SpellMode.GREEN);
 			livingTarget.addEffect(new MobEffectInstance(MobEffects.DARKNESS, effectDurationTicks(LIFE_BLOOM_DARKNESS_SECONDS, LIFE_BLOOM_CHARGED_DARKNESS_SECONDS_BONUS, steppedCharge), charge > 0.75F ? 1 : 0, false, true, true));
 			livingTarget.addEffect(new MobEffectInstance(ModEffects.GRIEVOUS_WOUNDS, effectDurationTicks(LIFE_BLOOM_GRIEVOUS_WOUNDS_SECONDS, LIFE_BLOOM_CHARGED_GRIEVOUS_WOUNDS_SECONDS_BONUS, steppedCharge), charge > 0.75F ? 1 : 0, false, true, true));
 			livingTarget.addEffect(new MobEffectInstance(MobEffects.WITHER, effectDurationTicks(LIFE_BLOOM_WITHER_SECONDS, LIFE_BLOOM_CHARGED_WITHER_SECONDS_BONUS, steppedCharge), charge > 0.75F ? 1 : 0, false, true, true));
@@ -381,27 +431,35 @@ public class MagicWandItem extends Item {
 		return true;
 	}
 
+	static double frostRadius(float charge) {
+		return FROST_BURST_BASE_RADIUS + charge * FROST_BURST_CHARGED_RADIUS_BONUS;
+	}
+
+	static double bloomRadius(float charge) {
+		return LIFE_BLOOM_BASE_RADIUS + charge * LIFE_BLOOM_CHARGED_RADIUS_BONUS;
+	}
+
 	private static ResourceKey<DamageType> damageType(String name) {
 		return ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(Bully.MOD_ID, name));
 	}
 
-	private static DamageSource createDamageSource(ServerLevel level, SpellMode mode, Player player) {
+	static DamageSource createDamageSource(ServerLevel level, SpellMode mode, Player player) {
 		return level.damageSources().source(mode.damageType, player);
 	}
 
-	private static void playModeSwitchSound(Level level, LivingEntity caster, SpellMode mode) {
+	static void playModeSwitchSound(Level level, LivingEntity caster, SpellMode mode) {
 		Vec3 origin = soundOrigin(caster);
 		playSound(level, origin, SoundEvents.AMETHYST_BLOCK_CHIME, 0.65F, mode.pitch + 0.2F);
 		playSound(level, origin, SoundEvents.ENCHANTMENT_TABLE_USE, 0.25F, 0.85F + mode.ordinal() * 0.12F);
 	}
 
-	private static void playChargeStartSound(Level level, LivingEntity caster, SpellMode mode) {
+	static void playChargeStartSound(Level level, LivingEntity caster, SpellMode mode) {
 		Vec3 origin = soundOrigin(caster);
 		playSound(level, origin, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.32F, 0.75F + mode.pitch * 0.25F);
 		playSound(level, origin, SoundEvents.BREEZE_INHALE, 0.20F, 1.25F);
 	}
 
-	private static void playChargePulseSound(Level level, LivingEntity caster, SpellMode mode, float charge) {
+	static void playChargePulseSound(Level level, LivingEntity caster, SpellMode mode, float charge) {
 		Vec3 origin = soundOrigin(caster);
 		playSound(level, origin, SoundEvents.AMETHYST_BLOCK_CHIME, 0.14F + charge * 0.20F, mode.pitch + charge * 0.45F);
 		if (charge >= 1.0F) {
@@ -411,44 +469,29 @@ public class MagicWandItem extends Item {
 		}
 	}
 
-	private static void playFizzleSound(Level level, LivingEntity caster) {
+	static void playFizzleSound(Level level, LivingEntity caster) {
 		Vec3 origin = soundOrigin(caster);
 		playSound(level, origin, SoundEvents.AMETHYST_BLOCK_HIT, 0.45F, 0.55F);
 		playSound(level, origin, SoundEvents.FIRE_EXTINGUISH, 0.24F, 1.35F);
 	}
 
-	private static void playCastSound(ServerLevel level, Vec3 origin, Vec3 impact, SpellMode mode, float charge) {
-		playSound(level, origin, SoundEvents.ENCHANTMENT_TABLE_USE, 0.26F + charge * 0.10F, 0.95F + charge * 0.30F);
-
+	static void playCastSound(ServerLevel level, Vec3 origin, Vec3 impact, SpellMode mode, float charge) {
 		switch (mode) {
-			case RED -> {
-				playSound(level, origin, SoundEvents.FIRECHARGE_USE, 0.46F + charge * 0.18F, 1.05F + charge * 0.18F);
-				playSound(level, impact, SoundEvents.BLAZE_SHOOT, 0.88F + charge * 0.22F, 0.90F + charge * 0.35F);
-				playSound(level, impact, SoundEvents.DRAGON_FIREBALL_EXPLODE, 0.30F + charge * 0.22F, 1.45F + charge * 0.18F);
-			}
-			case BLUE -> {
-				playSound(level, origin, SoundEvents.BREEZE_CHARGE, 0.34F + charge * 0.12F, 1.20F + charge * 0.15F);
-				playSound(level, impact, SoundEvents.BREEZE_SHOOT, 0.62F + charge * 0.20F, 1.05F + charge * 0.20F);
-				playSound(level, impact, SoundEvents.SNOW_GOLEM_SHOOT, 0.78F + charge * 0.12F, 0.68F + charge * 0.24F);
-				playSound(level, impact, SoundEvents.GLASS_BREAK, 0.18F + charge * 0.16F, 1.55F + charge * 0.20F);
-			}
-			case GREEN -> {
-				playSound(level, impact, SoundEvents.EVOKER_CAST_SPELL, 0.72F + charge * 0.16F, 1.00F + charge * 0.25F);
-				playSound(level, impact, SoundEvents.ALLAY_ITEM_GIVEN, 0.42F + charge * 0.12F, 1.20F + charge * 0.18F);
-				playSound(level, impact, SoundEvents.AMETHYST_BLOCK_CHIME, 0.46F + charge * 0.14F, 1.35F + charge * 0.24F);
-			}
+			case RED -> playSound(level, origin, ModSounds.EMBER_CAST, 0.7F + charge * 0.2F, 0.95F + charge * 0.2F);
+			case BLUE -> playSound(level, origin, ModSounds.FROST_CAST, 0.7F + charge * 0.2F, 0.95F + charge * 0.2F);
+			case GREEN -> playSound(level, origin, ModSounds.BLOOM_CAST, 0.7F + charge * 0.2F, 0.95F + charge * 0.15F);
 		}
 	}
 
-	private static void playSound(Level level, Vec3 location, SoundEvent sound, float volume, float pitch) {
+	static void playSound(Level level, Vec3 location, SoundEvent sound, float volume, float pitch) {
 		level.playSound(null, location.x, location.y, location.z, sound, SoundSource.PLAYERS, volume, pitch);
 	}
 
-	private static Vec3 soundOrigin(LivingEntity entity) {
+	static Vec3 soundOrigin(LivingEntity entity) {
 		return entity.getEyePosition().add(0.0, -0.2, 0.0);
 	}
 
-	private static SpellTarget findTarget(ServerLevel level, Player player, double range) {
+	static SpellTarget findTarget(ServerLevel level, Player player, double range) {
 		Vec3 start = player.getEyePosition();
 		Vec3 look = player.getLookAngle();
 		Vec3 end = start.add(look.scale(range));
@@ -474,7 +517,7 @@ public class MagicWandItem extends Item {
 		return new SpellTarget(hitLocation, null);
 	}
 
-	private static List<LivingEntity> getLivingEntitiesAround(ServerLevel level, Player player, Vec3 center, double radius) {
+	static List<LivingEntity> getLivingEntitiesAround(ServerLevel level, Player player, Vec3 center, double radius) {
 		AABB area = AABB.ofSize(center, radius * 2.0, radius * 2.0, radius * 2.0);
 		return level.getEntities(
 				EntityTypeTest.forClass(LivingEntity.class),
@@ -483,7 +526,7 @@ public class MagicWandItem extends Item {
 		);
 	}
 
-	private static List<LivingEntity> getLifeBloomEntitiesAround(ServerLevel level, Player player, Vec3 center, double radius) {
+	static List<LivingEntity> getLifeBloomEntitiesAround(ServerLevel level, Player player, Vec3 center, double radius) {
 		AABB area = AABB.ofSize(center, radius * 2.0, radius * 2.0, radius * 2.0);
 		return level.getEntities(
 				EntityTypeTest.forClass(LivingEntity.class),
@@ -492,35 +535,41 @@ public class MagicWandItem extends Item {
 		);
 	}
 
-	private static boolean isValidTarget(Player player, Entity entity) {
+	static boolean isValidTarget(Player player, Entity entity) {
 		return entity != player && entity instanceof LivingEntity && entity.isAlive() && !entity.isSpectator() && entity.canBeHitByProjectile();
 	}
 
-	private static boolean isLifeBloomFriendly(Player player, LivingEntity entity) {
+	static boolean isLifeBloomFriendly(Player player, LivingEntity entity) {
 		return !(entity instanceof Player) && entity.isAlliedTo(player);
 	}
 
-	private static int cooldownTicks(SpellMode mode) {
+	static int cooldownTicks(SpellMode mode) {
 		return switch (mode) {
 			case RED -> EMBER_LANCE_COOLDOWN_TICKS;
 			case BLUE -> FROST_BURST_COOLDOWN_TICKS;
 			case GREEN -> LIFE_BLOOM_COOLDOWN_TICKS;
+			case YELLOW -> BullyConfig.get().magicWand.enhanced.stormCooldownTicks;
+			case PURPLE -> BullyConfig.get().magicWand.enhanced.holeCooldownTicks;
+			case BLACK -> BullyConfig.get().magicWand.enhanced.shadowCooldownTicks;
 		};
 	}
 
-	private static int effectDurationTicks(float baseSeconds, float chargedBonusSeconds, float charge) {
+	static int effectDurationTicks(float baseSeconds, float chargedBonusSeconds, float charge) {
 		return Math.max(1, Math.round((baseSeconds + chargedBonusSeconds * charge) * TICKS_PER_SECOND));
 	}
 
-	private static float clampCharge(float charge) {
+	static float clampCharge(float charge) {
 		return Math.max(0.0F, Math.min(1.0F, charge));
 	}
 
-	private static void applyLifeBloomHealing(ServerLevel level, LivingEntity target, float healAmount, float charge, boolean grantStatusEffects) {
+	static void applyLifeBloomHealing(ServerLevel level, LivingEntity target, float healAmount, float charge, boolean grantStatusEffects) {
 		if (grantStatusEffects) {
 			cleanseLifeBloomTarget(target);
 		}
 		target.heal(healAmount);
+		if (WandRunes.casting(WandRunes.THORN)) {
+			WandRunes.thorn(level, target);
+		}
 		if (grantStatusEffects) {
 			target.addEffect(new MobEffectInstance(MobEffects.REGENERATION, effectDurationTicks(LIFE_BLOOM_REGEN_SECONDS, LIFE_BLOOM_CHARGED_REGEN_SECONDS_BONUS, charge), charge > 0.8F ? 1 : 0, false, true, true));
 			target.addEffect(new MobEffectInstance(MobEffects.SATURATION, effectDurationTicks(LIFE_BLOOM_SATURATION_SECONDS, LIFE_BLOOM_CHARGED_SATURATION_SECONDS_BONUS, charge), charge > 0.8F ? 1 : 0, false, true, true));
@@ -531,7 +580,7 @@ public class MagicWandItem extends Item {
 		spawnLifeBloomTargetParticles(level, target, true, charge);
 	}
 
-	private static void burnBlockingShield(ServerLevel level, LivingEntity target, float charge) {
+	static void burnBlockingShield(ServerLevel level, LivingEntity target, float charge) {
 		ItemStack blockingItem = target.getItemBlockingWith();
 		if (blockingItem == null || blockingItem.isEmpty()) {
 			return;
@@ -550,13 +599,13 @@ public class MagicWandItem extends Item {
 		playSound(level, target.getEyePosition(), SoundEvents.FIRECHARGE_USE, 0.7F + charge * 0.25F, 0.7F + charge * 0.25F);
 	}
 
-	private static void spawnShieldBurnParticles(ServerLevel level, LivingEntity target, float charge) {
+	static void spawnShieldBurnParticles(ServerLevel level, LivingEntity target, float charge) {
 		Vec3 center = target.getEyePosition().add(0.0, -0.2, 0.0);
 		level.sendParticles(ModParticles.BURNING_SHIELD, center.x, center.y, center.z, 24 + (int) (charge * 20), 0.34, 0.42, 0.34, 0.05);
 		level.sendParticles(SpellMode.RED.secondaryDust(0.95F), center.x, center.y, center.z, 8 + (int) (charge * 8), 0.28, 0.34, 0.28, 0.025);
 	}
 
-	private static void cleanseLifeBloomTarget(LivingEntity target) {
+	static void cleanseLifeBloomTarget(LivingEntity target) {
 		target.removeEffect(MobEffects.POISON);
 		target.removeEffect(MobEffects.WITHER);
 		target.removeEffect(MobEffects.WEAKNESS);
@@ -567,17 +616,20 @@ public class MagicWandItem extends Item {
 		Vec3 forward = caster.getLookAngle().normalize();
 		Vec3 right = perpendicularTo(forward);
 		Vec3 up = right.cross(forward).normalize();
-		double handSide = hand == InteractionHand.OFF_HAND ? -0.48 : 0.48;
+		// per style: {forward, right, up} of the orb in view space (the 3D staffs hold the orb further ahead and lower than the classic wand)
+		double[] o = switch (wandStyle(caster.getItemInHand(hand))) {
+			case "halo" -> new double[] {1.0, 0.55, 0.08};
+			case "twisted" -> new double[] {1.0, 0.55, 0.18};
+			case "rune" -> new double[] {0.95, 0.55, 0.05};
+			default -> new double[] {0.9, 0.48, 0.37};
+		};
 		return caster.getEyePosition()
-				.add(forward.scale(0.55))
-				.add(right.scale(handSide))
-				.add(up.scale(-0.38))
-				// the crystal floats at the top of the staff, above and ahead of the hand
-				.add(up.scale(0.75))
-				.add(forward.scale(0.35));
+				.add(forward.scale(o[0]))
+				.add(right.scale(hand == InteractionHand.OFF_HAND ? -o[1] : o[1]))
+				.add(up.scale(o[2]));
 	}
 
-	private static void spawnBeam(ServerLevel level, Vec3 start, Vec3 end, SpellMode mode) {
+	static void spawnBeam(ServerLevel level, Vec3 start, Vec3 end, SpellMode mode) {
 		double distance = start.distanceTo(end);
 		if (distance < 0.01) {
 			return;
@@ -586,7 +638,7 @@ public class MagicWandItem extends Item {
 		MagicWandBeamPayload.sendToTracking(level, start, end, mode.id);
 	}
 
-	private static void spawnBurst(ServerLevel level, Vec3 center, SpellMode mode, int count, double speed) {
+	static void spawnBurst(ServerLevel level, Vec3 center, SpellMode mode, int count, double speed) {
 		level.sendParticles(mode.dust(1.35F), center.x, center.y, center.z, count, 0.32, 0.32, 0.32, speed);
 		level.sendParticles(mode.secondaryDust(0.95F), center.x, center.y, center.z, Math.max(10, count / 3), 0.46, 0.34, 0.46, speed * 0.6);
 		level.sendParticles(mode.burstParticle, center.x, center.y, center.z, Math.max(8, count / 5), 0.42, 0.34, 0.42, speed * 0.35);
@@ -594,7 +646,7 @@ public class MagicWandItem extends Item {
 		spawnImpactRing(level, center, mode, 0.6 + speed * 2.4, 22);
 	}
 
-	private static void spawnImpactRing(ServerLevel level, Vec3 center, SpellMode mode, double radius, int points) {
+	static void spawnImpactRing(ServerLevel level, Vec3 center, SpellMode mode, double radius, int points) {
 		for (int i = 0; i < points; i++) {
 			double angle = Math.PI * 2.0 * i / points;
 			Vec3 point = center.add(Math.cos(angle) * radius, 0.08, Math.sin(angle) * radius);
@@ -603,7 +655,7 @@ public class MagicWandItem extends Item {
 	}
 
 	/** Particles flying outward from a point in all directions (count 0 = the offsets are the velocity). */
-	private static void radialBurst(ServerLevel level, ParticleOptions particle, Vec3 center, int count, double speed) {
+	static void radialBurst(ServerLevel level, ParticleOptions particle, Vec3 center, int count, double speed) {
 		double golden = Math.PI * (3.0 - Math.sqrt(5.0));
 		for (int i = 0; i < count; i++) {
 			double y = 1.0 - 2.0 * (i + 0.5) / count;
@@ -614,7 +666,7 @@ public class MagicWandItem extends Item {
 	}
 
 	/** Particles shooting outward flat along the ground. */
-	private static void flatBurst(ServerLevel level, ParticleOptions particle, Vec3 center, int count, double speed) {
+	static void flatBurst(ServerLevel level, ParticleOptions particle, Vec3 center, int count, double speed) {
 		for (int i = 0; i < count; i++) {
 			double angle = Math.PI * 2.0 * i / count;
 			level.sendParticles(particle, center.x, center.y + 0.15, center.z, 0, Math.cos(angle), 0.02, Math.sin(angle), speed);
@@ -622,7 +674,7 @@ public class MagicWandItem extends Item {
 	}
 
 	/** A different explosion for every spell. Particles only: it never destroys or ignites blocks. */
-	private static void spawnExplosion(ServerLevel level, Vec3 center, SpellMode mode, float charge) {
+	static void spawnExplosion(ServerLevel level, Vec3 center, SpellMode mode, float charge) {
 		int scale = 1 + (int) (charge * 2);
 		switch (mode) {
 			case RED -> {
@@ -645,7 +697,7 @@ public class MagicWandItem extends Item {
 	}
 
 	/** Two intertwined spirals of dust along the beam. Particles only, never touches blocks. */
-	private static void spawnHelix(ServerLevel level, Vec3 start, Vec3 end, SpellMode mode) {
+	static void spawnHelix(ServerLevel level, Vec3 start, Vec3 end, SpellMode mode) {
 		Vec3 axis = end.subtract(start);
 		double length = axis.length();
 		if (length < 1.0) {
@@ -668,7 +720,7 @@ public class MagicWandItem extends Item {
 	}
 
 	/** A narrowing spinning column rising from the impact point. */
-	private static void spawnPillar(ServerLevel level, Vec3 center, SpellMode mode, double height, double radius) {
+	static void spawnPillar(ServerLevel level, Vec3 center, SpellMode mode, double height, double radius) {
 		int layers = (int) (height / 0.35);
 		for (int layer = 0; layer < layers; layer++) {
 			double progress = layer / (double) layers;
@@ -685,7 +737,7 @@ public class MagicWandItem extends Item {
 	}
 
 	/** Several flat rings stacked above each other. */
-	private static void spawnRisingRings(ServerLevel level, Vec3 center, SpellMode mode, double radius, int rings) {
+	static void spawnRisingRings(ServerLevel level, Vec3 center, SpellMode mode, double radius, int rings) {
 		for (int ring = 0; ring < rings; ring++) {
 			double r = radius * (1.0 - 0.15 * ring);
 			int points = 28;
@@ -697,7 +749,7 @@ public class MagicWandItem extends Item {
 		}
 	}
 
-	private static void spawnLifeBloomField(ServerLevel level, Vec3 center, double radius, float charge) {
+	static void spawnLifeBloomField(ServerLevel level, Vec3 center, double radius, float charge) {
 		spawnBurst(level, center, SpellMode.GREEN, 56 + (int) (charge * 42), radius * 0.14);
 		spawnImpactRing(level, center, SpellMode.GREEN, radius * 0.65, 34);
 		spawnImpactRing(level, center, SpellMode.GREEN, radius, 46);
@@ -705,7 +757,7 @@ public class MagicWandItem extends Item {
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, center.x, center.y + 0.45, center.z, 18 + (int) (charge * 20), radius * 0.2, 0.45, radius * 0.2, 0.02);
 	}
 
-	private static void spawnLifeBloomTargetParticles(ServerLevel level, LivingEntity target, boolean healing, float charge) {
+	static void spawnLifeBloomTargetParticles(ServerLevel level, LivingEntity target, boolean healing, float charge) {
 		Vec3 center = target.getEyePosition().add(0.0, -0.25, 0.0);
 		if (healing) {
 			level.sendParticles(ParticleTypes.HEART, center.x, center.y + 0.25, center.z, 2 + (int) (charge * 3), 0.28, 0.26, 0.28, 0.02);
@@ -718,7 +770,7 @@ public class MagicWandItem extends Item {
 		level.sendParticles(SpellMode.GREEN.dust(0.75F), center.x, center.y, center.z, 8 + (int) (charge * 8), 0.24, 0.25, 0.24, 0.02);
 	}
 
-	private static Vec3 perpendicularTo(Vec3 forward) {
+	static Vec3 perpendicularTo(Vec3 forward) {
 		Vec3 right = forward.cross(new Vec3(0.0, 1.0, 0.0));
 		if (right.lengthSqr() < 0.001) {
 			return new Vec3(1.0, 0.0, 0.0);
@@ -726,39 +778,112 @@ public class MagicWandItem extends Item {
 		return right.normalize();
 	}
 
-	private static SpellMode getMode(ItemStack stack) {
+	/** True in the Enhanced spell set (config magicWand.spellSet); "classic" keeps the original three spells untouched. */
+	/** Landing spot of Shadow Step if released now (same calculation as the real teleport), or null if it would fizzle. */
+	public static net.minecraft.world.phys.Vec3 shadowStepTarget(Level level, Player player, float charge) {
+		return EnhancedSpells.shadowTarget(level, player, charge);
+	}
+
+	public static boolean enhancedSpells() {
+		return !"classic".equalsIgnoreCase(BullyConfig.get().magicWand.spellSet);
+	}
+
+	private static float castScale = 1.0F;
+
+	/** Damage multiplier of the spell being cast right now (ascended wands hit harder). */
+	public static float castScale() {
+		return castScale;
+	}
+
+	public static final String ASCENDED_TAG = "ascended";
+
+	public static boolean ascended(ItemStack stack) {
+		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		return data != null && data.copyTag().getBooleanOr(ASCENDED_TAG, false);
+	}
+
+	/** Spells this particular wand can use, in wheel order. */
+	public static List<String> availableModeIds(ItemStack stack) {
+		return java.util.Arrays.stream(SpellMode.values()).filter(mode -> mode.available(stack)).map(mode -> mode.id).toList();
+	}
+
+	/** Ids ("red", "blue", ...) of the spells the current spell set offers, in wheel order. */
+	public static List<String> availableModeIds() {
+		return java.util.Arrays.stream(SpellMode.values()).filter(SpellMode::available).map(mode -> mode.id).toList();
+	}
+
+	public static int modeColor(String id) {
+		return SpellMode.byId(id).particleColor;
+	}
+
+	public static String modeTranslationKey(String id) {
+		return SpellMode.byId(id).translationKey;
+	}
+
+	/** Server side: sets the spell on the given wand (used by the wheel menu). Returns false for unknown or unavailable spells. */
+	public static boolean selectMode(Player player, ItemStack stack, String id) {
+		SpellMode mode = SpellMode.byId(id);
+		if (!mode.id.equals(id.toLowerCase(Locale.ROOT)) || !mode.available(stack) || getMode(stack) == mode) {
+			return false;
+		}
+		setMode(stack, mode);
+		player.sendOverlayMessage(Component.translatable(mode.translationKey()).withStyle(mode.formatting));
+		playModeSwitchSound(player.level(), player, mode);
+		return true;
+	}
+
+	static SpellMode getMode(ItemStack stack) {
 		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
 		if (data == null || data.isEmpty()) {
 			return SpellMode.RED;
 		}
 
 		CompoundTag tag = data.copyTag();
-		return SpellMode.byId(tag.getStringOr(MODE_TAG, SpellMode.RED.id));
+		SpellMode saved = SpellMode.byId(tag.getStringOr(MODE_TAG, SpellMode.RED.id));
+		return saved.available(stack) ? saved : SpellMode.RED;
 	}
 
-	private static void setMode(ItemStack stack, SpellMode mode) {
+	static void setMode(ItemStack stack, SpellMode mode) {
 		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(MODE_TAG, mode.id));
-		stack.set(DataComponents.CUSTOM_MODEL_DATA, mode.customModelData());
+		stack.set(DataComponents.CUSTOM_MODEL_DATA, mode.customModelData(wandStyle(stack)));
 	}
 
-	private record SpellTarget(Vec3 location, LivingEntity entity) {
+	/** Test switch: look of the wand ("" = classic, "twisted" / "halo" / "rune" = alternative 3D models), kept in the stack and shown through custom_model_data string 0. */
+	public static String wandStyle(ItemStack stack) {
+		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		return data == null ? "" : data.copyTag().getStringOr("wand_style", "");
 	}
 
-	private enum SpellMode {
+	public static void setWandStyle(ItemStack stack, String style) {
+		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString("wand_style", style));
+		setMode(stack, getMode(stack));
+	}
+
+	record SpellTarget(Vec3 location, LivingEntity entity) {
+		/** Where ground spells (circles, zones) go: the target's feet, not where the ray hit its body. */
+		Vec3 ground() {
+			return entity != null ? entity.position() : location;
+		}
+	}
+
+	enum SpellMode {
 		RED("red", 0.0F, 0xFF2A1D, 0xFFD36A, ParticleTypes.FLAME, ParticleTypes.END_ROD, ChatFormatting.RED, "tooltip.bully.magic_wand.mode.red", 0.8F, EMBER_LANCE_DAMAGE),
 		BLUE("blue", 1.0F, 0x49A7FF, 0xD7F7FF, ParticleTypes.SNOWFLAKE, ParticleTypes.ELECTRIC_SPARK, ChatFormatting.AQUA, "tooltip.bully.magic_wand.mode.blue", 1.15F, FROST_BURST_DAMAGE),
-		GREEN("green", 2.0F, 0x45E06F, 0xD8FF7A, ParticleTypes.HAPPY_VILLAGER, ParticleTypes.GLOW, ChatFormatting.GREEN, "tooltip.bully.magic_wand.mode.green", 1.35F, LIFE_BLOOM_DAMAGE);
+		GREEN("green", 2.0F, 0x45E06F, 0xD8FF7A, ParticleTypes.HAPPY_VILLAGER, ParticleTypes.GLOW, ChatFormatting.GREEN, "tooltip.bully.magic_wand.mode.green", 1.35F, LIFE_BLOOM_DAMAGE),
+		YELLOW("yellow", 3.0F, 0xFFD60A, 0xFFF59A, ParticleTypes.ELECTRIC_SPARK, ParticleTypes.END_ROD, ChatFormatting.YELLOW, "tooltip.bully.magic_wand.mode.yellow", 1.55F, STORM_DAMAGE),
+		PURPLE("purple", 4.0F, 0x9B30FF, 0xE0A8FF, ParticleTypes.PORTAL, ParticleTypes.REVERSE_PORTAL, ChatFormatting.LIGHT_PURPLE, "tooltip.bully.magic_wand.mode.purple", 0.6F, BLACK_HOLE_DAMAGE),
+		BLACK("black", 5.0F, 0x0A0710, 0x2B1F3D, ParticleTypes.LARGE_SMOKE, ParticleTypes.SQUID_INK, ChatFormatting.DARK_GRAY, "tooltip.bully.magic_wand.mode.black", 0.5F, BLACK_HOLE_DAMAGE);
 
-		private final String id;
-		private final float customModelData;
-		private final int particleColor;
-		private final int secondaryParticleColor;
-		private final ParticleOptions burstParticle;
-		private final ParticleOptions accentParticle;
-		private final ChatFormatting formatting;
-		private final String translationKey;
-		private final float pitch;
-		private final ResourceKey<DamageType> damageType;
+		final String id;
+		final float customModelData;
+		final int particleColor;
+		final int secondaryParticleColor;
+		final ParticleOptions burstParticle;
+		final ParticleOptions accentParticle;
+		final ChatFormatting formatting;
+		final String translationKey;
+		final float pitch;
+		final ResourceKey<DamageType> damageType;
 
 		SpellMode(String id, float customModelData, int particleColor, int secondaryParticleColor, ParticleOptions burstParticle, ParticleOptions accentParticle, ChatFormatting formatting, String translationKey, float pitch, ResourceKey<DamageType> damageType) {
 			this.id = id;
@@ -773,7 +898,7 @@ public class MagicWandItem extends Item {
 			this.damageType = damageType;
 		}
 
-		private static SpellMode byId(String id) {
+		static SpellMode byId(String id) {
 			for (SpellMode mode : values()) {
 				if (mode.id.equals(id.toLowerCase(Locale.ROOT))) {
 					return mode;
@@ -782,32 +907,51 @@ public class MagicWandItem extends Item {
 			return RED;
 		}
 
-		private SpellMode next() {
+		SpellMode next(ItemStack stack) {
 			SpellMode[] modes = values();
-			return modes[(ordinal() + 1) % modes.length];
+			for (int i = 1; i <= modes.length; i++) {
+				SpellMode candidate = modes[(ordinal() + i) % modes.length];
+				if (candidate.available(stack)) {
+					return candidate;
+				}
+			}
+			return this;
 		}
 
-		private String translationKey() {
+		/** The original three spells are always there; the others only in the Enhanced spell set. */
+		boolean available() {
+			return ordinal() < 3 || enhancedSpells();
+		}
+
+		/** Storm, Black Hole and Shadow Step also need an ascended wand (smithed with the Ascension template and a Halo Shard). */
+		boolean available(ItemStack stack) {
+			return available() && (ordinal() < 3 || ascended(stack));
+		}
+
+		String translationKey() {
 			return translationKey;
 		}
 
-		private double targetRange(float charge) {
+		double targetRange(float charge) {
 			return switch (this) {
 				case RED -> EMBER_LANCE_BASE_RANGE + charge * EMBER_LANCE_CHARGED_RANGE_BONUS;
 				case BLUE -> FROST_BURST_BASE_RANGE + charge * FROST_BURST_CHARGED_RANGE_BONUS;
 				case GREEN -> LIFE_BLOOM_BASE_RANGE + charge * LIFE_BLOOM_CHARGED_RANGE_BONUS;
+				case YELLOW -> BullyConfig.get().magicWand.enhanced.stormRange;
+				case PURPLE -> BullyConfig.get().magicWand.enhanced.holeRange;
+				case BLACK -> 0.0;
 			};
 		}
 
-		private CustomModelData customModelData() {
-			return new CustomModelData(List.of(customModelData), List.of(), List.of(), List.of());
+		CustomModelData customModelData(String style) {
+			return new CustomModelData(List.of(customModelData), List.of(), List.of(style), List.of());
 		}
 
-		private DustParticleOptions dust(float scale) {
+		DustParticleOptions dust(float scale) {
 			return new DustParticleOptions(particleColor, scale);
 		}
 
-		private DustParticleOptions secondaryDust(float scale) {
+		DustParticleOptions secondaryDust(float scale) {
 			return new DustParticleOptions(secondaryParticleColor, scale);
 		}
 	}

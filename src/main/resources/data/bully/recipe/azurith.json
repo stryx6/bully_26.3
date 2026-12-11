@@ -3,10 +3,11 @@
   "category": "misc",
   "key": {
     "Y": "minecraft:lapis_block",
-    "C": "bully:antimatter"
+    "C": "bully:antimatter",
+    "D": "bully:echo_core"
   },
   "pattern": [
-    " Y ",
+    " D ",
     "YCY",
     " Y "
   ],

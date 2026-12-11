@@ -3,10 +3,11 @@
   "category": "misc",
   "key": {
     "Y": "minecraft:resin_bricks",
-    "C": "bully:antimatter"
+    "C": "bully:antimatter",
+    "D": "bully:fang_amber"
   },
   "pattern": [
-    " Y ",
+    " D ",
     "YCY",
     " Y "
   ],

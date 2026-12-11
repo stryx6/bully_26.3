@@ -1,6 +1,6 @@
 {
     "type":  "minecraft:smithing_transform",
-    "addition":  "minecraft:amethyst_block",
+    "addition":  "bully:rift_crystal",
     "base":  "#bully:upgrade_targets/noctyst_leggings",
     "result":  {
                    "id":  "bully:noctyst_leggings"

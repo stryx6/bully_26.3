@@ -55,6 +55,138 @@
       }
     ]
   },
+  "spell.ember_cast": {
+    "sounds": [
+      {
+        "name": "bully:spell/ember_cast"
+      },
+      {
+        "name": "bully:spell/ember_cast_b"
+      },
+      {
+        "name": "bully:spell/ember_cast_c"
+      }
+    ]
+  },
+  "spell.ember_impact": {
+    "sounds": [
+      {
+        "name": "bully:spell/ember_impact"
+      },
+      {
+        "name": "bully:spell/ember_impact_b"
+      },
+      {
+        "name": "bully:spell/ember_impact_c"
+      }
+    ]
+  },
+  "spell.frost_cast": {
+    "sounds": [
+      {
+        "name": "bully:spell/frost_cast"
+      },
+      {
+        "name": "bully:spell/frost_cast_b"
+      },
+      {
+        "name": "bully:spell/frost_cast_c"
+      }
+    ]
+  },
+  "spell.frost_shatter": {
+    "sounds": [
+      {
+        "name": "bully:spell/frost_shatter"
+      },
+      {
+        "name": "bully:spell/frost_shatter_b"
+      },
+      {
+        "name": "bully:spell/frost_shatter_c"
+      }
+    ]
+  },
+  "spell.bloom_cast": {
+    "sounds": [
+      {
+        "name": "bully:spell/bloom_cast"
+      },
+      {
+        "name": "bully:spell/bloom_cast_b"
+      },
+      {
+        "name": "bully:spell/bloom_cast_c"
+      }
+    ]
+  },
+  "spell.bloom_chime": {
+    "sounds": [
+      {
+        "name": "bully:spell/bloom_chime"
+      },
+      {
+        "name": "bully:spell/bloom_chime_b"
+      },
+      {
+        "name": "bully:spell/bloom_chime_c"
+      }
+    ]
+  },
+  "spell.storm_cast": {
+    "sounds": [
+      {
+        "name": "bully:spell/storm_cast"
+      }
+    ]
+  },
+  "spell.storm_strike": {
+    "sounds": [
+      {
+        "name": "bully:spell/storm_strike"
+      }
+    ]
+  },
+  "spell.hole_open": {
+    "sounds": [
+      {
+        "name": "bully:spell/hole_open"
+      },
+      {
+        "name": "bully:spell/hole_open_b"
+      },
+      {
+        "name": "bully:spell/hole_open_c"
+      }
+    ]
+  },
+  "spell.hole_collapse": {
+    "sounds": [
+      {
+        "name": "bully:spell/hole_collapse"
+      },
+      {
+        "name": "bully:spell/hole_collapse_b"
+      },
+      {
+        "name": "bully:spell/hole_collapse_c"
+      }
+    ]
+  },
+  "spell.shadow_out": {
+    "sounds": [
+      {
+        "name": "bully:spell/shadow_out"
+      }
+    ]
+  },
+  "spell.shadow_in": {
+    "sounds": [
+      {
+        "name": "bully:spell/shadow_in"
+      }
+    ]
+  },
   "music_disc.undertale": {
     "sounds": [
       {

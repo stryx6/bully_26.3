@@ -3,10 +3,11 @@
   "category": "misc",
   "key": {
     "Y": "minecraft:amethyst_block",
-    "C": "bully:antimatter"
+    "C": "bully:antimatter",
+    "D": "bully:rift_crystal"
   },
   "pattern": [
-    " Y ",
+    " D ",
     "YCY",
     " Y "
   ],

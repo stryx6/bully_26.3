@@ -8,7 +8,9 @@
 		"VillagerProfessionLayerMixin",
 		"AbstractContainerScreenMixin",
 		"AbstractRecipeBookScreenMixin",
-		"MouseHandlerMixin"
+		"MouseHandlerMixin",
+		"FirstPersonHandsMixin",
+		"HumanoidModelMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

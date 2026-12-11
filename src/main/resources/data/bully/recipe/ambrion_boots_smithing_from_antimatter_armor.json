@@ -1,6 +1,6 @@
 {
     "type":  "minecraft:smithing_transform",
-    "addition":  "minecraft:resin_bricks",
+    "addition":  "bully:fang_amber",
     "base":  "#bully:upgrade_targets/ambrion_boots",
     "result":  {
                    "id":  "bully:ambrion_boots"

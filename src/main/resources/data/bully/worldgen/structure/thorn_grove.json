@@ -1,0 +1,7 @@
+{
+  "type": "bully:thorn_grove",
+  "biomes": "#bully:has_structure/thorn_grove",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

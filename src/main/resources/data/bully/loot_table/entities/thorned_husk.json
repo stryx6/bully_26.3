@@ -1,0 +1,61 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bully:thorn_armor_trim_smithing_template"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            { "type": "minecraft:set_count", "count": { "type": "minecraft:uniform", "max": 2, "min": 0 } },
+            { "type": "minecraft:enchanted_count_increase", "count": { "type": "minecraft:uniform", "max": 1.0, "min": 0.0 }, "enchantment": "minecraft:looting" }
+          ],
+          "name": "minecraft:rotten_flesh"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            { "type": "minecraft:set_count", "count": { "type": "minecraft:uniform", "max": 2, "min": 0 } }
+          ],
+          "name": "minecraft:cactus"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            { "type": "minecraft:set_count", "count": { "type": "minecraft:uniform", "max": 4, "min": 3 } }
+          ],
+          "name": "bully:thorn_heart"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "bully:thorn_rune"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "bully:entities/thorned_husk"
+}
