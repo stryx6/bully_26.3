@@ -1,0 +1,12 @@
+{
+    "replace":  false,
+    "values":  [
+                   "bully:antimatter_spear",
+                   "bully:aetherald_spear",
+                   "bully:aurelith_spear",
+                   "bully:ambrion_spear",
+                   "bully:pulsyth_spear",
+                   "bully:mystralite_spear",
+                   "bully:azurith_spear"
+               ]
+}

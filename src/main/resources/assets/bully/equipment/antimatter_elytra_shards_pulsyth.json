@@ -1,0 +1,10 @@
+{
+    "layers":  {
+                   "wings":  [
+                                 {
+                                     "texture":  "bully:antimatter_elytra_shards_pulsyth",
+                                     "use_player_texture":  false
+                                 }
+                             ]
+               }
+}

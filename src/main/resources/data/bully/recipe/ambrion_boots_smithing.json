@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "bully:ambrion",
+  "base": "minecraft:netherite_boots",
+  "result": {
+    "id": "bully:ambrion_boots"
+  },
+  "template": "bully:antimatter_upgrade_smithing_template"
+}

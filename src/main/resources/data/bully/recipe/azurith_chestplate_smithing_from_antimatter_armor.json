@@ -1,0 +1,9 @@
+{
+    "type":  "minecraft:smithing_transform",
+    "addition":  "minecraft:lapis_block",
+    "base":  "#bully:upgrade_targets/azurith_chestplate",
+    "result":  {
+                   "id":  "bully:azurith_chestplate"
+               },
+    "template":  "bully:armor_upgrade_smithing_template"
+}

@@ -1,0 +1,12 @@
+{
+    "replace":  false,
+    "values":  [
+                   "bully:antimatter_scythe",
+                   "bully:aetherald_scythe",
+                   "bully:aurelith_scythe",
+                   "bully:ambrion_scythe",
+                   "bully:mystralite_scythe",
+                   "bully:azurith_scythe",
+                   "bully:noctyst_scythe"
+               ]
+}

@@ -1,0 +1,12 @@
+{
+    "replace":  false,
+    "values":  [
+                   "bully:antimatter_axe",
+                   "bully:aetherald_axe",
+                   "bully:aurelith_axe",
+                   "bully:ambrion_axe",
+                   "bully:mystralite_axe",
+                   "bully:azurith_axe",
+                   "bully:noctyst_axe"
+               ]
+}

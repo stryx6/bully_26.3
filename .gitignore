@@ -43,3 +43,32 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+graphify-out/
+
+.claude
+
+# local tool stuff, not part of the mod
+/.claude-flow/
+/.swarm/
+/.superpowers/
+/mcx/
+/models_src/
+/screenshots/
+/docs/
+.mcp.json
+*.stackdump
+
+# dev-only files kept on disk, not on GitHub
+src/gametest/
+/tools/
+/data/
+/net/
+/ARMOR_TRIMS.md
+/ARMOR_TRIM_ARENA.md
+/CHANGELOG_1.4.1_to_1.4.2.2.md
+/MAGIC_WAND_ASSETS.md
+/TRANSLATIONS.md
+/UTILITY_MENU_PORT.md
+/qodana.yaml
+/gradlew.properties.properties

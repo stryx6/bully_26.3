@@ -13,6 +13,16 @@ Antimatter, Aetherald, Aurelith, Ambrion, Pulsyth, Mystralite, Azurith and Nocty
 
 You start by upgrading netherite gear to Antimatter with the Antimatter Upgrade Template, then branch into the other variants using the Tool and Armor Upgrade Templates together with ore and gem blocks. There's also an Antimatter Elytra.
 
+The tier ingot recipes now need a mini-elite material. One of the 4 blocks around the antimatter is replaced by it:
+
+- **Aetherald**: Thorn Heart
+- **Ambrion**: Fang Amber
+- **Aurelith**: Crown Ingot
+- **Azurith**: Echo Core
+- **Noctyst**: Rift Crystal
+
+All the "from antimatter" smithing upgrades for those tiers take the material as the addition.
+
 ### The Magic Wand
 Charging draws a spinning magic circle under you and hovering circles above and behind you that grow with the charge (Ember Lance, Frost Burst, Life Bloom, Storm and Black Hole); Storm adds flickering lightning bolts and Black Hole inward-shrinking rings that follow the charge. Shadow Step has no circles: dark silhouettes gather around you and the teleport leaves a stretching shadow. Nothing destroys blocks.
 

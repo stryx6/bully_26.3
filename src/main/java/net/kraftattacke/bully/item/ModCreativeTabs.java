@@ -24,36 +24,36 @@ public final class ModCreativeTabs {
 								ModItems.AETHERALD_CHESTPLATE,
 								ModItems.AETHERALD_LEGGINGS,
 								ModItems.AETHERALD_BOOTS);
-						addTier(output, ModItems.AURONYX, ModTools.AURONYX,
-								ModItems.AURONYX_HELMET,
-								ModItems.AURONYX_CHESTPLATE,
-								ModItems.AURONYX_LEGGINGS,
-								ModItems.AURONYX_BOOTS);
-						addTier(output, ModItems.FERALYTH, ModTools.FERALYTH,
-								ModItems.FERALYTH_HELMET,
-								ModItems.FERALYTH_CHESTPLATE,
-								ModItems.FERALYTH_LEGGINGS,
-								ModItems.FERALYTH_BOOTS);
-						addTier(output, ModItems.FLUXITE, ModTools.FLUXITE,
-								ModItems.FLUXITE_HELMET,
-								ModItems.FLUXITE_CHESTPLATE,
-								ModItems.FLUXITE_LEGGINGS,
-								ModItems.FLUXITE_BOOTS);
+						addTier(output, ModItems.AURELITH, ModTools.AURELITH,
+								ModItems.AURELITH_HELMET,
+								ModItems.AURELITH_CHESTPLATE,
+								ModItems.AURELITH_LEGGINGS,
+								ModItems.AURELITH_BOOTS);
+						addTier(output, ModItems.AMBRION, ModTools.AMBRION,
+								ModItems.AMBRION_HELMET,
+								ModItems.AMBRION_CHESTPLATE,
+								ModItems.AMBRION_LEGGINGS,
+								ModItems.AMBRION_BOOTS);
+						addTier(output, ModItems.PULSYTH, ModTools.PULSYTH,
+								ModItems.PULSYTH_HELMET,
+								ModItems.PULSYTH_CHESTPLATE,
+								ModItems.PULSYTH_LEGGINGS,
+								ModItems.PULSYTH_BOOTS);
 						addTier(output, ModItems.MYSTRALITE, ModTools.MYSTRALITE,
 								ModItems.MYSTRALITE_HELMET,
 								ModItems.MYSTRALITE_CHESTPLATE,
 								ModItems.MYSTRALITE_LEGGINGS,
 								ModItems.MYSTRALITE_BOOTS);
-						addTier(output, ModItems.NEBULAZUL, ModTools.NEBULAZUL,
-								ModItems.NEBULAZUL_HELMET,
-								ModItems.NEBULAZUL_CHESTPLATE,
-								ModItems.NEBULAZUL_LEGGINGS,
-								ModItems.NEBULAZUL_BOOTS);
-						addTier(output, ModItems.VOIDCRIST, ModTools.VOIDCRIST,
-								ModItems.VOIDCRIST_HELMET,
-								ModItems.VOIDCRIST_CHESTPLATE,
-								ModItems.VOIDCRIST_LEGGINGS,
-								ModItems.VOIDCRIST_BOOTS);
+						addTier(output, ModItems.AZURITH, ModTools.AZURITH,
+								ModItems.AZURITH_HELMET,
+								ModItems.AZURITH_CHESTPLATE,
+								ModItems.AZURITH_LEGGINGS,
+								ModItems.AZURITH_BOOTS);
+						addTier(output, ModItems.NOCTYST, ModTools.NOCTYST,
+								ModItems.NOCTYST_HELMET,
+								ModItems.NOCTYST_CHESTPLATE,
+								ModItems.NOCTYST_LEGGINGS,
+								ModItems.NOCTYST_BOOTS);
 						addEnchantBooksAndPotions(parameters, output);
 						output.accept(ModItems.MUSIC_DISC_ATTACK);
 						output.accept(ModItems.MUSIC_DISC_ELDERWOOD);

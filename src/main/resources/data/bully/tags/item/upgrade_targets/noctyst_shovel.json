@@ -1,0 +1,12 @@
+{
+    "replace":  false,
+    "values":  [
+                   "bully:antimatter_shovel",
+                   "bully:aetherald_shovel",
+                   "bully:aurelith_shovel",
+                   "bully:ambrion_shovel",
+                   "bully:pulsyth_shovel",
+                   "bully:mystralite_shovel",
+                   "bully:azurith_shovel"
+               ]
+}

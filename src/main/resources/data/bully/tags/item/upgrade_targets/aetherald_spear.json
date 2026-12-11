@@ -2,11 +2,11 @@
     "replace":  false,
     "values":  [
                    "bully:antimatter_spear",
-                   "bully:auronyx_spear",
-                   "bully:feralyth_spear",
-                   "bully:fluxite_spear",
+                   "bully:aurelith_spear",
+                   "bully:ambrion_spear",
+                   "bully:pulsyth_spear",
                    "bully:mystralite_spear",
-                   "bully:nebulazul_spear",
-                   "bully:voidcrist_spear"
+                   "bully:azurith_spear",
+                   "bully:noctyst_spear"
                ]
 }

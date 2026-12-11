@@ -1,6 +1,0 @@
-{
-    "parent":  "bully:item/voidcrist_helmet",
-    "textures":  {
-                     "layer1":  "minecraft:trims/items/helmet_trim_diamond"
-                 }
-}

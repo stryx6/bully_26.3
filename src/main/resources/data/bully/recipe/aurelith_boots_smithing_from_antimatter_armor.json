@@ -1,0 +1,9 @@
+{
+    "type":  "minecraft:smithing_transform",
+    "addition":  "minecraft:gold_block",
+    "base":  "#bully:upgrade_targets/aurelith_boots",
+    "result":  {
+                   "id":  "bully:aurelith_boots"
+               },
+    "template":  "bully:armor_upgrade_smithing_template"
+}

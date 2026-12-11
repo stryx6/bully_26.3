@@ -1,0 +1,9 @@
+{
+    "type":  "minecraft:smithing_transform",
+    "template":  "bully:tool_upgrade_smithing_template",
+    "base":  "#bully:upgrade_targets/ambrion_spear",
+    "addition":  "minecraft:resin_bricks",
+    "result":  {
+                   "id":  "bully:ambrion_spear"
+               }
+}

@@ -1,0 +1,12 @@
+{
+    "replace":  false,
+    "values":  [
+                   "bully:antimatter_boots",
+                   "bully:aetherald_boots",
+                   "bully:aurelith_boots",
+                   "bully:pulsyth_boots",
+                   "bully:mystralite_boots",
+                   "bully:azurith_boots",
+                   "bully:noctyst_boots"
+               ]
+}

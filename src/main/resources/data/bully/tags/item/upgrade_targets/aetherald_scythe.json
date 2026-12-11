@@ -2,11 +2,11 @@
     "replace":  false,
     "values":  [
                    "bully:antimatter_scythe",
-                   "bully:auronyx_scythe",
-                   "bully:feralyth_scythe",
-                   "bully:fluxite_scythe",
+                   "bully:aurelith_scythe",
+                   "bully:ambrion_scythe",
+                   "bully:pulsyth_scythe",
                    "bully:mystralite_scythe",
-                   "bully:nebulazul_scythe",
-                   "bully:voidcrist_scythe"
+                   "bully:azurith_scythe",
+                   "bully:noctyst_scythe"
                ]
 }

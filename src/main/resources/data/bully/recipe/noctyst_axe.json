@@ -1,0 +1,9 @@
+{
+    "type":  "minecraft:smithing_transform",
+    "addition":  "bully:noctyst",
+    "base":  "minecraft:netherite_axe",
+    "result":  {
+                   "id":  "bully:noctyst_axe"
+               },
+    "template":  "bully:antimatter_upgrade_smithing_template"
+}

@@ -29,10 +29,10 @@ public final class ModCommands {
 			MagicWandItem.applyConfig();
 		} catch (Exception error) {
 			Bully.LOGGER.warn("Failed to reload bully config", error);
-			source.sendFailure(Component.literal("Config konnte nicht geladen werden, siehe Log"));
+			source.sendFailure(Component.literal("Could not load the config, see the log"));
 			return 0;
 		}
-		source.sendSuccess(() -> Component.literal("Bully-Config neu geladen"), true);
+		source.sendSuccess(() -> Component.literal("Bully config reloaded"), true);
 		return 1;
 	}
 }

@@ -1,0 +1,9 @@
+{
+    "type":  "minecraft:smithing_transform",
+    "addition":  "minecraft:lapis_block",
+    "base":  "#bully:upgrade_targets/azurith_sword",
+    "result":  {
+                   "id":  "bully:azurith_sword"
+               },
+    "template":  "bully:tool_upgrade_smithing_template"
+}

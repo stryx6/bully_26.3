@@ -6,12 +6,12 @@ import net.kraftattacke.bully.Bully;
 import net.kraftattacke.bully.ScytheStats;
 import net.kraftattacke.bully.ScytheStatsConfig;
 import net.kraftattacke.bully.material.AetheraldToolMaterial;
-import net.kraftattacke.bully.material.AuronyxToolMaterial;
-import net.kraftattacke.bully.material.FeralythToolMaterial;
-import net.kraftattacke.bully.material.FluxiteToolMaterial;
+import net.kraftattacke.bully.material.AurelithToolMaterial;
+import net.kraftattacke.bully.material.AmbrionToolMaterial;
+import net.kraftattacke.bully.material.PulsythToolMaterial;
 import net.kraftattacke.bully.material.MystraliteToolMaterial;
-import net.kraftattacke.bully.material.NebulazulToolMaterial;
-import net.kraftattacke.bully.material.VoidcristToolMaterial;
+import net.kraftattacke.bully.material.AzurithToolMaterial;
+import net.kraftattacke.bully.material.NoctystToolMaterial;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -49,25 +49,25 @@ public final class ModTools {
 			AetheraldToolMaterial.REPAIRS_AETHERALD_TOOLS
 	);
 
-	public static final MaterialToolSet AURONYX = registerMaterialSet(
-			"auronyx",
-			ModItems.AURONYX_SWORD,
-			AuronyxToolMaterial.INSTANCE,
-			AuronyxToolMaterial.REPAIRS_AURONYX_TOOLS
+	public static final MaterialToolSet AURELITH = registerMaterialSet(
+			"aurelith",
+			ModItems.AURELITH_SWORD,
+			AurelithToolMaterial.INSTANCE,
+			AurelithToolMaterial.REPAIRS_AURELITH_TOOLS
 	);
 
-	public static final MaterialToolSet FERALYTH = registerMaterialSet(
-			"feralyth",
-			ModItems.FERALYTH_SWORD,
-			FeralythToolMaterial.INSTANCE,
-			FeralythToolMaterial.REPAIRS_FERALYTH_TOOLS
+	public static final MaterialToolSet AMBRION = registerMaterialSet(
+			"ambrion",
+			ModItems.AMBRION_SWORD,
+			AmbrionToolMaterial.INSTANCE,
+			AmbrionToolMaterial.REPAIRS_AMBRION_TOOLS
 	);
 
-	public static final MaterialToolSet FLUXITE = registerMaterialSet(
-			"fluxite",
-			ModItems.FLUXITE_SWORD,
-			FluxiteToolMaterial.INSTANCE,
-			FluxiteToolMaterial.REPAIRS_FLUXITE_TOOLS
+	public static final MaterialToolSet PULSYTH = registerMaterialSet(
+			"pulsyth",
+			ModItems.PULSYTH_SWORD,
+			PulsythToolMaterial.INSTANCE,
+			PulsythToolMaterial.REPAIRS_PULSYTH_TOOLS
 	);
 
 	public static final MaterialToolSet MYSTRALITE = registerMaterialSet(
@@ -77,18 +77,18 @@ public final class ModTools {
 			MystraliteToolMaterial.REPAIRS_MYSTRALITE_TOOLS
 	);
 
-	public static final MaterialToolSet NEBULAZUL = registerMaterialSet(
-			"nebulazul",
-			ModItems.NEBULAZUL_SWORD,
-			NebulazulToolMaterial.INSTANCE,
-			NebulazulToolMaterial.REPAIRS_NEBULAZUL_TOOLS
+	public static final MaterialToolSet AZURITH = registerMaterialSet(
+			"azurith",
+			ModItems.AZURITH_SWORD,
+			AzurithToolMaterial.INSTANCE,
+			AzurithToolMaterial.REPAIRS_AZURITH_TOOLS
 	);
 
-	public static final MaterialToolSet VOIDCRIST = registerMaterialSet(
-			"voidcrist",
-			ModItems.VOIDCRIST_SWORD,
-			VoidcristToolMaterial.INSTANCE,
-			VoidcristToolMaterial.REPAIRS_VOIDCRIST_TOOLS
+	public static final MaterialToolSet NOCTYST = registerMaterialSet(
+			"noctyst",
+			ModItems.NOCTYST_SWORD,
+			NoctystToolMaterial.INSTANCE,
+			NoctystToolMaterial.REPAIRS_NOCTYST_TOOLS
 	);
 
 	private ModTools() {
