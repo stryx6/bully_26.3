@@ -38,6 +38,11 @@ public final class BullyConfigScreen {
 		addFloat(general, e, "Portable anvil degrade use fraction", cfg.portable.anvilDegradeUseFraction, def.portable.anvilDegradeUseFraction, v -> cfg.portable.anvilDegradeUseFraction = v);
 
 		ConfigCategory visuals = builder.getOrCreateCategory(Component.literal("Visuals"));
+		visuals.addEntry(e.startBooleanToggle(Component.literal("Screen shake"), cfg.visuals.screenShake)
+				.setDefaultValue(def.visuals.screenShake)
+				.setTooltip(Component.literal("Camera shake when the Fallen Seraph lands a big hit. Client only."))
+				.setSaveConsumer(v -> cfg.visuals.screenShake = v).build());
+
 		addFloat(visuals, e, "Magic circle hold time (seconds)", cfg.visuals.circleHoldSeconds, def.visuals.circleHoldSeconds, v -> cfg.visuals.circleHoldSeconds = v);
 
 		ConfigCategory features = builder.getOrCreateCategory(Component.literal("Content on/off"));

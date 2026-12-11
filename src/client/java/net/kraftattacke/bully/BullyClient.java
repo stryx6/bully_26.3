@@ -37,6 +37,7 @@ public class BullyClient implements ClientModInitializer {
 		net.kraftattacke.bully.client.SpellFx.register();
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(net.kraftattacke.bully.entity.EmberBoltEntity.TYPE, net.kraftattacke.bully.client.EmberBoltRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(net.kraftattacke.bully.entity.SpellFxEntity.TYPE, net.kraftattacke.bully.client.SpellFxRenderer::new);
+		net.kraftattacke.bullyanim.ScreenShake.enabled = () -> net.kraftattacke.bully.config.BullyConfig.get().visuals.screenShake;
 		net.kraftattacke.bully.client.ThornedHuskRenderer.register();
 		net.kraftattacke.bully.client.FangRavagerRenderer.register();
 		net.kraftattacke.bully.client.CrownedBruteRenderer.register();

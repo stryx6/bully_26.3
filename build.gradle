@@ -56,6 +56,9 @@ dependencies {
 	implementation "maven.modrinth:geckolib:kSxHvs99"
 	include "maven.modrinth:geckolib:kSxHvs99"
 
+	// Animation blending and screen shake library (anim/), bundled via jar-in-jar.
+	implementation project(':anim')
+	include project(':anim')
 }
 
 sourceSets {

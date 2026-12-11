@@ -32,6 +32,8 @@ public final class BullyConfig {
 	public static final class Visuals {
 		/** Seconds the magic circles stay hanging in the air (pinned where you cast) after a wand cast. */
 		public float circleHoldSeconds = 1.5F;
+		/** Camera shake from big boss impacts. */
+		public boolean screenShake = true;
 	}
 
 
