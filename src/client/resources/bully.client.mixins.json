@@ -10,7 +10,13 @@
 		"AbstractRecipeBookScreenMixin",
 		"MouseHandlerMixin",
 		"FirstPersonHandsMixin",
-		"HumanoidModelMixin"
+		"HumanoidModelMixin",
+		"MusicManagerMixin",
+		"BossHealthOverlayMixin",
+		"GameRendererShakeMixin",
+		"ModelPartCubesAccessor",
+		"RewindPlayerMixin",
+		"RewindPacketMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

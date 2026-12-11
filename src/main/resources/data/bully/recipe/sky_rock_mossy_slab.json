@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "bully:sky_rock_mossy"
+  },
+  "pattern": [
+    "SSS"
+  ],
+  "result": {
+    "id": "bully:sky_rock_mossy_slab",
+    "count": 6
+  }
+}

@@ -98,6 +98,7 @@ public final class SpellFx {
 			}
 			case "shockwave" -> addShockwave(client, payload);
 			case "lightring" -> ring(payload.pos(), payload.radius(), (int) payload.x2(), Math.max(4, payload.duration()));
+			case "kick" -> SeraphCinematicsClient.kick(payload.radius());
 			case "frost" -> addModel(client, "frost", payload.pos(), payload.radius(), ticks + 12);
 			case "bloom" -> addModel(client, "bloom", payload.pos(), payload.radius(), ticks + 12);
 			case "hole" -> addModel(client, "hole", payload.pos(), payload.radius(), ticks + 18);

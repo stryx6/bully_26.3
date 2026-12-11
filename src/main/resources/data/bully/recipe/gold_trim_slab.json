@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "bully:gold_trim_block"
+  },
+  "pattern": [
+    "SSS"
+  ],
+  "result": {
+    "id": "bully:gold_trim_slab",
+    "count": 6
+  }
+}

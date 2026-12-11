@@ -55,6 +55,15 @@
       }
     ]
   },
+  "music_disc.vaelith": {
+    "sounds": [
+      {
+        "name": "bully:vaelith",
+        "stream": true
+      }
+    ]
+  },
+
   "spell.ember_cast": {
     "sounds": [
       {
@@ -184,6 +193,430 @@
     "sounds": [
       {
         "name": "bully:spell/shadow_in"
+      }
+    ]
+  },
+  "seraph.summon": {
+    "sounds": [
+      {
+        "name": "bully:fx/summon"
+      },
+      {
+        "name": "bully:fx/summon_b"
+      },
+      {
+        "name": "bully:fx/summon_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.summon"
+  },
+  "seraph.dash": {
+    "sounds": [
+      {
+        "name": "bully:fx/dash"
+      },
+      {
+        "name": "bully:fx/dash_b"
+      },
+      {
+        "name": "bully:fx/dash_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.dash"
+  },
+  "seraph.wing_sweep": {
+    "sounds": [
+      {
+        "name": "bully:fx/wing_sweep"
+      },
+      {
+        "name": "bully:fx/wing_sweep_b"
+      },
+      {
+        "name": "bully:fx/wing_sweep_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.wing_sweep"
+  },
+  "seraph.halo_throw": {
+    "sounds": [
+      {
+        "name": "bully:fx/halo_throw"
+      },
+      {
+        "name": "bully:fx/halo_throw_b"
+      },
+      {
+        "name": "bully:fx/halo_throw_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.halo_throw"
+  },
+  "seraph.feather_rain": {
+    "sounds": [
+      {
+        "name": "bully:fx/feather_rain"
+      },
+      {
+        "name": "bully:fx/feather_rain_b"
+      },
+      {
+        "name": "bully:fx/feather_rain_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.feather_rain"
+  },
+  "seraph.dive": {
+    "sounds": [
+      {
+        "name": "bully:fx/dive"
+      },
+      {
+        "name": "bully:fx/dive_b"
+      },
+      {
+        "name": "bully:fx/dive_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.dive"
+  },
+  "seraph.dive_impact": {
+    "sounds": [
+      {
+        "name": "bully:fx/dive_impact"
+      },
+      {
+        "name": "bully:fx/dive_impact_b"
+      },
+      {
+        "name": "bully:fx/dive_impact_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.dive_impact"
+  },
+  "seraph.collapse_charge": {
+    "sounds": [
+      {
+        "name": "bully:fx/collapse_charge"
+      },
+      {
+        "name": "bully:fx/collapse_charge_b"
+      },
+      {
+        "name": "bully:fx/collapse_charge_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.collapse_charge"
+  },
+  "seraph.collapse_blast": {
+    "sounds": [
+      {
+        "name": "bully:fx/collapse_blast"
+      },
+      {
+        "name": "bully:fx/collapse_blast_b"
+      },
+      {
+        "name": "bully:fx/collapse_blast_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.collapse_blast"
+  },
+  "seraph.phase": {
+    "sounds": [
+      {
+        "name": "bully:fx/phase"
+      },
+      {
+        "name": "bully:fx/phase_b"
+      },
+      {
+        "name": "bully:fx/phase_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.phase"
+  },
+  "seraph.hurt": {
+    "sounds": [
+      {
+        "name": "bully:fx/hurt"
+      },
+      {
+        "name": "bully:fx/hurt_b"
+      },
+      {
+        "name": "bully:fx/hurt_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.hurt"
+  },
+  "seraph.death": {
+    "sounds": [
+      {
+        "name": "bully:fx/death"
+      },
+      {
+        "name": "bully:fx/death_b"
+      },
+      {
+        "name": "bully:fx/death_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.death"
+  },
+  "seraph.stun": {
+    "sounds": [
+      {
+        "name": "bully:fx/stun"
+      },
+      {
+        "name": "bully:fx/stun_b"
+      },
+      {
+        "name": "bully:fx/stun_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.stun"
+  },
+  "bow.draw1": {
+    "sounds": [
+      {
+        "name": "bully:fx/bow_draw1"
+      },
+      {
+        "name": "bully:fx/bow_draw1_b"
+      },
+      {
+        "name": "bully:fx/bow_draw1_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.bow.draw1"
+  },
+  "bow.draw2": {
+    "sounds": [
+      {
+        "name": "bully:fx/bow_draw2"
+      },
+      {
+        "name": "bully:fx/bow_draw2_b"
+      },
+      {
+        "name": "bully:fx/bow_draw2_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.bow.draw2"
+  },
+  "bow.draw3": {
+    "sounds": [
+      {
+        "name": "bully:fx/bow_draw3"
+      },
+      {
+        "name": "bully:fx/bow_draw3_b"
+      },
+      {
+        "name": "bully:fx/bow_draw3_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.bow.draw3"
+  },
+  "bow.shoot": {
+    "sounds": [
+      {
+        "name": "bully:fx/bow_shoot"
+      },
+      {
+        "name": "bully:fx/bow_shoot_b"
+      },
+      {
+        "name": "bully:fx/bow_shoot_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.bow.shoot"
+  },
+  "bow.halo_shot": {
+    "sounds": [
+      {
+        "name": "bully:fx/bow_halo_shot"
+      },
+      {
+        "name": "bully:fx/bow_halo_shot_b"
+      },
+      {
+        "name": "bully:fx/bow_halo_shot_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.bow.halo_shot"
+  },
+  "bow.impact": {
+    "sounds": [
+      {
+        "name": "bully:fx/bow_impact"
+      },
+      {
+        "name": "bully:fx/bow_impact_b"
+      },
+      {
+        "name": "bully:fx/bow_impact_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.bow.impact"
+  },
+  "fx.shockwave": {
+    "sounds": [
+      {
+        "name": "bully:fx/shockwave"
+      },
+      {
+        "name": "bully:fx/shockwave_b"
+      },
+      {
+        "name": "bully:fx/shockwave_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.fx.shockwave"
+  },
+  "fx.lightning_zap": {
+    "sounds": [
+      {
+        "name": "bully:fx/lightning_zap"
+      },
+      {
+        "name": "bully:fx/lightning_zap_b"
+      },
+      {
+        "name": "bully:fx/lightning_zap_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.fx.lightning_zap"
+  },
+  "fx.lightning_leap": {
+    "sounds": [
+      {
+        "name": "bully:fx/lightning_leap"
+      },
+      {
+        "name": "bully:fx/lightning_leap_b"
+      },
+      {
+        "name": "bully:fx/lightning_leap_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.fx.lightning_leap"
+  },
+  "block.altar_activate": {
+    "sounds": [
+      {
+        "name": "bully:fx/altar_activate"
+      },
+      {
+        "name": "bully:fx/altar_activate_b"
+      },
+      {
+        "name": "bully:fx/altar_activate_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.block.altar_activate"
+  },
+  "ambient.ruins": {
+    "sounds": [
+      {
+        "name": "bully:fx/ruins_ambient"
+      }
+    ],
+    "subtitle": "subtitles.bully.ambient.ruins"
+  },
+  "seraph.arrow_charge": {
+    "sounds": [
+      {
+        "name": "bully:fx/arrow_charge"
+      },
+      {
+        "name": "bully:fx/arrow_charge_b"
+      },
+      {
+        "name": "bully:fx/arrow_charge_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.arrow_charge"
+  },
+  "seraph.crystal_burst": {
+    "sounds": [
+      {
+        "name": "bully:fx/crystal_burst"
+      },
+      {
+        "name": "bully:fx/crystal_burst_b"
+      },
+      {
+        "name": "bully:fx/crystal_burst_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.crystal_burst"
+  },
+  "seraph.bow_repel": {
+    "sounds": [
+      {
+        "name": "bully:fx/bow_repel"
+      },
+      {
+        "name": "bully:fx/bow_repel_b"
+      },
+      {
+        "name": "bully:fx/bow_repel_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.bow_repel"
+  },
+  "seraph.stagger": {
+    "sounds": [
+      {
+        "name": "bully:fx/stagger"
+      },
+      {
+        "name": "bully:fx/stagger_b"
+      },
+      {
+        "name": "bully:fx/stagger_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.stagger"
+  },
+  "seraph.star_release": {
+    "sounds": [
+      {
+        "name": "bully:fx/star_release"
+      },
+      {
+        "name": "bully:fx/star_release_b"
+      },
+      {
+        "name": "bully:fx/star_release_c"
+      }
+    ],
+    "subtitle": "subtitles.bully.seraph.star_release"
+  },
+  "music.seraph_p1": {
+    "sounds": [
+      {
+        "name": "bully:music/seraph_p1",
+        "stream": true
+      }
+    ]
+  },
+  "music.seraph_p2": {
+    "sounds": [
+      {
+        "name": "bully:music/seraph_p2",
+        "stream": true
+      }
+    ]
+  },
+  "music.seraph_p3": {
+    "sounds": [
+      {
+        "name": "bully:music/seraph_p3",
+        "stream": true
       }
     ]
   },

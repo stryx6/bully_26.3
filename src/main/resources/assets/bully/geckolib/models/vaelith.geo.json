@@ -1,0 +1,8 @@
+{"format_version":"1.12.0","minecraft:geometry":[{"description":{"identifier":"geometry.bully_vaelith","texture_width":64,"texture_height":64,"visible_bounds_width":6,"visible_bounds_height":6,"visible_bounds_offset":[0,2,0]},"bones":[
+{"name":"root","pivot":[0,0,0]},
+{"name":"body","parent":"root","pivot":[0,12,0],"cubes":[{"origin":[-6,12,-3],"size":[12,24,6],"uv":[0,0]}]},
+{"name":"head","parent":"root","pivot":[0,36,0],"cubes":[{"origin":[-4,36,-4],"size":[8,8,8],"uv":[0,30]}]},
+{"name":"halo","parent":"head","pivot":[0,48,0],"cubes":[{"origin":[-6,47,-6],"size":[12,1,12],"uv":[0,46]}]},
+{"name":"wing_l","parent":"body","pivot":[6,32,2],"cubes":[{"origin":[6,10,2],"size":[2,26,14],"uv":[36,0]}]},
+{"name":"wing_r","parent":"body","pivot":[-6,32,2],"cubes":[{"origin":[-8,10,2],"size":[2,26,14],"uv":[36,0]}]}
+]}]}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "bully:root_rock"
+  },
+  "pattern": [
+    "SSS"
+  ],
+  "result": {
+    "id": "bully:root_rock_slab",
+    "count": 6
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "parent": "bully:root",
+  "criteria": {
+    "ruins": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "bully:celestial_ruins"
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bully:broken_column"
+    },
+    "title": {
+      "translate": "advancements.bully.find_celestial_ruins.title"
+    },
+    "description": {
+      "translate": "advancements.bully.find_celestial_ruins.description"
+    }
+  }
+}

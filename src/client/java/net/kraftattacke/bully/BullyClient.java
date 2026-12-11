@@ -38,11 +38,20 @@ public class BullyClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(net.kraftattacke.bully.entity.EmberBoltEntity.TYPE, net.kraftattacke.bully.client.EmberBoltRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(net.kraftattacke.bully.entity.SpellFxEntity.TYPE, net.kraftattacke.bully.client.SpellFxRenderer::new);
 		net.kraftattacke.bullyanim.ScreenShake.enabled = () -> net.kraftattacke.bully.config.BullyConfig.get().visuals.screenShake;
+		net.kraftattacke.bully.client.VaelithModel.registerLayers();
+		net.kraftattacke.bully.client.anim.VaelithAnimations.register();
+		net.kraftattacke.bully.client.SeraphAltarRenderer.register();
+		net.kraftattacke.bully.client.attack.SeraphAttackRenderer.register();
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(net.kraftattacke.bully.entity.VaelithEntity.TYPE, net.kraftattacke.bully.client.VaelithRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(net.kraftattacke.bully.entity.SeraphArrow.TYPE, net.kraftattacke.bully.client.SeraphArrowRenderer::new);
 		net.kraftattacke.bully.client.ThornedHuskRenderer.register();
 		net.kraftattacke.bully.client.FangRavagerRenderer.register();
 		net.kraftattacke.bully.client.CrownedBruteRenderer.register();
 		net.kraftattacke.bully.client.SculkGolemRenderer.register();
 		net.kraftattacke.bully.client.RiftShulkerRenderer.register();
+		net.kraftattacke.bully.client.BossMusic.register();
+		net.kraftattacke.bully.client.SeraphCinematicsClient.register();
+		net.kraftattacke.bully.client.RewindClient.register();
 
 		net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents.MODIFY_OUTPUT_ALL.register((group, entries) -> {
 			java.util.function.Predicate<ItemStack> emptyBook = stack -> stack.is(Items.ENCHANTED_BOOK)

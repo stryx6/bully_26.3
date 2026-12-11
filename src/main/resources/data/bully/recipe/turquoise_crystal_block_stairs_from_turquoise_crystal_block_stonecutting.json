@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bully:turquoise_crystal_block",
+  "result": {
+    "id": "bully:turquoise_crystal_block_stairs"
+  }
+}

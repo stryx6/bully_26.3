@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "bully:block/arena_tile_light",
+    "top": "bully:block/arena_tile_light",
+    "side": "bully:block/arena_tile_light"
+  }
+}

@@ -19,7 +19,44 @@ public final class ModCommands {
 				dispatcher.register(Commands.literal("bully")
 						// COMMANDS_GAMEMASTER is the classic op level 2, like /gamemode.
 						.requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
-						.then(Commands.literal("reload").executes(ctx -> reload(ctx.getSource())))));
+						.then(Commands.literal("reload").executes(ctx -> reload(ctx.getSource())))
+						.then(Commands.literal("sound").then(Commands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.word())
+								.suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(net.kraftattacke.bully.ModSounds.ALL.keySet(), b))
+								.executes(ctx -> playSound(ctx.getSource(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "name")))))
+						.then(Commands.literal("summon_seraph").executes(ctx -> summonSeraph(ctx.getSource())))
+						.then(Commands.literal("shockwave")
+								.then(Commands.literal("large").executes(ctx -> shockwave(ctx.getSource(), net.kraftattacke.bully.effect.ShockwaveFx.LARGE)))
+								.then(Commands.literal("small").executes(ctx -> shockwave(ctx.getSource(), net.kraftattacke.bully.effect.ShockwaveFx.SMALL))))));
+	}
+
+	/** Test command: /bully sound <key> plays a mod sound at the caller. */
+	private static int playSound(CommandSourceStack source, String name) {
+		net.minecraft.sounds.SoundEvent sound = net.kraftattacke.bully.ModSounds.ALL.get(name);
+		if (sound == null) {
+			source.sendFailure(Component.literal("Unknown sound: " + name));
+			return 0;
+		}
+		net.minecraft.world.phys.Vec3 p = source.getPosition();
+		source.getLevel().playSound(null, p.x, p.y, p.z, sound, net.minecraft.sounds.SoundSource.MASTER, 1.0F, 1.0F);
+		return 1;
+	}
+
+	/** Test command: plays the shockwave at the caller's position. */
+	private static int shockwave(CommandSourceStack source, float radius) {
+		net.kraftattacke.bully.effect.ShockwaveFx.send(source.getLevel(), source.getPosition(), radius, net.kraftattacke.bully.effect.ShockwaveFx.GOLD);
+		return 1;
+	}
+
+	private static int summonSeraph(CommandSourceStack source) {
+		net.minecraft.server.level.ServerLevel level = source.getLevel();
+		net.kraftattacke.bully.entity.VaelithEntity boss = net.kraftattacke.bully.entity.VaelithEntity.TYPE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+		if (boss == null) {
+			return 0;
+		}
+		boss.setPos(source.getPosition().add(0, 6, 0));
+		level.addFreshEntity(boss);
+		source.sendSuccess(() -> Component.literal("Fallen Seraph summoned"), true);
+		return 1;
 	}
 
 	private static int reload(CommandSourceStack source) {

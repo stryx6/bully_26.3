@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "bully:sky_marble_slab",
+    "bully:sky_marble_bricks_slab",
+    "bully:mossy_sky_marble_bricks_slab",
+    "bully:polished_sky_marble_slab",
+    "bully:gold_trim_slab",
+    "bully:cracked_sky_marble_bricks_slab",
+    "bully:overgrown_sky_marble_bricks_slab",
+    "bully:gilded_sky_marble_slab",
+    "bully:gilded_sky_marble_bricks_slab",
+    "bully:turquoise_crystal_block_slab",
+    "bully:sky_rock_slab",
+    "bully:sky_rock_mossy_slab",
+    "bully:root_rock_slab",
+    "bully:arena_tile_light_slab",
+    "bully:arena_tile_dark_slab"
+  ]
+}

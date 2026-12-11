@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_wall_side",
+  "textures": {
+    "wall": "bully:block/gilded_sky_marble_bricks"
+  }
+}

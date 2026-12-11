@@ -1,0 +1,6 @@
+{"parent":"bully:block/seraph_altar","textures":{"bow":"bully:block/seraph_altar_bow"},
+"elements":[
+{"from":[1,0,1],"to":[15,3,15],"faces":{"north":{"texture":"#b"},"south":{"texture":"#b"},"east":{"texture":"#b"},"west":{"texture":"#b"},"up":{"texture":"#b"},"down":{"texture":"#b"}}},
+{"from":[4,3,4],"to":[12,12,12],"faces":{"north":{"texture":"#s"},"south":{"texture":"#s"},"east":{"texture":"#s"},"west":{"texture":"#s"},"up":{"texture":"#s"}}},
+{"from":[2,12,2],"to":[14,14,14],"faces":{"north":{"texture":"#b"},"south":{"texture":"#b"},"east":{"texture":"#b"},"west":{"texture":"#b"},"up":{"texture":"#b"},"down":{"texture":"#b"}}},
+{"from":[0,14,8],"to":[16,30,8.01],"rotation":{"origin":[8,14,8],"axis":"y","angle":0},"faces":{"north":{"texture":"#bow","uv":[0,0,16,16]},"south":{"texture":"#bow","uv":[0,0,16,16]}}}]}

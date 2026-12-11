@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bully:block/arena_tile_dark_slab"
+    },
+    "type=top": {
+      "model": "bully:block/arena_tile_dark_slab_top"
+    },
+    "type=double": {
+      "model": "bully:block/arena_tile_dark"
+    }
+  }
+}

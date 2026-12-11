@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "hanging=false": { "model": "bully:block/gold_lantern" },
+    "hanging=true": { "model": "bully:block/gold_lantern_hanging" }
+  }
+}

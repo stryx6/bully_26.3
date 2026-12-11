@@ -1,0 +1,21 @@
+{
+  "parent": "bully:defeat_vaelith",
+  "criteria": {
+    "swift": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bully:seraph_bow"
+    },
+    "title": {
+      "translate": "advancements.bully.vaelith_swift.title"
+    },
+    "description": {
+      "translate": "advancements.bully.vaelith_swift.description"
+    },
+    "frame": "challenge",
+    "hidden": true
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bully:gilded_sky_marble"
+    },
+    "title": {
+      "translate": "advancements.bully.root.title"
+    },
+    "description": {
+      "translate": "advancements.bully.root.description"
+    },
+    "background": "bully:block/sky_marble_bricks",
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

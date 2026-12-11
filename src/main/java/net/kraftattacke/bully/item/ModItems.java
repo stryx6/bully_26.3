@@ -93,6 +93,11 @@ public final class ModItems {
 			Identifier.fromNamespaceAndPath(Bully.MOD_ID, "silverroad")
 	);
 
+	private static final ResourceKey<JukeboxSong> VAELITH_JUKEBOX_SONG = ResourceKey.create(
+			Registries.JUKEBOX_SONG,
+			Identifier.fromNamespaceAndPath(Bully.MOD_ID, "vaelith")
+	);
+
 
 	public static final Item ANTIMATTER = register(
 			"antimatter",
@@ -208,6 +213,23 @@ public final class ModItems {
 					.fireResistant())
 	);
 
+	public static final Item HALO_SHARD = register(
+			"halo_shard",
+			Item::new,
+			ExplosionResistantItems.protect(new Item.Properties()
+					.rarity(Rarity.EPIC)
+					.fireResistant())
+	);
+
+	public static final Item SERAPH_BOW = register(
+			"seraph_bow",
+			SeraphBowItem::new,
+			new Item.Properties()
+					.rarity(Rarity.EPIC)
+					.durability(1200)
+					.enchantable(22)
+	);
+
 	public static final Item ANTIMATTER_UPGRADE_SMITHING_TEMPLATE = register(
 			"antimatter_upgrade_smithing_template",
 			props -> new SmithingTemplateItem(
@@ -232,6 +254,20 @@ public final class ModItems {
 					props
 			),
 			new Item.Properties()
+	);
+
+	public static final Item ASCENSION_UPGRADE_SMITHING_TEMPLATE = register(
+			"ascension_upgrade_smithing_template",
+			props -> new SmithingTemplateItem(
+					Component.translatable("item.bully.ascension_upgrade_smithing_template.applies_to"),
+					Component.translatable("item.bully.ascension_upgrade_smithing_template.ingredients"),
+					Component.translatable("item.bully.ascension_upgrade_smithing_template"),
+					Component.translatable("item.bully.ascension_upgrade_smithing_template.base_slot_description"),
+					List.of(Identifier.withDefaultNamespace("container/slot/sword")),
+					List.of(Identifier.withDefaultNamespace("container/slot/ingot")),
+					props
+			),
+			new Item.Properties().rarity(Rarity.EPIC)
 	);
 
 	public static final Item ARMOR_UPGRADE_SMITHING_TEMPLATE = register(
@@ -802,6 +838,17 @@ public final class ModItems {
 					.stacksTo(1)
 					.rarity(Rarity.RARE)
 					.jukeboxPlayable(SHADOWROOT_JUKEBOX_SONG)
+	);
+
+	public static final Item MUSIC_DISC_VAELITH = register(
+	"music_disc_vaelith",
+	Item ::new,
+	new Item.Properties()
+	.stacksTo(1)
+	.rarity(Rarity.EPIC)
+			.jukeboxPlayable(VAELITH_JUKEBOX_SONG)
+
+
 	);
 
 	public static final  Item EMPTY_TRIM_TEMPLATE = register(

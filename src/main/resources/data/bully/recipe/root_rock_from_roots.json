@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "bully:sky_rock",
+    "minecraft:hanging_roots"
+  ],
+  "result": {
+    "id": "bully:root_rock"
+  }
+}

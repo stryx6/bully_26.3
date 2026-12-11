@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:vine"
+  ],
+  "result": {
+    "id": "bully:hanging_ivy",
+    "count": 2
+  }
+}

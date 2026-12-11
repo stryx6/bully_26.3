@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "bully:sky_rock",
+    "minecraft:moss_block"
+  ],
+  "result": {
+    "id": "bully:sky_rock_mossy"
+  }
+}

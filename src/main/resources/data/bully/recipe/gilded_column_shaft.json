@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "bully:column_shaft",
+    "N": "minecraft:gold_nugget"
+  },
+  "pattern": [
+    "SSS",
+    "SNS",
+    "SSS"
+  ],
+  "result": {
+    "id": "bully:gilded_column_shaft",
+    "count": 8
+  }
+}

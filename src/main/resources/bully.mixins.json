@@ -19,6 +19,7 @@
 		"ServerPlaceRecipeMixin",
 		"ExampleMixin",
 		"VillagerTradeParticlesMixin",
+		"RewindMoveMixin",
 		"MobFinalizeSpawnMixin",
 		"SculkShriekerMixin",
 		"ShulkerBulletMixin"

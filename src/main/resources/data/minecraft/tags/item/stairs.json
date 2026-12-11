@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "bully:sky_marble_stairs",
+    "bully:sky_marble_bricks_stairs",
+    "bully:mossy_sky_marble_bricks_stairs",
+    "bully:polished_sky_marble_stairs",
+    "bully:cracked_sky_marble_bricks_stairs",
+    "bully:overgrown_sky_marble_bricks_stairs",
+    "bully:gilded_sky_marble_stairs",
+    "bully:gilded_sky_marble_bricks_stairs",
+    "bully:gold_trim_stairs",
+    "bully:turquoise_crystal_block_stairs",
+    "bully:sky_rock_stairs",
+    "bully:sky_rock_mossy_stairs",
+    "bully:root_rock_stairs",
+    "bully:arena_tile_light_stairs",
+    "bully:arena_tile_dark_stairs"
+  ]
+}

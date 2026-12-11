@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bully:cracked_sky_marble_bricks",
+  "result": {
+    "count": 2,
+    "id": "bully:cracked_sky_marble_bricks_slab"
+  }
+}

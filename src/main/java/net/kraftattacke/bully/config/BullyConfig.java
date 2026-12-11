@@ -25,8 +25,17 @@ public final class BullyConfig {
 	public SwordCoating swordCoating = new SwordCoating();
 	public MagicWand magicWand = new MagicWand();
 	public Features features = new Features();
+	public SeraphBoss seraphBoss = new SeraphBoss();
 	public ElytraBoost elytraBoost = new ElytraBoost();
 	public Visuals visuals = new Visuals();
+	/** Celestial Ruins sky structure: share of spawn slots (0..1) that really get one. Lower = rarer. Needs features.celestialRuins. */
+	public float celestialRuinsChance = 1.0F;
+	/** Himmelruine: number of floating side islands around the core (12-36, both rings and the corners together). Changing it changes new structures only. */
+	public int celestialRuinsIslands = 24;
+	/** Himmelruine: let some side islands carry a waterfall. */
+	public boolean celestialRuinsWaterfalls = true;
+	/** Himmelruine: density of grass, flowers, shrubs and trees on the side islands (0 = bare, 1 = default, 2 = dense). */
+	public float celestialRuinsVegetation = 1.0F;
 
 	/** Client-only looks: each player's own config decides what they see, also on servers. */
 	public static final class Visuals {
@@ -47,6 +56,9 @@ public final class BullyConfig {
 		public boolean scythes = true;
 		public boolean swordCoating = true;
 		public boolean magicWand = true;
+		public boolean vaelith = true;
+		public boolean celestialRuins = true;
+		public boolean seraphBow = true;
 
 		public boolean isEnabled(String name) {
 			return switch (name) {
@@ -58,9 +70,35 @@ public final class BullyConfig {
 				case "scythes" -> scythes;
 				case "sword_coating" -> swordCoating;
 				case "magic_wand" -> magicWand;
+				case "vaelith" -> vaelith;
+				case "celestial_ruins" -> celestialRuins;
+				case "seraph_bow" -> seraphBow;
 				default -> true;
 			};
 		}
+	}
+
+	public static final class SeraphBoss {
+		/** Health of each phase bar (phase 1 / 2 / 3), multiplied by the multiplayer scaling. */
+		public double[] phaseHealth = {300.0D, 450.0D, 600.0D};
+		/** Damage taken outside a punish window (after big attacks, while stunned the boss takes full damage). */
+		public float punishDamageFactor = 0.5F;
+		/** Multiplier on all damage the boss deals. */
+		public float damageMultiplier = 1.0F;
+		/** Extra max health for the second fighter (0.5 = +50 %). A fighter is a player who dealt at least fighterDamageShare of the current phase's base health. */
+		public double healthPerExtraPlayer = 0.5D;
+		/** Extra max health for every fighter beyond the second (0.25 = +25 % each). */
+		public double healthPerFurtherPlayer = 0.25D;
+		/** Share of the current phase's base health a player must deal in total to count as a fighter (keeps bots and bystanders out). */
+		public double fighterDamageShare = 0.05D;
+		/** Each fighter beyond the first adds one extra roll with this chance for Dark Star, Halo Shard and Ascension template. */
+		public double lootChancePerExtraPlayer = 0.5D;
+		public float maxHitDamage = 80.0F;
+		public float maxArrowDamage = 25.0F;
+		/** A single hit of at least this much staggers the boss for 1 s (10 s cooldown). */
+		public float staggerDamage = 60.0F;
+		public int respawnDays = 10;
+		public boolean buildLock = true;
 	}
 
 	public static final class ElytraBoost {

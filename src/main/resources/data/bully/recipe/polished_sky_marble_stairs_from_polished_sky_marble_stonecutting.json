@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bully:polished_sky_marble",
+  "result": {
+    "id": "bully:polished_sky_marble_stairs"
+  }
+}

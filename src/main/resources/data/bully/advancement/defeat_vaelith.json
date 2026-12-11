@@ -1,0 +1,29 @@
+{
+  "parent": "bully:summon_vaelith",
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "bully:vaelith"
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bully:halo_shard"
+    },
+    "title": {
+      "translate": "advancements.bully.defeat_vaelith.title"
+    },
+    "description": {
+      "translate": "advancements.bully.defeat_vaelith.description"
+    },
+    "frame": "goal"
+  }
+}

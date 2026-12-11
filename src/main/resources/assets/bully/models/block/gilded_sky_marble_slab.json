@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "bully:block/gilded_sky_marble",
+    "top": "bully:block/gilded_sky_marble",
+    "side": "bully:block/gilded_sky_marble"
+  }
+}

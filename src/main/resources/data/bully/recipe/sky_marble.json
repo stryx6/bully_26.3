@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "minecraft:calcite",
+    "Q": "minecraft:quartz"
+  },
+  "pattern": [
+    "CQC",
+    "Q Q",
+    "CQC"
+  ],
+  "result": {
+    "id": "bully:sky_marble",
+    "count": 8
+  }
+}

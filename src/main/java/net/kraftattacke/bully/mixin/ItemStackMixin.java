@@ -20,6 +20,7 @@ public abstract class ItemStackMixin {
 	private void bully$removeDisabledScythes(net.minecraft.core.Holder<net.minecraft.world.item.Item> item, int count, net.minecraft.core.component.PatchedDataComponentMap components, CallbackInfo ci) {
 		var features = net.kraftattacke.bully.config.BullyConfig.get().features;
 		if ((!features.scythes && item.is(net.kraftattacke.bully.item.ModTools.SCYTHES_TAG))
+				|| (!features.seraphBow && item.is(net.minecraft.resources.Identifier.fromNamespaceAndPath("bully", "seraph_bow")))
 				|| (!features.magicWand && item.is(net.minecraft.resources.Identifier.fromNamespaceAndPath("bully", "magic_wand")))) {
 			this.count = 0;
 		}
