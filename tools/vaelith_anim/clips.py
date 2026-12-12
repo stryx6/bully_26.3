@@ -40,9 +40,9 @@ def combo_c(start):
     # leap 0-9 (tracking ends 9), chop 12-16 (hit 1), sweep 17-20 (hit 2), spin through to 34, settle to 42
     return Timeline(42, [
         (0, start, 'lin'),
-        (5, dict(by=-4, bz=-1, tw=10, lean=-4, gR=6, gU=1, gF=10, az=30, el=60, roll=10, hY=-10, lw=-4, rw=4), 'io'),
-        (9, dict(by=-5, tw=30, lean=-2, gR=7, gU=0, gF=11, az=40, el=62, roll=20, hY=-20, lw=-8, rw=8), 'io'),
-        (12, dict(tw=34, gR=8, el=56), 'lin'),
+        (5, dict(by=-4, bz=-1, tw=10, lean=-4, gR=7, gU=0, gF=11, az=30, el=60, roll=10, hY=-10, lw=-4, rw=4), 'io'),
+        (9, dict(by=-5, tw=30, lean=-2, gR=8, gU=0, gF=12, az=40, el=62, roll=20, hY=-20, lw=-8, rw=8), 'io'),
+        (12, dict(tw=34, gR=9, gF=12, el=56), 'lin'),
         (16, dict(tw=-15, lean=18, by=3, bz=6, gR=5, gU=1, gF=12, az=15, el=-10, roll=0, hY=0, hP=18, lw=24, rw=-24), 'in'),
         (17.5, dict(tw=-12), 'lin'),
         (20, dict(tw=-70, lean=10, by=2, bz=4, gR=3, gU=-3, gF=12, az=-45, el=0, roll=-30, hY=30, hP=8), 'in'),
@@ -108,3 +108,16 @@ def stun_end():
         (5, dict(by=-1, lean=-4, hP=-4, hY=-4, lw=30, rw=-30, gF=11, az=35, el=55), 'out3'),
         (10, GUARD, 'io'),
     ])
+
+
+def recover(start, length=60, settle_ticks=24):
+    """After the combo: settle into the guard, then breathe like the idle for the rest of the clip."""
+    back = settle(start, settle_ticks)
+
+    def params(t):
+        if t >= settle_ticks:
+            return idle(t)
+        u = 0.5 - 0.5 * math.cos(math.pi * t / settle_ticks)
+        a, b = back.params(t), idle(t)
+        return {k: a[k] + (b[k] - a[k]) * u if k in b else a[k] for k in a}
+    return params

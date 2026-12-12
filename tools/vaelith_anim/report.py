@@ -10,7 +10,7 @@ def check(name, tl, step=0.25):
     t = 0.0
     n = 0
     while t <= tl.length + 1e-6:
-        rot, pos, err = solve(tl.params(t))
+        rot, pos, err, _ = solve(tl.params(t))
         n += 1
         worst = max(worst, err[0])
         if head_hits(rot, pos):
@@ -24,7 +24,7 @@ from rig import frame, ARM_R, SPINE, HEAD
 def dump(tl, ticks):
     for t in ticks:
         P = tl.params(t)
-        rot, pos, err = solve(P)
+        rot, pos, err, _ = solve(P)
         ci = np.linalg.inv(frame(SPINE, rot, pos))
         s = frame(ARM_R, rot, pos)
         hand = (ci @ frame(ARM_R[:-1], rot, pos))[:3, 3]

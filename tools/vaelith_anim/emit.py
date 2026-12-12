@@ -2,6 +2,7 @@
 import os
 import numpy as np
 from solve import solve
+from rig import head_hits
 
 TICK = 0.05
 WINGS = (('left', 12.0), ('right', -12.0))  # side, guard value of the wing root
@@ -11,9 +12,17 @@ LINKS = (('wing_mid', 2, 0.6), ('wing_tip', 4, 0.5), ('wing_tip_end', 6, 0.4))
 
 def sample(params_at, length):
     """params_at(tick) -> pose params. Returns {bone: {'rot': Nx3, 'pos': Nx3}} for ticks 0..length."""
+    first = [solve(params_at(t)) for t in range(length + 1)]
+    # the grip and pole-turn search picks in steps; smooth what it picked over a few ticks so the arms do not jump between solutions
+    choices = np.array([r[3] for r in first])
+    padded = np.pad(choices, ((3, 3), (0, 0)), mode='edge')
+    smooth = np.stack([np.convolve(padded[:, i], np.array([1, 2, 3, 4, 3, 2, 1]) / 16, mode='valid') for i in range(choices.shape[1])], axis=1)
     rows = []
     for t in range(length + 1):
-        rot, pos, _ = solve(params_at(t))
+        for keep in (0.0, 0.25, 0.5, 0.75, 1.0):  # where the smoothed choice puts the pole in the head, lean toward the one the search found
+            rot, pos, _, _ = solve(params_at(t), smooth[t] + (choices[t] - smooth[t]) * keep)
+            if not head_hits(rot, pos):
+                break
         rows.append((rot, pos))
     wings = {side: [rot[f'{side}_wing'][1] for rot, _ in rows] for side, _ in WINGS}
     channels = {}
@@ -35,10 +44,17 @@ def sample(params_at, length):
 
 
 def unwrap(a):
-    """Keep every angle within 180 degrees of the previous tick so linear keys never spin the long way round."""
+    """Keep every angle close to the previous tick. Near a gimbal flip the same rotation has a second Euler triple
+    (x + 180, 180 - y, z + 180); the one closer to the previous tick is used, so linear keys never swing the long way round."""
     out = a.copy()
     for i in range(1, len(out)):
-        out[i] += 360 * np.round((out[i - 1] - out[i]) / 360)
+        best = None
+        for cand in (out[i], np.array([out[i][0] + 180, 180 - out[i][1], out[i][2] + 180])):
+            cand = cand + 360 * np.round((out[i - 1] - cand) / 360)
+            d = np.abs(cand - out[i - 1]).sum()
+            if best is None or d < best[0]:
+                best = (d, cand)
+        out[i] = best[1]
     return out
 
 

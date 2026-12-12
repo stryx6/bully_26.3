@@ -16,7 +16,7 @@ LIST = [
     ('ComboB', 31, B.params, False),
     ('ComboBEnd', 16, clips.settle(clips.last(B), 16).params, False),
     ('ComboC', 42, C.params, False),
-    ('ComboRecover', 60, clips.settle(clips.last(C), 24).params, False),
+    ('ComboRecover', 60, clips.recover(clips.last(C)), False),
     ('IdleScythe', 80, clips.idle, True),
     ('HitStagger', 15, clips.hit_stagger().params, False),
     ('StunStart', 8, clips.stun_start().params, False),

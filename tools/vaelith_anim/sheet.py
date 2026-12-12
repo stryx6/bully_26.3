@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 out, clip, angle, t0, t1 = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5])
 step = int(sys.argv[6]) if len(sys.argv) > 6 else 2
 shots = os.path.join(os.path.dirname(__file__), '..', '..', 'build', 'shots')
-box = (267, 80, 587, 360)
+box = (247, 60, 607, 380)
 ticks = list(range(t0, t1 + 1, step))
 cols = 6
 rows = (len(ticks) + cols - 1) // cols

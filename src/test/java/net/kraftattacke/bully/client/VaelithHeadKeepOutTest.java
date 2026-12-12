@@ -42,7 +42,7 @@ class VaelithHeadKeepOutTest {
 		ModelPart root = VaelithModelData.create(1).bakeRoot();
 		Map<String, int[]> report = new TreeMap<>();
 		for (var entry : VaelithModel.ANIMATIONS.entrySet()) {
-			report.put(entry.getKey(), count(root, entry.getValue()));
+			report.put(entry.getKey(), count(entry.getKey(), root, entry.getValue()));
 		}
 		StringBuilder text = new StringBuilder("clip, frames with the scythe in the head, frames sampled\n");
 		report.forEach((name, n) -> text.append(name).append(", ").append(n[0]).append(", ").append(n[1]).append('\n'));
@@ -60,8 +60,8 @@ class VaelithHeadKeepOutTest {
 		assertTrue(failed.isEmpty(), "scythe inside the head: " + failed);
 	}
 
-	/** {frames with a hit, frames sampled} */
-	private static int[] count(ModelPart root, AnimationDefinition definition) {
+	/** {frames with a hit, frames sampled}; the ticks of the first hits go to the log */
+	private static int[] count(String name, ModelPart root, AnimationDefinition definition) {
 		KeyframeAnimation clip = definition.bake(root);
 		AnimationState state = new AnimationState();
 		state.start(0);
@@ -74,6 +74,9 @@ class VaelithHeadKeepOutTest {
 			frames++;
 			if (scytheInHead(root)) {
 				hits++;
+				if (MUST_PASS.contains(name) && hits <= 6) {
+					System.out.println("keepout hit " + name + " at tick " + t);
+				}
 			}
 		}
 		return new int[] {hits, frames};

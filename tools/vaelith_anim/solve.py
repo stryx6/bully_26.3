@@ -115,19 +115,25 @@ def pose(p, s, found):
     return rot, pos, (float(np.linalg.norm(hand - chest_vec(p['gR'], p['gU'], p['gF']))), float(np.linalg.norm(lhand - left_point)))
 
 
-def solve(params):
-    """Returns (rot, pos, reach error of the right and left hand in px): bone -> degrees / pixels, keyframe deltas on the rest pose,
-    y of pos is model y (down). The result is checked against the head with the real bone chain; if the pole touches it the grip is
-    moved and, if that is not enough, the pole is turned away a few degrees."""
+def solve(params, choice=None):
+    """Returns (rot, pos, reach error of the right and left hand in px, choice): bone -> degrees / pixels, keyframe deltas on the rest
+    pose, y of pos is model y (down). choice = grip drift (3 px values) and pole turn (azimuth, elevation) the solver settled on.
+    It is checked against the head with the real bone chain; if the pole touches it the grip is moved and, if that is not enough,
+    the pole is turned away a few degrees. Pass a choice back in (the sampler smooths them over time) to skip the search."""
     p = dict(DEFAULTS)
     p.update(params)
     nominal = chest_vec(p['gR'], p['gU'], p['gF'])
     head = euler_matrix((p['hP'], p['hY'], p['hR']))
+    if choice is not None:
+        s = pole_matrix(p['az'] + choice[3], p['el'] + choice[4], p['roll'])
+        g = nominal + np.array(choice[:3])
+        arm, bend, hand = arm_ik(SHOULDER['right'], g, HINT['right'])
+        return pose(p, s, (0, g, arm, bend, hand, left_hand(hand, s))) + (choice,)
     first = None
     for daz, dele in TURNS:
         s = pole_matrix(p['az'] + daz, p['el'] + dele, p['roll'])
         for found in grips(nominal, s, head)[:8]:
-            result = pose(p, s, found)
+            result = pose(p, s, found) + (np.array([*(found[1] - nominal), daz, dele]),)
             if first is None:
                 first = result
             if not head_hits(result[0], result[1]):
