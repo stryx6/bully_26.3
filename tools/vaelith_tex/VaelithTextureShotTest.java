@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Opt-in (-PtexShots): the Fallen Seraph in each phase from front, 3/4, side, back, a face close-up, a wing close-up and 20 blocks away.
+ * Opt-in (-PtexShots): the Fallen Seraph in each phase from front, 3/4, side, back, a face close-up, a scythe close-up and 20 blocks away.
  * Copy to src/gametest/java/net/kraftattacke/bully/entity/ (gametest is gitignored) and register it like SeraphMotionShotTest in build.gradle.
  */
 public final class VaelithTextureShotTest implements FabricClientGameTest {
@@ -22,10 +22,9 @@ public final class VaelithTextureShotTest implements FabricClientGameTest {
 		{"side", new Vec3(8, 2.2, 0), new Vec3(0, 2.0, 0)},
 		{"back", new Vec3(0, 2.2, -8), new Vec3(0, 2.0, 0)},
 		{"face", new Vec3(0.5, 2.5, 2.3), new Vec3(0, 2.35, 0)},
-		{"wing", new Vec3(3.5, 2.8, -3.2), new Vec3(1.5, 2.4, 0)},
-		{"mid", new Vec3(0, 2.8, 12), new Vec3(0, 2.0, 0)},
+		{"scythe", new Vec3(-2.6, 2.3, 2.4), new Vec3(-1.1, 2.1, 0)},
+		{"scythe2", new Vec3(-3.2, 2.9, 0.2), new Vec3(-1.2, 2.2, 0)},
 		{"far", new Vec3(0, 3.0, 20), new Vec3(0, 2.0, 0)},
-		{"far2", new Vec3(0.05, 3.0, 20), new Vec3(0, 2.0, 0)}, // a hair to the side: the difference to "far" shows shimmer
 	};
 
 	@Override
