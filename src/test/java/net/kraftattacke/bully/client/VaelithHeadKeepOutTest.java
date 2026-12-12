@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
  */
 class VaelithHeadKeepOutTest {
 	/** Clips that carry the scythe in the hand. The bow clips hide it, so they are not here. */
-	private static final List<String> MUST_PASS = List.of("combo_a", "combo_a_end", "combo_b", "combo_b_end", "combo_c", "combo_recover", "idle_scythe");
+	private static final List<String> MUST_PASS = List.of("combo_a", "combo_a_end", "combo_b", "combo_b_end", "combo_c", "combo_recover", "idle_scythe", "hit_stagger", "stun_start", "stun_loop", "stun_end");
 
 	private static final String[] HEAD_PATH = {"vaelith", "root", "body", "waist", "spine_lower", "spine_mid", "chest", "neck", "neck_upper", "head"};
 	/** Head box in head-part pixels (the head cube is 10 wide, the brim 11), padded by 1.5. */

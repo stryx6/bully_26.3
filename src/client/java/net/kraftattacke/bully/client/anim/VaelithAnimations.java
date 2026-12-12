@@ -36,11 +36,11 @@ public class VaelithAnimations {
 		VaelithModel.ANIMATIONS.put("blade_circle_loop", VaelithSpecial_Animation.BLADE_CIRCLE_LOOP);
 		VaelithModel.ANIMATIONS.put("blade_circle_end", VaelithSpecial_Animation.BLADE_CIRCLE_END);
 		VaelithModel.ANIMATIONS.put("collapse", VaelithSpecial_Animation.COLLAPSE);
-		VaelithModel.ANIMATIONS.put("hit_stagger", VaelithSpecial_Animation.HIT_STAGGER);
+		VaelithModel.ANIMATIONS.put("hit_stagger", VaelithHitStagger_Animation.CLIP);
 		VaelithModel.ANIMATIONS.put("combo_recover", VaelithComboRecover_Animation.CLIP);
-		VaelithModel.ANIMATIONS.put("stun_start", VaelithStun_Animation.STUN_START);
-		VaelithModel.ANIMATIONS.put("stun_loop", VaelithStun_Animation.STUN_LOOP);
-		VaelithModel.ANIMATIONS.put("stun_end", VaelithStun_Animation.STUN_END);
+		VaelithModel.ANIMATIONS.put("stun_start", VaelithStunStart_Animation.CLIP);
+		VaelithModel.ANIMATIONS.put("stun_loop", VaelithStunLoop_Animation.CLIP);
+		VaelithModel.ANIMATIONS.put("stun_end", VaelithStunEnd_Animation.CLIP);
 		VaelithModel.ANIMATIONS.put("bow_draw_shoot", VaelithLegacy_bow_draw_shoot_Animation.CLIP);
 		VaelithModel.ANIMATIONS.put("bow_volley3", VaelithLegacy_bow_volley3_Animation.CLIP);
 		VaelithModel.ANIMATIONS.put("bow_fan", VaelithLegacy_bow_fan_Animation.CLIP);

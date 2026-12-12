@@ -11,7 +11,7 @@ import net.minecraft.world.entity.AnimationState;
  * Cross-fades the clips of one entity. The entity keeps only the current clip running; every time the clip name changes the old one stays
  * as a layer under the new one and keeps playing on its own copy of the AnimationState (same start tick, so timing stays with the server)
  * until the new clip has faded in. Time is the render age (tick + partial tick), so fades are smooth at any frame rate.
- * The fade of a switch is the faster of the new clip's fade-in and the old clip's fade-out.
+ * The fade of a switch is the faster of the new clip's fade-in and the old clip's fade-out, unless the old clip asks for a slow release.
  */
 public final class AnimBlender {
 	private static final int MAX_LAYERS = 4;
@@ -57,7 +57,8 @@ public final class AnimBlender {
 	private float blend(int i, float age) {
 		Layer l = layers.get(i), below = layers.get(i - 1);
 		float elapsed = age - l.begin;
-		return Math.max(l.fade.progress(l.fade.in(), elapsed), below.fade.progress(below.fade.out(), elapsed));
+		float release = below.fade.progress(below.fade.out(), elapsed);
+		return below.fade.slowRelease() ? release : Math.max(l.fade.progress(l.fade.in(), elapsed), release);
 	}
 
 	/** Pose of all layers, oldest first, each lerped over the pose below it. */

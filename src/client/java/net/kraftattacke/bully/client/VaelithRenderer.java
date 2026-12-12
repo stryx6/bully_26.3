@@ -66,6 +66,31 @@ public class VaelithRenderer extends MobRenderer<VaelithEntity, VaelithRenderSta
 			}
 		}
 		fadeClips(entity.getId(), state);
+		springs(entity.getId(), state);
+	}
+
+	/** entityId -> springs of cloth, wings and halo, stepped here once per frame. */
+	private final java.util.Map<Integer, VaelithSecondary> secondaries = new java.util.HashMap<>();
+
+	private void springs(int id, VaelithRenderState state) {
+		if (secondaries.size() > 64) { // shortcut: dropped bosses are never removed one by one, clearing all just starts the springs calm
+			secondaries.clear();
+		}
+		VaelithSecondary springs = secondaries.computeIfAbsent(id, k -> new VaelithSecondary());
+		springs.update(state.ageInTicks, state.moveFwd, state.moveSide, state.bodyRot, state.phase);
+		Object[] clip = SeraphMeleeFx.currentClip(state.animations, state.ageInTicks);
+		if (clip != null) {
+			String name = (String) clip[0];
+			float tick = (Float) clip[1];
+			if (name.equals(springs.clip) && SeraphMeleeFx.struck(name, springs.clipTick, tick)) {
+				springs.kick(1.0F);
+			}
+			springs.clip = name;
+			springs.clipTick = tick;
+		} else {
+			springs.clip = null;
+		}
+		state.secondary = springs;
 	}
 
 	/** entityId -> blender: keeps the clip that just ended playing under the new one while it fades in. */

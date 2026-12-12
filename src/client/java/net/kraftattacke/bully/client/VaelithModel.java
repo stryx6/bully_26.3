@@ -75,6 +75,7 @@ public class VaelithModel extends EntityModel<VaelithRenderState> {
 		}
 		if (!state.sealed && !state.dying && !state.animations.containsKey("sealed")) { // the crystal hugs the curled pose; death keeps its own clip
 			motion(state);
+			springs(state);
 		}
 	}
 
@@ -94,13 +95,24 @@ public class VaelithModel extends EntityModel<VaelithRenderState> {
 		float attacking = state.blender == null ? 0 : state.blender.weight(name -> !name.startsWith("idle"), state.ageInTicks);
 		float w = 1.0F - 0.65F * attacking, t = state.ageInTicks, fwd = state.moveFwd, side = state.moveSide, slow = state.moveFwdSlow;
 		ModelPart body = part("body");
-		body.y += (float) Math.sin(t * 0.09F) * 1.2F * w;
+		float restless = state.phase == 2 ? 1.35F : 1.0F; // phase 2 breathes wider
+		body.y += (float) Math.sin(t * 0.09F) * 1.2F * w * restless;
+		body.y += (float) Math.sin(t * 0.157F) * 1.5F * Math.min(1.0F, Math.abs(fwd) + Math.abs(side)) * w; // faster hover bob while flying
 		body.xRot += fwd * 14 * DEG; // forward = +X tips the torso into the flight
 		body.zRot -= side * 12 * DEG;
 		part("chest").xRot += ((float) Math.sin(t * 0.09F - 0.7F) * 1.6F - fwd * 3) * DEG * w;
 		ModelPart head = part("head");
 		head.xRot += ((float) Math.sin(t * 0.09F - 1.3F) * 1.5F - fwd * 6) * DEG; // keeps the gaze level while the body tips
 		head.yRot += (float) Math.sin(t * 0.045F) * 4 * DEG * w;
+		if (state.phase == 2) { // a twitch every 80 ticks: the head tilts and settles in 8
+			float tw = t % 80;
+			head.zRot += tw < 8 ? (float) Math.sin(Math.PI * tw / 8) * 6 * DEG * w : 0;
+		}
+		if (state.phase == 3) { // fallen: head hangs, the left wing droops, the shoulders sit uneven
+			head.xRot += 8 * DEG * w;
+			part("left_wing").yRot -= 8 * DEG * w;
+			part("right_scapula").zRot += 3 * DEG * w;
+		}
 		head.zRot += side * 4 * DEG;
 		for (int s = 0; s < 2; s++) {
 			String n = s == 0 ? "left_" : "right_";
@@ -112,6 +124,36 @@ public class VaelithModel extends EntityModel<VaelithRenderState> {
 			part(n + "leg").zRot += side * 5 * DEG;
 			part(n + "knee").xRot += ((s == 0 ? 5 : 13) + Math.abs(slow) * (s == 0 ? 8 : 14) + (float) Math.sin(t * 0.09F - 0.8F - phase) * 3) * DEG * Math.max(w, 0.6F);
 		}
+	}
+
+	private static final String[] CLOTH_CHAINS = {"front_cloth", "back_cloth", "left_skirt", "right_skirt"};
+	private static final String[] SEGMENT = {"", "_mid", "_lower", "_hem"};
+
+	/** Spring layer (VaelithSecondary) on top of clips and motion: cloth and skirts stream and whip, wing links trail, the halo tilts and turns. */
+	private void springs(VaelithRenderState state) {
+		VaelithSecondary s = state.secondary;
+		if (s == null) {
+			return;
+		}
+		for (int i = 0; i < VaelithSecondary.SEGMENTS; i++) {
+			for (String chain : CLOTH_CHAINS) {
+				ModelPart cloth = part(chain + SEGMENT[i]);
+				cloth.xRot += s.clothPitch[i] * DEG;
+				// skirts open outward with the roll, the front and back cloth only sway a little
+				cloth.zRot += s.clothRoll[i] * DEG * (chain.startsWith("left") ? -1 : chain.startsWith("right") ? 1 : 0.4F);
+			}
+		}
+		for (int side = 0; side < 2; side++) {
+			String n = side == 0 ? "left_wing" : "right_wing";
+			float sign = side == 0 ? 1 : -1;
+			part(n + "_mid").yRot += sign * s.wingMid * DEG;
+			part(n + "_tip").yRot += sign * s.wingTip * DEG;
+			part(n + "_tip_end").yRot += sign * s.wingTip * 0.6F * DEG;
+		}
+		ModelPart halo = part("halo");
+		halo.xRot += s.haloPitch * DEG;
+		halo.zRot += (s.haloRoll + (state.phase == 3 ? 8 : 0)) * DEG;
+		part("halo_ring").yRot += s.haloSpin * DEG;
 	}
 
 	/** Vanilla cubes only know box UV: replace every polygon with the per-face UV of the geo file (same texture pixels as before). */

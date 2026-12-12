@@ -55,6 +55,16 @@ public final class SeraphMeleeFx {
 	private SeraphMeleeFx() {
 	}
 
+	/** True when a strike tick of the clip lies in (from, to]. */
+	public static boolean struck(String clip, float from, float to) {
+		for (int s : STRIKES.get(clip)) {
+			if (from < s && to >= s) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** The melee clip that started last among the playing ones, as {name, tick}; null if none plays. */
 	public static Object[] currentClip(Map<String, net.minecraft.world.entity.AnimationState> animations, float ageInTicks) {
 		String best = null;

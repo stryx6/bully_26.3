@@ -18,6 +18,10 @@ LIST = [
     ('ComboC', 42, C.params, False),
     ('ComboRecover', 60, clips.settle(clips.last(C), 24).params, False),
     ('IdleScythe', 80, clips.idle, True),
+    ('HitStagger', 15, clips.hit_stagger().params, False),
+    ('StunStart', 8, clips.stun_start().params, False),
+    ('StunLoop', 40, clips.stun_loop, True),
+    ('StunEnd', 10, clips.stun_end().params, False),
 ]
 if __name__ == '__main__':
     for name, n, params, _ in LIST:

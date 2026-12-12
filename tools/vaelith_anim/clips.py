@@ -69,3 +69,42 @@ def idle(t):
         for bone, lag in (('waist', 3), ('spine_lower', 2), ('spine_mid', 1), ('chest', 0)):
             p[f'{name}@{bone}'] = p[name] if lag == 0 else None
     return {k: v for k, v in p.items() if v is not None}
+
+
+def hit_stagger():
+    # 15 ticks (Wroughtnaut hurt: 4 + 2 + 9): torso and head snap back in 2 ticks, the wings flare and settle in two swings, the pole lags
+    return Timeline(15, [
+        (0, GUARD, 'lin'),
+        (2, dict(lean=-14, tw=2, hP=-14, hY=-6, by=-1.5, bz=-3, lw=30, rw=-30, gF=9, az=45, el=65), 'expo'),
+        (6, dict(lean=6, hP=5, hY=-2, by=0.5, bz=1.5, lw=4, rw=-4, gF=11, az=35, el=55), 'io'),
+        (10, dict(lean=-2, hP=-2, bz=-0.5, lw=18, rw=-18), 'io'),
+        (15, GUARD, 'io'),
+    ])
+
+
+STUNNED = dict(by=6, lean=14, hP=25, hY=-8, gR=4, gU=-3, gF=10, az=15, el=25, roll=0, lw=-6, rw=6, tw=4, bz=0)
+
+
+def stun_start():
+    return Timeline(8, [(0, GUARD, 'lin'), (8, STUNNED, 'out3')])
+
+
+def stun_loop(t):
+    """40 tick loop, breathing at twice the idle amplitude, one twitch around tick 20."""
+    w = lambda ph, amp: amp * math.sin((t / 40 + ph) * 2 * math.pi)
+    twitch = max(0.0, math.sin(math.pi * (t - 18) / 6)) if 18 <= t <= 24 else 0.0
+    p = dict(STUNNED)
+    p.update(by=6 + w(0, 0.9), lean=14 + w(0.1, 2.6), hP=25 + w(-0.2, 2.8) - 4 * twitch, hR=5 * twitch, tw=4 + w(0.2, 3.2), lw=-6 + w(0, 3), rw=6 - w(0.05, 3))
+    for name in ('tw', 'lean'):
+        for bone, lag in (('waist', 3), ('spine_lower', 2), ('spine_mid', 1)):
+            p[f'{name}@{bone}'] = p[name]
+    return p
+
+
+def stun_end():
+    # rise with a wing snap, then back to the guard
+    return Timeline(10, [
+        (0, dict(STUNNED, by=6 + 0.9 * math.sin(0), lean=14), 'lin'),
+        (5, dict(by=-1, lean=-4, hP=-4, hY=-4, lw=30, rw=-30, gF=11, az=35, el=55), 'out3'),
+        (10, GUARD, 'io'),
+    ])

@@ -26,6 +26,8 @@ public class VaelithRenderState extends LivingEntityRenderState {
 	public AnimBlender blender;
 	/** Smoothed flight direction relative to the body, -1..1 (forward, right) and a slower forward copy for the trailing legs; VaelithModel leans with it. */
 	public float moveFwd, moveSide, moveFwdSlow;
+	/** Springs of the cloth, wings and halo, one per boss (VaelithRenderer); VaelithModel adds them after the clips. */
+	VaelithSecondary secondary;
 	/** Dead or dying: the procedural motion layer stays off so the death clip keeps its pose. */
 	public boolean dying;
 }
