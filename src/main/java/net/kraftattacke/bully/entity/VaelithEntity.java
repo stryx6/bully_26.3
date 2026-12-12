@@ -710,9 +710,11 @@ public class VaelithEntity extends Monster implements GeoEntity {
 			amount *= 1.5F; // poise break: the boss is wide open
 		}
 		net.minecraft.world.item.ItemStack weapon = source.getWeaponItem();
-		if (weapon != null && (weapon.is(net.minecraft.world.item.Items.MACE) || weapon.getItem() instanceof net.kraftattacke.bully.item.ScytheItem
+		if (weapon != null && weapon.getItem() instanceof net.kraftattacke.bully.item.ScytheItem) {
+			amount *= 0.75F; // scythes hit the boss 25 % weaker (before the cap)
+		} else if (weapon != null && (weapon.is(net.minecraft.world.item.Items.MACE)
 				|| net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(weapon.getItem()).getPath().contains("spear"))) {
-			amount *= 0.75F; // mace, scythes and spears hit the boss 25 % weaker (before the cap)
+			amount *= 0.4F; // mace and spears hit the boss 60 % weaker (before the cap)
 		}
 		if (weapon != null && phase() >= 2) { // stance: the weapon type matching the stance colour is halved
 			boolean blackWeapon = weapon.is(net.minecraft.world.item.Items.MACE) || weapon.getItem() instanceof net.kraftattacke.bully.item.ScytheItem;
