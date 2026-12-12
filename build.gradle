@@ -549,6 +549,21 @@ tasks.named("processGametestResources", ProcessResources).configure {
 	}
 }
 
+// Opt-in Fallen Seraph texture shots (3 phases x several cameras): .\gradlew.bat runClientGameTest -PtexShots
+def texShots = providers.gradleProperty("texShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("texShots", texShots)
+	if (texShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.VaelithTextureShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
 // Opt-in 20 fps frames of every Fallen Seraph attack entity (phase 1 and 3, daylight): .\gradlew.bat runClientGameTest -PattackFx
 def attackFx = providers.gradleProperty("attackFx").isPresent()
 tasks.named("processGametestResources", ProcessResources).configure {
