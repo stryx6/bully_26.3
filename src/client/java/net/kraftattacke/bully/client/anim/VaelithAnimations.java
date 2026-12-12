@@ -10,12 +10,12 @@ public class VaelithAnimations {
 		VaelithModel.ANIMATIONS.put("spawn", VaelithCine_Animation.SPAWN);
 		VaelithModel.ANIMATIONS.put("phase_transition", VaelithCine_Animation.PHASE_TRANSITION);
 		VaelithModel.ANIMATIONS.put("death", VaelithCine_Animation.DEATH);
-		VaelithModel.ANIMATIONS.put("idle_scythe", VaelithIdle_Animation.IDLE_SCYTHE);
-		VaelithModel.ANIMATIONS.put("combo_a", VaelithMelee_Animation.COMBO_A);
-		VaelithModel.ANIMATIONS.put("combo_a_end", VaelithMelee_Animation.COMBO_A_END);
-		VaelithModel.ANIMATIONS.put("combo_b", VaelithMelee_Animation.COMBO_B);
-		VaelithModel.ANIMATIONS.put("combo_b_end", VaelithMelee_Animation.COMBO_B_END);
-		VaelithModel.ANIMATIONS.put("combo_c", VaelithMelee_Animation.COMBO_C);
+		VaelithModel.ANIMATIONS.put("idle_scythe", VaelithIdleScythe_Animation.CLIP);
+		VaelithModel.ANIMATIONS.put("combo_a", VaelithComboA_Animation.CLIP);
+		VaelithModel.ANIMATIONS.put("combo_a_end", VaelithComboAEnd_Animation.CLIP);
+		VaelithModel.ANIMATIONS.put("combo_b", VaelithComboB_Animation.CLIP);
+		VaelithModel.ANIMATIONS.put("combo_b_end", VaelithComboBEnd_Animation.CLIP);
+		VaelithModel.ANIMATIONS.put("combo_c", VaelithComboC_Animation.CLIP);
 		VaelithModel.ANIMATIONS.put("wing_sweep", VaelithMove_Animation.WING_SWEEP);
 		VaelithModel.ANIMATIONS.put("dash_start", VaelithMove_Animation.DASH_START);
 		VaelithModel.ANIMATIONS.put("dash_loop", VaelithMove_Animation.DASH_LOOP);
@@ -37,7 +37,7 @@ public class VaelithAnimations {
 		VaelithModel.ANIMATIONS.put("blade_circle_end", VaelithSpecial_Animation.BLADE_CIRCLE_END);
 		VaelithModel.ANIMATIONS.put("collapse", VaelithSpecial_Animation.COLLAPSE);
 		VaelithModel.ANIMATIONS.put("hit_stagger", VaelithSpecial_Animation.HIT_STAGGER);
-		VaelithModel.ANIMATIONS.put("combo_recover", VaelithSpecial_Animation.COMBO_RECOVER);
+		VaelithModel.ANIMATIONS.put("combo_recover", VaelithComboRecover_Animation.CLIP);
 		VaelithModel.ANIMATIONS.put("stun_start", VaelithStun_Animation.STUN_START);
 		VaelithModel.ANIMATIONS.put("stun_loop", VaelithStun_Animation.STUN_LOOP);
 		VaelithModel.ANIMATIONS.put("stun_end", VaelithStun_Animation.STUN_END);

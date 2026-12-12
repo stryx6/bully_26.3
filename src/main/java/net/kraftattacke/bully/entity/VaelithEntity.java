@@ -1745,7 +1745,11 @@ public class VaelithEntity extends Monster implements GeoEntity {
 			float y = getYRot();
 			SeraphCinematics.slash(this, position().add(0, 2, 0), 3.5F, y, y + 1080, 0F, 88);
 		});
-		after(NOVA_RELEASE, () -> SeraphCinematics.impact(this, position(), 1.0F)); // slam at 6.5 s
+		after(NOVA_RELEASE, () -> { // slam at 6.5 s: the flash only, tickNova sends the one camera shake
+			if (level() instanceof ServerLevel l) {
+				SeraphLights.flash(l, position(), 6);
+			}
+		});
 	}
 
 	private void tickNova(ServerLevel level) {

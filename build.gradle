@@ -72,6 +72,16 @@ test {
 	useJUnitPlatform()
 }
 
+// The same check as its own task, so a build with -x test still fails when a Fallen Seraph clip puts the scythe in the boss's head.
+tasks.register("headKeepOut", Test) {
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	systemProperty "keepout.pad", "1.5"
+	useJUnitPlatform()
+	filter { includeTestsMatching "*VaelithHeadKeepOutTest" }
+}
+tasks.named("check") { dependsOn "headKeepOut" }
+
 sourceSets {
 	main {
 		java {
