@@ -49,29 +49,22 @@ public class VaelithComboBEnd_Animation {
 			new Keyframe(0.75f, KeyframeAnimations.degreeVec(-37.234f, 0.0f, 0.0f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(0.8f, KeyframeAnimations.degreeVec(-37.194f, 0.0f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
 		.addAnimation("left_wing", new AnimationChannel(AnimationChannel.Targets.ROTATION,
-			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, 20.0f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.1f, KeyframeAnimations.degreeVec(0.0f, 19.696f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.2f, KeyframeAnimations.degreeVec(0.0f, 18.828f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.6f, KeyframeAnimations.degreeVec(0.0f, 13.172f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.7f, KeyframeAnimations.degreeVec(0.0f, 12.304f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, 14.4f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.2f, KeyframeAnimations.degreeVec(0.0f, 14.049f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.6f, KeyframeAnimations.degreeVec(0.0f, 12.351f, 0.0f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(0.8f, KeyframeAnimations.degreeVec(0.0f, 12.0f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
 		.addAnimation("left_wing_mid", new AnimationChannel(AnimationChannel.Targets.ROTATION,
-			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, 4.8f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.15f, KeyframeAnimations.degreeVec(0.0f, 4.754f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.25f, KeyframeAnimations.degreeVec(0.0f, 4.396f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.4f, KeyframeAnimations.degreeVec(0.0f, 3.318f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.65f, KeyframeAnimations.degreeVec(0.0f, 1.067f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.8f, KeyframeAnimations.degreeVec(0.0f, 0.183f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
+			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, 1.44f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.25f, KeyframeAnimations.degreeVec(0.0f, 1.319f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.8f, KeyframeAnimations.degreeVec(0.0f, 0.055f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
 		.addAnimation("left_wing_tip", new AnimationChannel(AnimationChannel.Targets.ROTATION,
-			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, 4.0f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.25f, KeyframeAnimations.degreeVec(0.0f, 3.962f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.35f, KeyframeAnimations.degreeVec(0.0f, 3.663f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.8f, KeyframeAnimations.degreeVec(0.0f, 0.586f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
+			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, 1.2f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.35f, KeyframeAnimations.degreeVec(0.0f, 1.099f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.8f, KeyframeAnimations.degreeVec(0.0f, 0.176f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
 		.addAnimation("left_wing_tip_end", new AnimationChannel(AnimationChannel.Targets.ROTATION,
-			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, 3.2f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.4f, KeyframeAnimations.degreeVec(0.0f, 3.078f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.55f, KeyframeAnimations.degreeVec(0.0f, 2.489f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.8f, KeyframeAnimations.degreeVec(0.0f, 0.988f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
+			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, 0.96f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.4f, KeyframeAnimations.degreeVec(0.0f, 0.923f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.8f, KeyframeAnimations.degreeVec(0.0f, 0.296f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
 		.addAnimation("neck", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, -4.5f, 0.0f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(0.2f, KeyframeAnimations.degreeVec(0.0f, -4.222f, 0.0f), AnimationChannel.Interpolations.LINEAR),
@@ -108,29 +101,22 @@ public class VaelithComboBEnd_Animation {
 			new Keyframe(0.75f, KeyframeAnimations.degreeVec(-72.372f, 0.0f, 0.0f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(0.8f, KeyframeAnimations.degreeVec(-73.185f, 0.0f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
 		.addAnimation("right_wing", new AnimationChannel(AnimationChannel.Targets.ROTATION,
-			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, -20.0f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.1f, KeyframeAnimations.degreeVec(0.0f, -19.696f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.2f, KeyframeAnimations.degreeVec(0.0f, -18.828f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.6f, KeyframeAnimations.degreeVec(0.0f, -13.172f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.7f, KeyframeAnimations.degreeVec(0.0f, -12.304f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, -14.4f, -0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.2f, KeyframeAnimations.degreeVec(0.0f, -14.049f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.6f, KeyframeAnimations.degreeVec(0.0f, -12.351f, 0.0f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(0.8f, KeyframeAnimations.degreeVec(0.0f, -12.0f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
 		.addAnimation("right_wing_mid", new AnimationChannel(AnimationChannel.Targets.ROTATION,
-			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, -4.8f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.15f, KeyframeAnimations.degreeVec(0.0f, -4.754f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.25f, KeyframeAnimations.degreeVec(0.0f, -4.396f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.4f, KeyframeAnimations.degreeVec(0.0f, -3.318f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.65f, KeyframeAnimations.degreeVec(0.0f, -1.067f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.8f, KeyframeAnimations.degreeVec(0.0f, -0.183f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
+			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, -1.44f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.25f, KeyframeAnimations.degreeVec(0.0f, -1.319f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.8f, KeyframeAnimations.degreeVec(0.0f, -0.055f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
 		.addAnimation("right_wing_tip", new AnimationChannel(AnimationChannel.Targets.ROTATION,
-			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, -4.0f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.25f, KeyframeAnimations.degreeVec(0.0f, -3.962f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.35f, KeyframeAnimations.degreeVec(0.0f, -3.663f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.8f, KeyframeAnimations.degreeVec(0.0f, -0.586f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
+			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, -1.2f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.35f, KeyframeAnimations.degreeVec(0.0f, -1.099f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.8f, KeyframeAnimations.degreeVec(0.0f, -0.176f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
 		.addAnimation("right_wing_tip_end", new AnimationChannel(AnimationChannel.Targets.ROTATION,
-			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, -3.2f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.4f, KeyframeAnimations.degreeVec(0.0f, -3.078f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.55f, KeyframeAnimations.degreeVec(0.0f, -2.489f, 0.0f), AnimationChannel.Interpolations.LINEAR),
-			new Keyframe(0.8f, KeyframeAnimations.degreeVec(0.0f, -0.988f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
+			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, -0.96f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.4f, KeyframeAnimations.degreeVec(0.0f, -0.923f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.8f, KeyframeAnimations.degreeVec(0.0f, -0.296f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
 		.addAnimation("scythe", new AnimationChannel(AnimationChannel.Targets.ROTATION,
 			new Keyframe(0.0f, KeyframeAnimations.degreeVec(4.391f, 44.346f, -130.983f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(0.05f, KeyframeAnimations.degreeVec(6.152f, 44.661f, -129.332f), AnimationChannel.Interpolations.LINEAR),

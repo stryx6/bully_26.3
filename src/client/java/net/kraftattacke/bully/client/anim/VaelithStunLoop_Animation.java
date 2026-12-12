@@ -113,7 +113,7 @@ public class VaelithStunLoop_Animation {
 			new Keyframe(0.0f, KeyframeAnimations.degreeVec(-10.613f, 0.0f, 0.0f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(2.0f, KeyframeAnimations.degreeVec(-10.613f, 0.0f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
 		.addAnimation("right_wing", new AnimationChannel(AnimationChannel.Targets.ROTATION,
-			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, 5.073f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, 5.073f, -0.0f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(0.25f, KeyframeAnimations.degreeVec(0.0f, 3.327f, 0.0f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(0.4f, KeyframeAnimations.degreeVec(0.0f, 3.0f, 0.0f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(0.5f, KeyframeAnimations.degreeVec(0.0f, 3.147f, 0.0f), AnimationChannel.Interpolations.LINEAR),

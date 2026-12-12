@@ -138,7 +138,7 @@ public class VaelithStunEnd_Animation {
 			new Keyframe(0.45f, KeyframeAnimations.degreeVec(-69.622f, 0.0f, 0.0f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(0.5f, KeyframeAnimations.degreeVec(-71.143f, 0.0f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
 		.addAnimation("right_wing", new AnimationChannel(AnimationChannel.Targets.ROTATION,
-			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, 6.0f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, 6.0f, -0.0f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(0.05f, KeyframeAnimations.degreeVec(0.0f, -11.568f, 0.0f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(0.1f, KeyframeAnimations.degreeVec(0.0f, -22.224f, 0.0f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(0.15f, KeyframeAnimations.degreeVec(0.0f, -27.696f, 0.0f), AnimationChannel.Interpolations.LINEAR),

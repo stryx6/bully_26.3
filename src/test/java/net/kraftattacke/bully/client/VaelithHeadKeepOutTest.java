@@ -22,11 +22,9 @@ import org.junit.jupiter.api.Test;
 /**
  * Plays every scythe clip through the real model parts and fails if the shaft or the blade of the scythe gets into the boss's head.
  * The procedural layer (VaelithModel.motion) is not played, so the head box is padded.
- * The numbers of all clips are written to build/keepout.txt; the clips in MUST_PASS fail the build.
+ * The numbers of all clips are written to build/keepout.txt; every registered clip must have none. (Bow clips stow the scythe far from the body, it is hidden then.)
  */
 class VaelithHeadKeepOutTest {
-	/** Clips that carry the scythe in the hand. The bow clips hide it, so they are not here. */
-	private static final List<String> MUST_PASS = List.of("combo_a", "combo_a_end", "combo_b", "combo_b_end", "combo_c", "combo_recover", "idle_scythe", "hit_stagger", "stun_start", "stun_loop", "stun_end");
 
 	private static final String[] HEAD_PATH = {"vaelith", "root", "body", "waist", "spine_lower", "spine_mid", "chest", "neck", "neck_upper", "head"};
 	/** Head box in head-part pixels (the head cube is 10 wide, the brim 11), padded by 1.5. */
@@ -51,12 +49,11 @@ class VaelithHeadKeepOutTest {
 		Files.writeString(out, text.toString());
 
 		List<String> failed = new ArrayList<>();
-		for (String name : MUST_PASS) {
-			int[] n = report.get(name);
-			if (n != null && n[0] > 0) {
+		report.forEach((name, n) -> {
+			if (n[0] > 0) {
 				failed.add(name + " " + n[0] + "/" + n[1]);
 			}
-		}
+		});
 		assertTrue(failed.isEmpty(), "scythe inside the head: " + failed);
 	}
 
@@ -74,7 +71,7 @@ class VaelithHeadKeepOutTest {
 			frames++;
 			if (scytheInHead(root)) {
 				hits++;
-				if (MUST_PASS.contains(name) && hits <= 6) {
+				if (hits <= 3) {
 					System.out.println("keepout hit " + name + " at tick " + t);
 				}
 			}

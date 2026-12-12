@@ -297,7 +297,7 @@ public class VaelithIdleScythe_Animation {
 			new Keyframe(3.95f, KeyframeAnimations.degreeVec(-60.355f, 0.0f, 0.0f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(4.0f, KeyframeAnimations.degreeVec(-60.718f, 0.0f, 0.0f), AnimationChannel.Interpolations.LINEAR)))
 		.addAnimation("right_wing", new AnimationChannel(AnimationChannel.Targets.ROTATION,
-			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, -13.545f, 0.0f), AnimationChannel.Interpolations.LINEAR),
+			new Keyframe(0.0f, KeyframeAnimations.degreeVec(0.0f, -13.545f, -0.0f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(0.3f, KeyframeAnimations.degreeVec(0.0f, -15.536f, 0.0f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(0.55f, KeyframeAnimations.degreeVec(0.0f, -16.619f, 0.0f), AnimationChannel.Interpolations.LINEAR),
 			new Keyframe(0.8f, KeyframeAnimations.degreeVec(0.0f, -17.0f, 0.0f), AnimationChannel.Interpolations.LINEAR),

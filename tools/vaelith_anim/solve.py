@@ -15,7 +15,10 @@ DEFAULTS = dict(
     az=-15.0, el=55.0, roll=0.0,                              # pole direction: azimuth from forward toward the right, elevation, wrist roll
     hY=0.0, hP=0.0, hR=0.0,                                   # head
     lw=12.0, rw=-12.0,                                        # wing roots (guard value, same sign convention as the old clips)
-    legs=0.0,
+    legs=0.0, trail=0.0, knee=0.0,                            # legs: scissor, both swept back, knees bent
+    wz=0.0,                                                   # wing flap about the other axis
+    stow=0.0,                                                 # 1: the scythe is hidden, park it far away from the head
+    free=0.0, lR=-9.0, lU=-4.0, lF=3.0,                       # free=1: the left hand goes where lR, lU, lF say instead of onto the pole
 )
 GRIP_RIGHT = -6.0   # scythe pixel the right hand holds (the pivot is the old grip, 6 px lower)
 SPINE_SPLIT = {'waist': 0.2, 'spine_lower': 0.25, 'spine_mid': 0.25, 'chest': 0.3}
@@ -46,6 +49,14 @@ def pole_matrix(az, el, roll):
 OFFSETS = [np.array([x, y, z], float) for x in (-4, -2, 0, 2, 4) for y in (-4, -2, 0, 2, 4) for z in (-4, -2, 0, 2, 4)]
 
 
+def left_free(p, hand, s):
+    """Left arm between the pole (free = 0) and its own target (free = 1)."""
+    free = chest_vec(p['lR'], p['lU'], p['lF'])
+    target = free if p['free'] >= 1 else (1 - p['free']) * left_hand(hand, s)[3] + p['free'] * free
+    la, lbend, lhand = arm_ik(SHOULDER['left'], target, HINT['left'])
+    return la, lbend, lhand, target
+
+
 def left_hand(hand, s):
     """Left arm to the point of the shaft 6..24 px above the right hand that is closest to the left shoulder."""
     origin = hand - s @ np.array([0.0, GRIP_RIGHT, 0.0])
@@ -71,14 +82,14 @@ def pole_in_head(hand, s, head_to_chest):
     return bool(np.any((np.abs(p[:, 0]) <= half_w) & (p[:, 1] >= top) & (p[:, 1] <= bottom) & (np.abs(p[:, 2]) <= half_d)))
 
 
-def grips(nominal, s, head):
+def grips(nominal, s, head, p):
     """Candidate grips, best first. The pole is held in two hands, so the grip may drift up to 4 px from the asked place where that
     lets both hands reach the shaft; grips that put the pole in the head come last."""
     out = []
-    for off in OFFSETS:
+    for off in (OFFSETS if p['free'] < 0.5 else OFFSETS[62:63]):
         g = nominal + off
         arm, bend, hand = arm_ik(SHOULDER['right'], g, HINT['right'])
-        left = left_hand(hand, s)
+        left = left_free(p, hand, s) if p['free'] > 0 else left_hand(hand, s)
         cost = np.linalg.norm(left[2] - left[3]) + 0.4 * np.linalg.norm(hand - nominal) + (50 if pole_in_head(hand, s, head) else 0)
         out.append((cost, g, arm, bend, hand, left))
     out.sort(key=lambda c: c[0])
@@ -108,10 +119,21 @@ def pose(p, s, found):
     pos['scythe'] = tuple(hand_frame.T @ (-(s @ np.array([0.0, GRIP_RIGHT, 0.0]))) - np.array([0.0, 1.5, 0.0]))
     rot['left_arm'] = tuple(la)
     rot['left_forearm'] = (lbend, 0.0, 0.0)
-    rot['left_wing'] = (0.0, p['lw'], 0.0)
-    rot['right_wing'] = (0.0, p['rw'], 0.0)
-    rot['left_leg'] = (-p['legs'], 0.0, 0.0)
-    rot['right_leg'] = (p['legs'], 0.0, 0.0)
+    if p['stow']:
+        pos['scythe'] = tuple(np.array(pos['scythe']) + hand_frame.T @ np.array([0.0, 80.0, 0.0]) * p['stow'])  # straight down in the chest frame
+    rot['left_wing'] = (0.0, p['lw'], p['wz'])
+    rot['right_wing'] = (0.0, p['rw'], -p['wz'])
+    rot['left_leg'] = (p['trail'] - p['legs'], 0.0, 0.0)
+    rot['right_leg'] = (p['trail'] + p['legs'], 0.0, 0.0)
+    rot['left_knee'] = (p['knee'], 0.0, 0.0)
+    rot['right_knee'] = (p['knee'], 0.0, 0.0)
+    for key, v in p.items():  # r_<bone>_<x|y|z> and p_<bone>_<x|y|z> add to any bone's rotation or position
+        if key[:2] in ('r_', 'p_'):
+            bone, axis = key[2:].rsplit('_', 1)
+            target = rot if key[0] == 'r' else pos
+            cur = list(target.get(bone, (0.0, 0.0, 0.0)))
+            cur['xyz'.index(axis)] += v
+            target[bone] = tuple(cur)
     return rot, pos, (float(np.linalg.norm(hand - chest_vec(p['gR'], p['gU'], p['gF']))), float(np.linalg.norm(lhand - left_point)))
 
 
@@ -128,11 +150,11 @@ def solve(params, choice=None):
         s = pole_matrix(p['az'] + choice[3], p['el'] + choice[4], p['roll'])
         g = nominal + np.array(choice[:3])
         arm, bend, hand = arm_ik(SHOULDER['right'], g, HINT['right'])
-        return pose(p, s, (0, g, arm, bend, hand, left_hand(hand, s))) + (choice,)
+        return pose(p, s, (0, g, arm, bend, hand, left_free(p, hand, s) if p['free'] > 0 else left_hand(hand, s))) + (choice,)
     first = None
     for daz, dele in TURNS:
         s = pole_matrix(p['az'] + daz, p['el'] + dele, p['roll'])
-        for found in grips(nominal, s, head)[:8]:
+        for found in grips(nominal, s, head, p)[:8]:
             result = pose(p, s, found) + (np.array([*(found[1] - nominal), daz, dele]),)
             if first is None:
                 first = result

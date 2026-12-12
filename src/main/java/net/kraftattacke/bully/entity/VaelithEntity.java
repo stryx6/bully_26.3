@@ -1939,7 +1939,7 @@ public class VaelithEntity extends Monster implements GeoEntity {
 			return state.setAndContinue(st == SeraphState.DEATH ? RawAnimation.begin().thenPlayAndHold(clip) : RawAnimation.begin().thenPlay(clip));
 		});
 		// every clip of the Animationen chat can be triggered by name (SeraphClipVideoTest)
-		for (String c : new String[] {"probe_axes", "combo_a", "combo_a_end", "combo_b", "combo_b_end", "combo_c", "combo_recover", "wing_sweep",
+		for (String c : new String[] {"combo_a", "combo_a_end", "combo_b", "combo_b_end", "combo_c", "combo_recover", "wing_sweep",
 				"dash_start", "dash_loop", "dash_end", "dive_start", "dive_fall", "dive_land", "halo_throw", "halo_laser", "feather_wave",
 				"feather_rain_start", "feather_rain_loop", "feather_rain_end", "light_chain", "blade_circle_start", "blade_circle_loop",
 				"blade_circle_end", "blade_storm", "ultimate_sword", "collapse", "hit_stagger", "spawn", "phase_transition", "death"}) {
