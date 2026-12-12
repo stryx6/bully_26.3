@@ -31,9 +31,10 @@ public abstract class SeraphProjectileEntity extends SeraphAttackEntity {
 
 	@Override
 	protected void serverTick(ServerLevel level, VaelithEntity boss) {
+		Vec3 last = position(); // cover is checked from here: one step can jump over a thin wall
 		setPos(position().add(vel));
 		for (Player p : playersAround(level, position(), HIT_RADIUS)) {
-			boss.attackHit(level, p, damage, a(), 0);
+			boss.attackHit(level, last, p, damage, a(), 0);
 			sparks(level, position(), 4, 0.4);
 			beginTail(expireTail()); // stays where it hit while it fades
 			return;

@@ -74,6 +74,8 @@ public class VaelithEntity extends Monster implements GeoEntity {
 	private int punishTicks;
 	private boolean retreating;
 	private int staggerCooldown;
+	/** Ticks until the boss may heal from a wounded hit again, and until a crit arrow may break the feather shield again. */
+	private int healCooldown, shieldBreakCooldown;
 
 	private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> SCYTHE = net.minecraft.network.syncher.SynchedEntityData.defineId(VaelithEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
 	/** Stance (phase 2+): true = gold (swords and axes hit 50 %), false = black (scythes and mace hit 50 %); flips every STANCE_TICKS. Synced for the model. */
@@ -680,7 +682,8 @@ public class VaelithEntity extends Monster implements GeoEntity {
 		if (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile proj && proj.getOwner() instanceof Player) {
 			rangedHits.addLast(tickCount);
 			if (reflectTicks > 0) {
-				if (proj instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow && (arrow.isCritArrow() || arrow.getClass().getSimpleName().contains("Trident"))) {
+				if (proj instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow && (arrow.isCritArrow() || arrow.getClass().getSimpleName().contains("Trident")) && shieldBreakCooldown <= 0) {
+					shieldBreakCooldown = 100;
 					reflectTicks = 0; // a charged or thrown shot breaks the screen: the boss is stunned and the hit goes through
 					playSound(ModSounds.SERAPH_STUN, 2.0F, 1.2F);
 					beginStun(30);
@@ -700,7 +703,8 @@ public class VaelithEntity extends Monster implements GeoEntity {
 		BullyConfig.SeraphBoss cfg = BullyConfig.get().seraphBoss;
 		float raw = amount;
 		if (punishTicks <= 0 && stun <= 0) {
-			amount *= cfg.punishDamageFactor; // only vulnerable in punish windows (after big attacks) and while stunned
+			// only vulnerable in punish windows (after big attacks) and while stunned; arrows are held back harder than melee
+			amount *= source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow ? 0.25F : cfg.punishDamageFactor;
 		}
 		if (poiseStun && stun > 0) {
 			amount *= 1.5F; // poise break: the boss is wide open
@@ -708,7 +712,7 @@ public class VaelithEntity extends Monster implements GeoEntity {
 		net.minecraft.world.item.ItemStack weapon = source.getWeaponItem();
 		if (weapon != null && (weapon.is(net.minecraft.world.item.Items.MACE) || weapon.getItem() instanceof net.kraftattacke.bully.item.ScytheItem
 				|| net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(weapon.getItem()).getPath().contains("spear"))) {
-			amount *= 0.4F; // mace, scythes and spears hit the boss 60 % weaker (before the cap)
+			amount *= 0.75F; // mace, scythes and spears hit the boss 25 % weaker (before the cap)
 		}
 		if (weapon != null && phase() >= 2) { // stance: the weapon type matching the stance colour is halved
 			boolean blackWeapon = weapon.is(net.minecraft.world.item.Items.MACE) || weapon.getItem() instanceof net.kraftattacke.bully.item.ScytheItem;
@@ -986,6 +990,19 @@ public class VaelithEntity extends Monster implements GeoEntity {
 	}
 
 	private void hit(ServerLevel level, LivingEntity target, float amount, int woundTicks, int woundAmp) {
+		hit(level, null, target, amount, woundTicks, woundAmp);
+	}
+
+	/** Cover check: false when a solid block sits between the attack's impact point and the player's eyes. */
+	private boolean inCover(ServerLevel level, Vec3 from, LivingEntity target) {
+		return level.clip(new net.minecraft.world.level.ClipContext(from, target.getEyePosition(), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, this)).getType() != net.minecraft.world.phys.HitResult.Type.MISS;
+	}
+
+	/** from = where the attack lands (null = no cover check, e.g. melee). */
+	private void hit(ServerLevel level, Vec3 from, LivingEntity target, float amount, int woundTicks, int woundAmp) {
+		if (from != null && inCover(level, from, target)) {
+			return;
+		}
 		if (target instanceof Player player && player.isBlocking()) {
 			beginStun(STUN_TICKS);
 			dashTicks = 0;
@@ -998,8 +1015,9 @@ public class VaelithEntity extends Monster implements GeoEntity {
 		boolean wounded = target.hasEffect(net.kraftattacke.bully.effect.ModEffects.GRIEVOUS_WOUNDS);
 		// armour-bypassing (indirect magic, the boss stays the attacker): Prot-4 endgame armour (80 % off) made every hit ~0.5 heart; Protection still applies
 		if (target.hurtServer(level, damageSources().indirectMagic(this, this), Math.min(amount * tierScale() * BullyConfig.get().seraphBoss.damageMultiplier, MAX_HIT))) {
-			if (wounded) { // wound hunger: a hit on a wounded target heals the boss 2 % max HP
-				heal(getMaxHealth() * 0.02F);
+			if (wounded && healCooldown <= 0) { // wound hunger: a hit on a wounded target heals the boss 0.5 % max HP
+				heal(getMaxHealth() * 0.005F);
+				healCooldown = 30;
 			}
 			if (woundTicks > 0) {
 				target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.kraftattacke.bully.effect.ModEffects.GRIEVOUS_WOUNDS, woundTicks, wounded && phase() >= 3 ? Math.max(woundAmp, 1) : woundAmp, false, false, true));
@@ -1015,6 +1033,11 @@ public class VaelithEntity extends Monster implements GeoEntity {
 	/** Damage entry for the attack entities (entity/attack): the same rules as every boss hit (shield stun, wounds, config multiplier). */
 	public void attackHit(ServerLevel level, LivingEntity target, float amount, int woundTicks, int woundAmp) {
 		hit(level, target, amount, woundTicks, woundAmp);
+	}
+
+	/** Same as above, but cover blocks it: from is the attack's impact point. */
+	public void attackHit(ServerLevel level, Vec3 from, LivingEntity target, float amount, int woundTicks, int woundAmp) {
+		hit(level, from, target, amount, woundTicks, woundAmp);
 	}
 
 	/** Phase colour of the attack entities (gold, dark grey, black). */
@@ -1155,6 +1178,12 @@ public class VaelithEntity extends Monster implements GeoEntity {
 		tickEvade(target);
 		if (reflectCooldown > 0) {
 			reflectCooldown--;
+		}
+		if (healCooldown > 0) {
+			healCooldown--;
+		}
+		if (shieldBreakCooldown > 0) {
+			shieldBreakCooldown--;
 		}
 		if (phase() >= 2 && tickCount % STANCE_TICKS == 0) {
 			entityData.set(STANCE_GOLD, !isGoldStance());

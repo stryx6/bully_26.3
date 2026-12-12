@@ -24,7 +24,7 @@ public class SeraphRainFeatherEntity extends SeraphAttackEntity {
 	protected void serverTick(ServerLevel level, VaelithEntity boss) {
 		if (tickCount == STRIKE_AT) {
 			for (Player p : playersAround(level, position().add(0, 0.5, 0), 2.0)) {
-				boss.attackHit(level, p, 18.0F, 0, 0);
+				boss.attackHit(level, position().add(0, 1.5, 0), p, 18.0F, 0, 0);
 			}
 			sparks(level, position().add(0, 0.3, 0), 3, 0.4);
 		}

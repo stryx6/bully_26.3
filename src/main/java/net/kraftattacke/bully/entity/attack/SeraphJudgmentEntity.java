@@ -35,7 +35,7 @@ public class SeraphJudgmentEntity extends SeraphAttackEntity {
 		for (Player p : playersAround(level, c, RADIUS_BLOCKS + 1)) {
 			Vec3 flat = p.position().subtract(c).multiply(1, 0, 1);
 			if (flat.length() <= RADIUS_BLOCKS && Math.abs(p.getY() - c.y) < 6) {
-				boss.attackHit(level, p, 45.0F * boss.scaleDamageFactor(), 160, 1);
+				boss.attackHit(level, c.add(0, 1.0, 0), p, 45.0F * boss.scaleDamageFactor(), 160, 1);
 				Vec3 away = flat.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : flat.normalize();
 				p.setDeltaMovement(away.scale(1.2).add(0, 0.7, 0));
 				p.needsSync = true;

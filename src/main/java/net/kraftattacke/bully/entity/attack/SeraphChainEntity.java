@@ -55,12 +55,12 @@ public class SeraphChainEntity extends SeraphAttackEntity {
 		}
 		if (tickCount > PULL_TICKS) {
 			if (!judgement) {
-				boss.attackHit(level, target, 12.0F, 0, 0);
+				boss.attackHit(level, from, target, 12.0F, 0, 0);
 				sparks(level, to, 4, 0.4);
 				discard();
 			} else if (tickCount == PULL_TICKS + SLASH_DELAY + 1) {
 				if (from.distanceTo(to) <= 5.5) {
-					boss.attackHit(level, target, 14.0F, 0, 0);
+					boss.attackHit(level, from, target, 14.0F, 0, 0);
 					sparks(level, to, 6, 0.5);
 				}
 				discard();

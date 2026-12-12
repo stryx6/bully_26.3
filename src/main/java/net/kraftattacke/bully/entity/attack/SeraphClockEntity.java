@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
  * B = hits so far. Not cancellable: a stun does not stop it.
  */
 public final class SeraphClockEntity extends SeraphAttackEntity {
-	public static final int RUN_TICKS = 240, LOW_AT = 160, DESCEND_TICKS = 10, HITS = 6, HIT_GAP_TICKS = 8, REWIND_TICKS = 40, SMASH_TAIL_TICKS = 10;
+	public static final int RUN_TICKS = 240, LOW_AT = 100, DESCEND_TICKS = 10, HITS = 4, HIT_GAP_TICKS = 8, REWIND_TICKS = 40, SMASH_TAIL_TICKS = 10;
 	public static final double FIGHT_RADIUS = 64.0;
 	public static final EntityType<SeraphClockEntity> TYPE = register("seraph_clock", SeraphClockEntity::new, 2.0F, 2.0F, 32);
 

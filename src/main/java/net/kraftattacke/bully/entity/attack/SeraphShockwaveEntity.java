@@ -29,7 +29,7 @@ public class SeraphShockwaveEntity extends SeraphAttackEntity {
 		}
 		double[] k = KIND[a()];
 		for (Player p : playersAround(level, position(), k[0])) {
-			boss.attackHit(level, p, (float) k[1], k[2] > 0 && boss.phase() >= 2 ? 100 : 0, 0);
+			boss.attackHit(level, position(), p, (float) k[1], k[2] > 0 && boss.phase() >= 2 ? 100 : 0, 0);
 			Vec3 away = p.position().subtract(position()).multiply(1, 0, 1);
 			away = away.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : away.normalize();
 			p.setDeltaMovement(away.scale(k[3]).add(0, k[4], 0));

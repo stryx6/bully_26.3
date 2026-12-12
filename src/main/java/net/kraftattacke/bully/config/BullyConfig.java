@@ -82,7 +82,7 @@ public final class BullyConfig {
 		/** Health of each phase bar (phase 1 / 2 / 3), multiplied by the multiplayer scaling. */
 		public double[] phaseHealth = {300.0D, 450.0D, 600.0D};
 		/** Damage taken outside a punish window (after big attacks, while stunned the boss takes full damage). */
-		public float punishDamageFactor = 0.5F;
+		public float punishDamageFactor = 0.7F;
 		/** Multiplier on all damage the boss deals. */
 		public float damageMultiplier = 1.0F;
 		/** Extra max health for the second fighter (0.5 = +50 %). A fighter is a player who dealt at least fighterDamageShare of the current phase's base health. */
@@ -94,7 +94,7 @@ public final class BullyConfig {
 		/** Each fighter beyond the first adds one extra roll with this chance for Dark Star, Halo Shard and Ascension template. */
 		public double lootChancePerExtraPlayer = 0.5D;
 		public float maxHitDamage = 80.0F;
-		public float maxArrowDamage = 25.0F;
+		public float maxArrowDamage = 18.0F;
 		/** A single hit of at least this much staggers the boss for 1 s (10 s cooldown). */
 		public float staggerDamage = 60.0F;
 		public int respawnDays = 10;

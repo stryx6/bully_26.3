@@ -49,7 +49,7 @@ public class SeraphCageEntity extends SeraphAttackEntity {
 			double ang = s * 2 * Math.PI / slots;
 			Vec3 p = position().add(Math.cos(ang) * r, 0, Math.sin(ang) * r);
 			for (Player pl : players(level, new net.minecraft.world.phys.AABB(p.x - 1.3, p.y - 1.0, p.z - 1.3, p.x + 1.3, p.y + 2.5, p.z + 1.3))) {
-				boss.attackHit(level, pl, 12.0F, 0, 0);
+				boss.attackHit(level, p.add(0, 1.0, 0), pl, 12.0F, 0, 0);
 				hurt = true;
 			}
 		}
