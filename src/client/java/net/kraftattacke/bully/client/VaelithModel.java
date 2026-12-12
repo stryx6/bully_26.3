@@ -98,11 +98,17 @@ public class VaelithModel extends EntityModel<VaelithRenderState> {
 		float restless = state.phase == 2 ? 1.35F : 1.0F; // phase 2 breathes wider
 		body.y += (float) Math.sin(t * 0.09F) * 1.2F * w * restless;
 		body.y += (float) Math.sin(t * 0.157F) * 1.5F * Math.min(1.0F, Math.abs(fwd) + Math.abs(side)) * w; // faster hover bob while flying
-		body.xRot += fwd * 14 * DEG; // forward = +X tips the torso into the flight
-		body.zRot -= side * 12 * DEG;
+		VaelithSecondary sp = state.secondary;
+		float lean = sp != null ? sp.bodyLean : fwd * 13, roll = sp != null ? sp.bodyRoll : side * 12;
+		body.xRot += lean * DEG; // forward = +X tips the torso into the flight, with a springy start and stop
+		body.zRot -= roll * DEG;
+		if (sp != null) { // wings sweep back with the speed
+			part("left_wing").yRot += sp.wingRoot * DEG;
+			part("right_wing").yRot -= sp.wingRoot * DEG;
+		}
 		part("chest").xRot += ((float) Math.sin(t * 0.09F - 0.7F) * 1.6F - fwd * 3) * DEG * w;
 		ModelPart head = part("head");
-		head.xRot += ((float) Math.sin(t * 0.09F - 1.3F) * 1.5F - fwd * 6) * DEG; // keeps the gaze level while the body tips
+		head.xRot += ((float) Math.sin(t * 0.09F - 1.3F) * 1.5F - lean * 0.5F) * DEG; // keeps the gaze level while the body tips
 		head.yRot += (float) Math.sin(t * 0.045F) * 4 * DEG * w;
 		if (state.phase == 2) { // a twitch every 80 ticks: the head tilts and settles in 8
 			float tw = t % 80;
@@ -113,16 +119,17 @@ public class VaelithModel extends EntityModel<VaelithRenderState> {
 			part("left_wing").yRot -= 8 * DEG * w;
 			part("right_scapula").zRot += 3 * DEG * w;
 		}
-		head.zRot += side * 4 * DEG;
+		head.zRot += roll * 0.35F * DEG;
 		for (int s = 0; s < 2; s++) {
 			String n = s == 0 ? "left_" : "right_";
 			float sign = s == 0 ? 1 : -1, phase = s * 0.8F;
 			part(n + "arm").zRot += sign * ((float) Math.sin(t * 0.09F - 0.9F - phase) * 2.2F + Math.abs(fwd) * 4) * DEG * w;
 			part(n + "forearm").xRot -= (float) Math.sin(t * 0.09F - 1.4F - phase) * 2.5F * DEG * w;
 			// legs trail behind the flight (+X = back), the right one further; knees bend unevenly and swing after with the slow copy
-			part(n + "leg").xRot += (slow * (s == 0 ? 10 : 16) + (float) Math.sin(t * 0.09F - 0.4F - phase) * 2) * DEG;
+			float trail = sp != null ? sp.legTrail / 16 : slow;
+			part(n + "leg").xRot += (trail * (s == 0 ? 10 : 16) + (float) Math.sin(t * 0.09F - 0.4F - phase) * 2) * DEG;
 			part(n + "leg").zRot += side * 5 * DEG;
-			part(n + "knee").xRot += ((s == 0 ? 5 : 13) + Math.abs(slow) * (s == 0 ? 8 : 14) + (float) Math.sin(t * 0.09F - 0.8F - phase) * 3) * DEG * Math.max(w, 0.6F);
+			part(n + "knee").xRot += ((s == 0 ? 5 : 13) + Math.abs(trail) * (s == 0 ? 8 : 14) + (float) Math.sin(t * 0.09F - 0.8F - phase) * 3) * DEG * Math.max(w, 0.6F);
 		}
 	}
 

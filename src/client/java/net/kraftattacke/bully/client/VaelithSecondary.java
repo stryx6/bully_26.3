@@ -23,10 +23,13 @@ final class VaelithSecondary {
 	final float[] clothPitch = new float[SEGMENTS], clothRoll = new float[SEGMENTS];
 	/** Wing links trail the root; the mirrored wing gets the negative. */
 	float wingMid, wingTip;
+	/** Hover and flight: body pitch and roll into the flight (springy: ease in over about 4 ticks, ease out with a 3 degree overshoot), legs trailing, wings swept back. */
+	float bodyLean, bodyRoll, legTrail, wingRoot;
 	/** Halo tilt and spin (the spin is in degrees and keeps running). */
 	float haloPitch, haloRoll, haloSpin;
 
 	private final Spring[] pitch = spring(), roll = spring();
+	private final Spring lean = new Spring(), leanSide = new Spring(), legs = new Spring(), root = new Spring();
 	private final Spring wing = new Spring(), wingEnd = new Spring(), tiltX = new Spring(), tiltZ = new Spring();
 	/** The melee clip playing last frame and its tick, to see a strike frame go by. */
 	String clip;
@@ -76,6 +79,10 @@ final class VaelithSecondary {
 				pitch[s].step(h, s == 0 ? pitchTarget : pitch[s - 1].x * 0.8F, 0.5F, 0.55F);
 				roll[s].step(h, s == 0 ? rollTarget : roll[s - 1].x * 0.8F, 0.5F, 0.55F);
 			}
+			lean.step(h, fwd * 13, 0.2F, 0.42F);
+			leanSide.step(h, side * 12, 0.2F, 0.42F);
+			legs.step(h, fwd * 16, 0.16F, 0.5F); // the legs trail about 6 ticks behind
+			root.step(h, -(Math.abs(fwd) + Math.abs(side) * 0.5F) * 18, 0.25F, 0.45F);
 			wing.step(h, -fwd * 10 + accel * 40 - Math.abs(yaw) * 0.3F, 0.35F, 0.28F);
 			wingEnd.step(h, wing.x * 0.8F, 0.3F, 0.25F);
 			tiltX.step(h, fwd * 4 - accel * 25, 0.3F, 0.3F);
@@ -85,6 +92,10 @@ final class VaelithSecondary {
 			clothPitch[s] = pitch[s].x * (s == 0 ? 0.6F : 0.45F);
 			clothRoll[s] = roll[s].x * (s == 0 ? 0.6F : 0.45F);
 		}
+		bodyLean = lean.x;
+		bodyRoll = leanSide.x;
+		legTrail = legs.x;
+		wingRoot = root.x;
 		wingMid = wing.x;
 		wingTip = wingEnd.x;
 		haloPitch = tiltX.x;
