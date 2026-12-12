@@ -59,6 +59,17 @@ dependencies {
 	// Animation blending and screen shake library (anim/), bundled via jar-in-jar.
 	implementation project(':anim')
 	include project(':anim')
+
+	// Head keep-out check of the Fallen Seraph clips (src/test) runs against the real client model data.
+	testImplementation sourceSets.client.output
+	testImplementation sourceSets.client.compileClasspath
+	testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
+}
+
+test {
+	systemProperty "keepout.pad", System.getProperty("keepout.pad", "1.5")
+	useJUnitPlatform()
 }
 
 sourceSets {
