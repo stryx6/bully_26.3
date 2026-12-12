@@ -10,6 +10,10 @@ import net.kraftattacke.bullyanim.AnimBlender;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
@@ -20,6 +24,9 @@ import org.joml.Vector3f;
 /** Fallen Seraph with vanilla models (Cataclysm style): one VaelithModel and texture per boss phase. The GeckoLib version is VaelithGeoRenderer. */
 public class VaelithRenderer extends MobRenderer<VaelithEntity, VaelithRenderState, VaelithModel> {
 	private static final Identifier[] TEXTURES = {texture(1), texture(2), texture(3)};
+	private static final Identifier[] GLOW = {glow(1), glow(2), glow(3)};
+
+	private static final int FULL_BRIGHT = 0xF000F0;
 
 	private final VaelithModel[] models;
 
@@ -33,10 +40,30 @@ public class VaelithRenderer extends MobRenderer<VaelithEntity, VaelithRenderSta
 	private VaelithRenderer(EntityRendererProvider.Context context, VaelithModel[] models) {
 		super(context, models[0], 1.0F);
 		this.models = models;
+		addLayer(new GlowLayer(this));
 	}
 
 	private static Identifier texture(int phase) {
 		return Identifier.fromNamespaceAndPath(Bully.MOD_ID, "textures/entity/vaelith_phase_" + phase + ".png");
+	}
+
+	private static Identifier glow(int phase) {
+		return Identifier.fromNamespaceAndPath(Bully.MOD_ID, "textures/entity/vaelith_phase_" + phase + "_glow.png");
+	}
+
+	/** Halo, eyes, chest gem, scythe edge, gem and cracks: the same model drawn again from the glow sheet at full brightness, with a slow pulse. */
+	private static final class GlowLayer extends RenderLayer<VaelithRenderState, VaelithModel> {
+		GlowLayer(RenderLayerParent<VaelithRenderState, VaelithModel> parent) {
+			super(parent);
+		}
+
+		@Override
+		public void submit(PoseStack pose, SubmitNodeCollector collector, int light, VaelithRenderState state, float yRot, float xRot) {
+			int level = (int) (255 * (0.82F + 0.18F * Mth.sin(state.ageInTicks * 0.1F)));
+			int color = 0xFF000000 | level << 16 | level << 8 | level;
+			collector.order(1).submitModel(getParentModel(), state, pose, RenderTypes.eyes(GLOW[state.phase - 1]), FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+					color, null, state.outlineColor);
+		}
 	}
 
 	@Override

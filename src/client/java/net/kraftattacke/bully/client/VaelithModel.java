@@ -163,7 +163,7 @@ public class VaelithModel extends EntityModel<VaelithRenderState> {
 		part("halo_ring").yRot += s.haloSpin * DEG;
 	}
 
-	/** Vanilla cubes only know box UV: replace every polygon with the per-face UV of the geo file (same texture pixels as before). */
+	/** Vanilla cubes only know box UV: replace every polygon with the per-face UV of the geo file. The UVs live on the 256x384 grid; the sheets are 2048x3072, which changes nothing because UVs are normalized. */
 	private static ModelPart applyUvs(ModelPart root, int phase) {
 		Map<String, String> uvs = VaelithModelData.uvs(phase);
 		root.visit(new PoseStack(), (pose, path, index, cube) -> {

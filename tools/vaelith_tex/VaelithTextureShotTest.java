@@ -24,6 +24,9 @@ public final class VaelithTextureShotTest implements FabricClientGameTest {
 		{"face", new Vec3(0.5, 2.5, 2.3), new Vec3(0, 2.35, 0)},
 		{"scythe", new Vec3(-2.6, 2.3, 2.4), new Vec3(-1.1, 2.1, 0)},
 		{"scythe2", new Vec3(-3.2, 2.9, 0.2), new Vec3(-1.2, 2.2, 0)},
+		{"scythe_head", new Vec3(0.9, 3.7, 2.9), new Vec3(-0.6, 3.3, 1.5)},
+		{"scythe_back", new Vec3(3.4, 3.1, 1.2), new Vec3(0, 3.0, 1.2)},
+		{"wing", new Vec3(3.0, 2.3, -2.0), new Vec3(1.3, 2.0, -0.4)},
 		{"far", new Vec3(0, 3.0, 20), new Vec3(0, 2.0, 0)},
 	};
 
@@ -50,7 +53,7 @@ public final class VaelithTextureShotTest implements FabricClientGameTest {
 					boss[0].setNoAi(true);
 					boss[0].setNoGravity(true);
 					lvl.addFreshEntity(boss[0]);
-					boss[0].debugAttack("IDLE", ph);
+					boss[0].debugAttack("SCYTHE", ph);
 				});
 				ctx.waitTicks(120); // past the spawn crystal
 				for (Object[] shot : SHOTS) {
