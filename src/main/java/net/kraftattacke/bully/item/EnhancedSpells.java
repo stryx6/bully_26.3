@@ -228,6 +228,8 @@ final class EnhancedSpells {
 
 		MagicWandItem.playSound(level, origin, ModSounds.STORM_CAST, 0.8F, 1.0F);
 		// the cloud grows for STORM_LEAD ticks, then bolts fall every 3 ticks, then the cloud stays 8 more ticks before it fades out
+		// tells the clients who cast, so the seals behind the caster can fire up into the cloud
+		MagicWandItem.spawnBeam(level, origin, center, SpellMode.YELLOW);
 		SpellFxPayload.send(level, "storm_ring", center, center, radius, STORM_LEAD + strikes * 3 + 8);
 		for (int i = 0; i < 0; i++) {
 			double a = Math.PI * 2 * i / 40;

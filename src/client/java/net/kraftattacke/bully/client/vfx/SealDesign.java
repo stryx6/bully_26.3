@@ -47,4 +47,12 @@ public interface SealDesign {
 	default double innerSpin() {
 		return 0.4;
 	}
+
+	/**
+	 * The four colours of a line art design, strongest first: the white-hot core of a line, its body, its edge, and the soft halo round it.
+	 * The default is the fire palette of the Ember Lance.
+	 */
+	default int[] lineColours() {
+		return new int[] {FxPalette.LANCE_WHITE_HOT, FxPalette.LANCE_YELLOW, FxPalette.LANCE_GOLD, FxPalette.LANCE_ORANGE};
+	}
 }

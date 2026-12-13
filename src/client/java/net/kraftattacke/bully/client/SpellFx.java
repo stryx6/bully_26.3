@@ -89,6 +89,10 @@ public final class SpellFx {
 			// Ember Lance impact is drawn by the effect layer from the beam payload
 			return;
 		}
+		// the Storm cloud and its bolts are drawn by the effect layer
+		if (net.kraftattacke.bully.client.vfx.StormSpell.handle(payload.kind(), payload.pos(), payload.radius(), payload.duration())) {
+			return;
+		}
 		if (PixelFx.handle(payload.kind(), payload.pos(), payload.pos2(), payload.radius(), payload.duration())) {
 			return;
 		}
