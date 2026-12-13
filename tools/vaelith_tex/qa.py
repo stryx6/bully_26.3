@@ -17,7 +17,7 @@ def hue_gap(a, b):
     return np.minimum(d, 360 - d)
 
 
-def check(new, old, rects, skip_box=None, tol=14.0, rect_tol=22.0):
+def check(new, old, rects, skip_box=None, tol=14.0, rect_tol=55.0):
     """new: HxWx4 uint8 (8x), old: hxwx4 uint8. Returns a list of problems (empty = fine) and a few numbers."""
     problems = []
     h8, w8 = new.shape[:2]

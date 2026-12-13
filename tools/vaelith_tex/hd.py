@@ -103,12 +103,13 @@ def line_mask(h, w, p0, p1, width):
 
 # ---------- roles ----------
 
-FEATHER_VALUE = {"outer": 0.955, "middle": 1.0, "upper": 1.045}  # primaries a little darker, coverts a little lighter
+FEATHER_DIM = {"outer": 0.10, "middle": 0.04, "upper": 0.0}
+FEATHER_LIFT = {"outer": 0.0, "middle": 0.08, "upper": 0.16}
 
 
 def role_of(face):
     bone = face["bone"]
-    for row in FEATHER_VALUE:
+    for row in FEATHER_DIM:
         if "_feather_" + row in bone:
             return "feather_" + row
     if "cloth" in bone or "skirt" in bone or "banner" in bone:
@@ -122,40 +123,44 @@ def refine_feather(rgb, alpha, rect, face, row):
     h, w = rgb.shape[:2]
     if face["face"] not in ("n", "s") or w < 16:
         return rgb, alpha
-    rgb = bilateral(rgb, 4, 20.0) * FEATHER_VALUE[row]
+    rgb = bilateral(rgb, 4, 20.0)
+    # rows read apart from far away: primaries darker, coverts lighter (dark feathers are lifted, white ones can only get darker)
+    dark_gain = 1 - rgb.mean(-1) / 255
+    rgb = dim(rgb, np.full((h, w), FEATHER_DIM[row]))
+    rgb = lift(rgb, FEATHER_LIFT[row] * dark_gain)
     ys = np.arange(h)[:, None] * np.ones((1, w))
     xs = np.arange(w)[None, :] * np.ones((h, 1))
     ys = h - 1 - ys if face["flip_v"] else ys  # ys: distance from the base (the quill root) in texture rows
     cx = w / 2
-    # shadow where the next feather lies over this one at the base
-    base = min(0.2 * h, 70)
-    rgb = dim(rgb, 0.15 * (1 - smooth(ys / base)))
-    # darker tip band
-    tip = min(0.13 * h, 44)
-    rgb = dim(rgb, 0.11 * smooth((ys - (h - tip)) / tip))
-    # barbs: sparse diagonal strokes out from the quill toward the tip, low contrast
+    # deep, long shadow where the next feather lies over this one at the base
+    base = min(0.22 * h, 90)
+    rgb = dim(rgb, 0.30 * (1 - smooth(ys / base)))
+    # tip band: soft gradient into a clearly darker end
+    tip = min(0.18 * h, 60)
+    rgb = dim(rgb, 0.25 * smooth((ys - (h - tip)) / tip))
+    # barbs: evenly spaced diagonal strokes from the quill toward the tip
     seed = hash2(rect.box[1], h)
-    spacing = 19 + seed % 5
+    spacing = 24
     for side in (-1, 1):
-        k0 = (seed >> (4 if side < 0 else 8)) % spacing
-        for y0 in range(k0, int(h * 0.9), spacing):
-            if y0 < 10:
-                continue
+        k0 = ((seed >> (4 if side < 0 else 8)) % spacing) + (spacing // 2 if side > 0 else 0)
+        for y0 in range(k0 + 10, int(h * 0.9), spacing):
             reach = cx - 2.5
-            m = line_mask(h, w, (cx + side * 2.5, y0), (cx + side * (cx - 0.5), y0 + reach * 0.62), 2.4)
-            lo = line_mask(h, w, (cx + side * 2.5, y0 + 3.2), (cx + side * (cx - 0.5), y0 + 3.2 + reach * 0.62), 2.0)
+            p0, p1 = (cx + side * 3.5, y0), (cx + side * (cx - 0.5), y0 + reach * 0.62)
+            m = line_mask(h, w, p0, p1, 3.5)
+            lo = line_mask(h, w, (p0[0], p0[1] + 4.5), (p1[0], p1[1] + 4.5), 3.0)
             fade = 1 - 0.5 * smooth((ys - h * 0.75) / (h * 0.25))
-            rgb = dim(rgb, 0.085 * m * fade)
-            rgb = lift(rgb, 0.045 * lo * fade)
-    # quill: light left, dark right, thinning out toward the tip
+            rgb = dim(rgb, 0.12 * m * fade)
+            rgb = lift(rgb, 0.12 * lo * fade * np.maximum(dark_gain, 0.25))
+    # quill: wide, light side and dark side, thinning out toward the tip
     q = 1 - smooth((ys - h * 0.82) / (h * 0.16))
-    left = ((xs >= cx - 2.2) & (xs < cx - 0.4)).astype(float) * q
-    right = ((xs >= cx - 0.4) & (xs < cx + 1.8)).astype(float) * q
-    rgb = lift(rgb, 0.16 * left)
-    rgb = dim(rgb, 0.17 * right)
-    rgb = dim(rgb, 0.05 * np.clip(1 - np.abs(xs - cx - 3.2) / 1.6, 0, 1) * q)  # soft shadow next to the quill
-    # brighter rim on the leading edge
-    rgb = lift(rgb, 0.12 * np.clip(1 - xs / 3.5, 0, 1))
+    left = ((xs >= cx - 3.0) & (xs < cx - 0.5)).astype(float) * q
+    right = ((xs >= cx - 0.5) & (xs < cx + 2.5)).astype(float) * q
+    rgb = lift(rgb, 0.25 * left)
+    rgb = dim(rgb, 0.25 * right)
+    rgb = dim(rgb, 0.10 * np.clip(1 - np.abs(xs - cx - 4.2) / 2.0, 0, 1) * q)  # soft shadow beside the quill
+    # bright rim on the leading edge, darker trailing edge
+    rgb = lift(rgb, 0.20 * np.clip(1 - xs / 3.5, 0, 1))
+    rgb = dim(rgb, 0.14 * np.clip(1 - (w - 1 - xs) / 3.5, 0, 1))
     # a few feathers carry a small notch in the vane tip
     key = hash2(rect.box[1], h, rect.box[0] - (4 * SCALE if face["face"] == "s" else 0))
     if (key >> 5) % 9 == 0:

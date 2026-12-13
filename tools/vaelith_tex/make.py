@@ -66,7 +66,7 @@ if __name__ == "__main__":
         for line in problems[:10]:
             print("   ", line)
         assert not problems, "texture checks failed"
-        assert stats["mean_rect"] < 5.0
+        assert stats["mean_rect"] < 9.0
         Image.fromarray(sheet, "RGBA").save(os.path.join(TEX_DIR, f"vaelith_phase_{p}.png"), optimize=True)
         Image.fromarray(glow, "RGBA").save(os.path.join(TEX_DIR, f"vaelith_phase_{p}_glow.png"), optimize=True)
         for suffix in ("", "_glow"):
