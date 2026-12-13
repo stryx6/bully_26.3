@@ -231,6 +231,10 @@ public final class MagicWandVisuals {
 			castEmberLance(client, caster, payload);
 			return;
 		}
+		if (normalizeMode(payload.modeId()).equals("purple")) {
+			castBlackHole(client, caster, payload);
+			return;
+		}
 		BeamEffect effect = new BeamEffect(payload.start(), payload.end(), normalizeMode(payload.modeId()), client.level.getGameTime(), eye, dir,
 				caster != null ? LAST_CHARGE.getOrDefault(caster.getUUID(), 1.0F) : 1.0F, caster != null ? PHASE.getOrDefault(caster.getUUID(), 0.0) : 0.0);
 		BEAMS.add(effect);
@@ -248,6 +252,15 @@ public final class MagicWandVisuals {
 				? () -> firstPersonCrystalPosition(client, client.gameRenderer.mainCamera(), client.gameRenderer.mainCamera().position())
 				: payload::start;
 		net.kraftattacke.bully.client.vfx.EmberLance.cast(caster != null ? caster.getUUID() : new java.util.UUID(0L, 0L), tip, payload.start(), payload.end(), charge);
+	}
+
+	/** Black Hole is drawn by the effect layer; the thread leaves the wand crystal in first person. */
+	private static void castBlackHole(Minecraft client, AbstractClientPlayer caster, MagicWandBeamPayload payload) {
+		boolean firstPerson = caster != null && caster == client.player && client.options.getCameraType() == CameraType.FIRST_PERSON && client.getCameraEntity() == client.player;
+		java.util.function.Supplier<Vec3> tip = firstPerson
+				? () -> firstPersonCrystalPosition(client, client.gameRenderer.mainCamera(), client.gameRenderer.mainCamera().position())
+				: payload::start;
+		net.kraftattacke.bully.client.vfx.BlackHole.cast(caster != null ? caster.getUUID() : new java.util.UUID(0L, 0L), tip, payload.end());
 	}
 
 	private static void render(LevelRenderContext context) {
@@ -285,6 +298,12 @@ public final class MagicWandVisuals {
 				// Ember Lance has its own effect layer: a ground circle and a back circle
 				boolean firstPerson = player == client.player && client.options.getCameraType() == CameraType.FIRST_PERSON && client.getCameraEntity() == client.player;
 				net.kraftattacke.bully.client.vfx.EmberLance.charging(player, partialTick, firstPerson);
+				continue;
+			}
+			if (modeId.equals("purple")) {
+				// Black Hole has its own effect layer too: a ground circle and a small void behind the caster
+				boolean firstPerson = player == client.player && client.options.getCameraType() == CameraType.FIRST_PERSON && client.getCameraEntity() == client.player;
+				net.kraftattacke.bully.client.vfx.BlackHole.charging(player, partialTick, firstPerson);
 				continue;
 			}
 			Vec3 feet = player.getPosition(partialTick);

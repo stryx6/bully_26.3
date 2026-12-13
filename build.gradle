@@ -594,6 +594,21 @@ tasks.named("processGametestResources", ProcessResources).configure {
 	}
 }
 
+// Opt-in 20 fps frames of the Black Hole on the shared effect layer: .\gradlew.bat runClientGameTest -PholeFx
+def holeFx = providers.gradleProperty("holeFx").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("holeFx", holeFx)
+	if (holeFx) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.item.BlackHoleFxTest"]'
+					: line
+			}
+		}
+	}
+}
+
 // Opt-in 20 fps frames of the Seraph Bow (idle, pulling, arrows in flight): .\gradlew.bat runClientGameTest -PbowShots
 def bowShots = providers.gradleProperty("bowShots").isPresent()
 tasks.named("processGametestResources", ProcessResources).configure {

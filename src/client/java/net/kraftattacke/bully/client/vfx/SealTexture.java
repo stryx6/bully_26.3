@@ -50,7 +50,7 @@ public final class SealTexture implements FxTexture {
 				}
 			}
 			if (design.lineArt()) {
-				colourLines(light, out, layer * SIZE * SIZE);
+				colourLines(light, out, layer * SIZE * SIZE, design.lineColours());
 			} else {
 				colourPlain(light, out, layer * SIZE * SIZE, layer);
 			}
@@ -77,7 +77,7 @@ public final class SealTexture implements FxTexture {
 	}
 
 	/** Line art: white-hot core, yellow body, gold edge, and a soft orange halo round every line. */
-	private static void colourLines(float[] light, int[] out, int offset) {
+	private static void colourLines(float[] light, int[] out, int offset, int[] colours) {
 		float[] halo = blur(light, 9);
 		for (int py = 0; py < SIZE; py++) {
 			for (int px = 0; px < SIZE; px++) {
@@ -86,11 +86,11 @@ public final class SealTexture implements FxTexture {
 				int rgb;
 				float alpha;
 				if (v >= 0.5F) {
-					rgb = isCore(light, px, py) ? FxPalette.LANCE_WHITE_HOT : v >= 0.95F ? FxPalette.LANCE_YELLOW : FxPalette.LANCE_GOLD;
+					rgb = isCore(light, px, py) ? colours[0] : v >= 0.95F ? colours[1] : colours[2];
 					alpha = Math.max(v, 0.9F);
 				} else {
 					float glow = Math.min(0.55F, halo[i] * 2.4F);
-					rgb = v > 0.08F ? FxPalette.LANCE_GOLD : FxPalette.LANCE_ORANGE;
+					rgb = v > 0.08F ? colours[2] : colours[3];
 					alpha = Math.max(v, glow);
 				}
 				out[offset + i] = (Math.round(alpha * 255.0F) << 24) | ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF);
