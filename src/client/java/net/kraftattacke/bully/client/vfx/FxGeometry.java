@@ -44,8 +44,8 @@ import org.joml.Vector4f;
  * A RenderType would sort the layers by a seeded key; here smoke always darkens first, light is always added last.
  */
 public final class FxGeometry {
-	/** Draw order. SOLID is opaque geometry that writes depth, so a lance reads as an object from every angle; the rest blend. */
-	public enum Layer { SOLID, BODY, SHADE, GLOW, INVERT }
+	/** Draw order. */
+	public enum Layer { BODY, SHADE, GLOW, INVERT }
 
 	private static final Map<Layer, RenderPipeline> PIPELINES = new EnumMap<>(Layer.class);
 	/** What one buffer holds: a layer drawn with the small effect atlas (seal null) or with the circle texture of a spell. */
@@ -82,7 +82,6 @@ public final class FxGeometry {
 
 	private static RenderPipeline buildPipeline(Layer layer) {
 		BlendFunction blend = switch (layer) {
-			case SOLID -> null;
 			case BODY -> BlendFunction.TRANSLUCENT;
 			case SHADE -> new BlendFunction(BlendFactor.ZERO, BlendFactor.ONE_MINUS_SRC_COLOR);
 			case GLOW -> new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE);
@@ -100,8 +99,8 @@ public final class FxGeometry {
 				.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
 				.withPrimitiveTopology(PrimitiveTopology.QUADS)
 				.withCull(false)
-				.withColorTargetState(new ColorTargetState(Optional.ofNullable(blend), ColorTargetState.DEFAULT.format(), ColorTargetState.WRITE_ALL))
-				.withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), layer == Layer.SOLID))
+				.withColorTargetState(new ColorTargetState(Optional.of(blend), ColorTargetState.DEFAULT.format(), ColorTargetState.WRITE_ALL))
+				.withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
 				.build();
 	}
 
