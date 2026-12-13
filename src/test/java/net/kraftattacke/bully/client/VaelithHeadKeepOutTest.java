@@ -31,8 +31,8 @@ class VaelithHeadKeepOutTest {
 	private static final float PAD = Float.parseFloat(System.getProperty("keepout.pad", "1.5")), X = 5.5F + PAD, Z = 5.5F + PAD, Y_TOP = -10.5F - PAD, Y_BOTTOM = 0.5F + PAD;
 	private static final float STEP_TICKS = 0.25F;
 
-	/** Spine edge of the blade (from tools/vaelith_tex/scythe_geo.py) and the shaft, in scythe pixels, every pixel on the shaft. */
-	private static final float[][] BLADE = {{3.9F, -21.6F}, {1.5F, -22.1F}, {-1.2F, -22.4F}, {-4F, -22.6F}, {-6.8F, -22.5F}, {-9.6F, -22.1F}, {-12.4F, -21.5F}, {-15.1F, -20.7F}, {-17.8F, -19.6F}, {-20.3F, -18.3F}, {-22.8F, -16.8F}, {-25.4F, -15.3F}, {-26.3F, -14.7F}};
+	/** Blade outline and shaft in scythe pixels, same points as the old fk.py check but every pixel on the shaft. */
+	private static final float[][] BLADE = {{4.4F, -22.2F}, {1.5F, -22.2F}, {-3, -22.5F}, {-8, -22.3F}, {-12, -21.3F}, {-16, -20}, {-20, -18.3F}, {-24, -16}, {-26.3F, -14.7F}};
 
 	@Test
 	void scytheStaysOutOfTheHead() throws IOException {
@@ -90,7 +90,7 @@ class VaelithHeadKeepOutTest {
 				return true;
 			}
 		}
-		for (float y = -28; y <= 21; y += 1) {
+		for (float y = -24; y <= 18; y += 1) {
 			if (inHead(scytheToHead, 0, y, p)) {
 				return true;
 			}

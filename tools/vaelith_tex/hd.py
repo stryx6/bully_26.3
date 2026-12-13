@@ -215,6 +215,33 @@ def refine_surface(rgb, rect, face, role):
     return rgb
 
 
+def scythe_part(rect):
+    """The old scythe blade is 22 segments of three cubes each (body, spine, edge: cube index 32 + 3k, 33 + 3k, 34 + 3k); the rects of those cubes are tall flat strips."""
+    for f in rect.faces:
+        if f["bone"] == "scythe" and 32 <= f["idx"] <= 97:
+            return ("blade", "spine", "edge")[(f["idx"] - 32) % 3]
+    return None
+
+
+def polish_blade(rgb, flip_v):
+    """Steel across the blade width: darker toward the gold spine (top of the strip), brighter toward the cutting edge, with a soft specular band."""
+    h = rgb.shape[0]
+    v = np.arange(h)[:, None] / max(h - 1, 1) * np.ones((1, rgb.shape[1]))
+    v = 1 - v if flip_v else v
+    rgb = dim(rgb, 0.22 * (1 - smooth(v / 0.65)))
+    rgb = lift(rgb, 0.30 * np.exp(-((v - 0.80) / 0.06) ** 2))
+    return dim(rgb, 0.10 * np.exp(-((v - 0.94) / 0.03) ** 2))
+
+
+def polish_gold(rgb, flip_v):
+    """A polished highlight streak along the gold, a touch darker at the lower side."""
+    h = rgb.shape[0]
+    v = np.arange(h)[:, None] / max(h - 1, 1) * np.ones((1, rgb.shape[1]))
+    v = 1 - v if flip_v else v
+    rgb = lift(rgb, 0.28 * np.exp(-((v - 0.28) / 0.10) ** 2))
+    return dim(rgb, 0.12 * smooth((v - 0.7) / 0.3))
+
+
 def refine(rect, old):
     base = upscale_rect(old, rect.box)
     alpha = base[..., 3].copy()
@@ -225,6 +252,10 @@ def refine(rect, old):
         rgb, alpha = refine_feather(rgb, alpha, rect, face, role.split("_")[1])
     elif role == "cloth":
         rgb = refine_cloth(rgb, rect)
+    elif scythe_part(rect) == "blade":
+        rgb = polish_blade(rgb, face["flip_v"])
+    elif scythe_part(rect) == "spine" and gold_mask(rgb).mean() > 0.5:
+        rgb = polish_gold(rgb, face["flip_v"])
     elif min(rgb.shape[:2]) > 16:
         rgb = refine_surface(rgb, rect, face, role)
     return np.clip(rgb, 13, 255), alpha
