@@ -165,51 +165,42 @@ final class EnhancedSpells {
 		SpellTarget target = MagicWandItem.findTarget(level, player, SpellMode.GREEN.targetRange(charge));
 		Vec3 center = target.ground();
 		double radius = MagicWandItem.bloomRadius(charge);
-		MagicWandItem.castLifeBloom(level, player, hand, charge, stepped, true);
-
 		int duration = Math.round((cfg().bloomZoneSeconds + cfg().bloomChargedZoneSecondsBonus * charge) * TPS);
-		SpellFxPayload.send(level, "bloom", center, center, radius, duration);
-		impact(level, player, "ix_bloom", center, Math.min(3.5, radius * 0.8), 0, 0.3F);
+		float vis = 1.0F + (MagicWandItem.castScale() - 1.0F) * 0.8F;
 		float heal = cfg().bloomHealPerSecond + cfg().bloomChargedHealPerSecondBonus * charge;
 		boolean thornRune = WandRunes.casting(WandRunes.THORN);
 		DamageSource source = MagicWandItem.createDamageSource(level, SpellMode.GREEN, player);
-		SpellZones.add(new SpellZones.Zone() {
-			int age;
+		// the seed flies, the first heal lands when the bloom opens, and the zone starts pulsing from that tick; the client draws the zone
+		// from the payload this sends, for duration ticks
+		MagicWandItem.castLifeBloom(level, player, hand, charge, stepped, true, duration, () -> {
+			if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+				SpellFxPayload.kick(sp, 0.3F * vis);
+			}
+			SpellZones.add(new SpellZones.Zone() {
+				int age;
 
-			@Override
-			public boolean tick() {
-				age++;
-				// flowers sprout as particles and glowing petals rise
-				if (age % 3 == 0) {
-					for (int i = 0; i < 5; i++) {
-						double a = level.getRandom().nextDouble() * Math.PI * 2;
-						double r = Math.sqrt(level.getRandom().nextDouble()) * radius;
-						level.sendParticles(ParticleTypes.HAPPY_VILLAGER, center.x + Math.cos(a) * r, center.y + 0.2, center.z + Math.sin(a) * r, 1, 0.05, 0.3, 0.05, 0.01);
-					}
-				}
-				if (age % 10 == 0) {
-					MagicWandItem.spawnImpactRing(level, center, SpellMode.GREEN, radius, 40);
-					MagicWandItem.spawnImpactRing(level, center, SpellMode.GREEN, radius * 0.5, 24);
-				}
-				if (age % TPS == 0) {
-					for (LivingEntity e : MagicWandItem.getLifeBloomEntitiesAround(level, player, center, radius)) {
-						if (e == player || e instanceof Player || MagicWandItem.isLifeBloomFriendly(player, e)) {
-							e.heal(heal);
+				@Override
+				public boolean tick() {
+					age++;
+					if (age % TPS == 0) {
+						for (LivingEntity e : MagicWandItem.getLifeBloomEntitiesAround(level, player, center, radius)) {
+							if (e == player || e instanceof Player || MagicWandItem.isLifeBloomFriendly(player, e)) {
+								e.heal(heal);
 								if (thornRune) {
 									WandRunes.thorn(level, e);
 								}
-							MagicWandItem.spawnLifeBloomTargetParticles(level, e, true, charge);
-						} else {
-							e.hurtServer(level, source, cfg().bloomHostileDamagePerSecond * dmgScale);
-							ElementalReactions.hit(level, player, e, SpellMode.GREEN);
-							SpellFxPayload.send(level, "vines", e.position(), e.position(), e.getBbHeight(), 16); // vines climb up the enemy
-							MagicWandItem.spawnLifeBloomTargetParticles(level, e, false, charge);
+								MagicWandItem.spawnLifeBloomTargetParticles(level, e, true, charge);
+							} else {
+								e.hurtServer(level, source, cfg().bloomHostileDamagePerSecond * dmgScale);
+								ElementalReactions.hit(level, player, e, SpellMode.GREEN);
+								MagicWandItem.spawnLifeBloomTargetParticles(level, e, false, charge);
+							}
 						}
+						MagicWandItem.playSound(level, center, ModSounds.BLOOM_CHIME, 0.5F, 1.0F);
 					}
-					MagicWandItem.playSound(level, center, ModSounds.BLOOM_CHIME, 0.5F, 1.0F);
+					return age < duration;
 				}
-				return age < duration;
-			}
+			});
 		});
 		return true;
 	}
