@@ -247,7 +247,7 @@ public final class MagicWandVisuals {
 		java.util.function.Supplier<Vec3> tip = firstPerson
 				? () -> firstPersonCrystalPosition(client, client.gameRenderer.mainCamera(), client.gameRenderer.mainCamera().position())
 				: payload::start;
-		net.kraftattacke.bully.client.vfx.EmberLance.cast(caster != null ? caster.getUUID() : new java.util.UUID(0L, 0L), tip, payload.end(), charge);
+		net.kraftattacke.bully.client.vfx.EmberLance.cast(caster != null ? caster.getUUID() : new java.util.UUID(0L, 0L), tip, payload.start(), payload.end(), charge);
 	}
 
 	private static void render(LevelRenderContext context) {

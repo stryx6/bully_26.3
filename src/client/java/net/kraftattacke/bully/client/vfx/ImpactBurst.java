@@ -25,12 +25,15 @@ public final class ImpactBurst implements FxScene.Effect {
 	private final double size;
 	private double startedAt;
 	private final boolean decisive;
+	/** A spear that follows the first one: flash, fire sphere and sparks only. */
+	private final boolean minor;
 	private final int hot;
 	private final int tint;
 	private final double[][] sparks = new double[SPARKS][5];
 	private final double[][] puffs = new double[PUFFS][5];
 
-	public ImpactBurst(Vec3 point, double groundY, double size, double startedAt, boolean decisive) {
+	public ImpactBurst(Vec3 point, double groundY, double size, double startedAt, boolean decisive, boolean minor) {
+		this.minor = minor;
 		this.point = point;
 		this.ground = groundY;
 		this.size = size;
@@ -72,10 +75,12 @@ public final class ImpactBurst implements FxScene.Effect {
 		screen(d, t);
 		flash(d, t);
 		sphere(d, t);
-		column(d, t);
 		sparks(d, t);
-		smoke(d, t);
-		pool(d, t);
+		if (!minor) {
+			column(d, t);
+			smoke(d, t);
+			pool(d, t);
+		}
 		return true;
 	}
 

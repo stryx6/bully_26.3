@@ -73,30 +73,30 @@ final class EnhancedSpells {
 
 	private static boolean ember(ServerLevel level, Player player, InteractionHand hand, float charge, float stepped) {
 		SpellTarget target = MagicWandItem.findTarget(level, player, SpellMode.RED.targetRange(charge));
-		// the lance leaves the centre of the big rear magic circle (same spot the client draws it: 2.2 up, 2.9 behind the eye, in the player's own aim frame)
-		Vec3 aim = player.getLookAngle().normalize();
-		Vec3 aimRight = MagicWandItem.perpendicularTo(aim);
-		Vec3 aimUp = aimRight.cross(aim).normalize();
-		Vec3 origin = player.getEyePosition().add(aimUp.scale(2.2)).subtract(aim.scale(2.9));
+		Vec3 origin = MagicWandItem.getWandParticleOrigin(player, hand);
 		Vec3 impact = target.location();
-		MagicWandItem.castEmberLance(level, player, hand, charge, stepped, true);
-		double blastRadius = cfg().emberBlastRadius + cfg().emberChargedBlastRadiusBonus * charge;
-		int flight = net.kraftattacke.bully.entity.EmberBoltEntity.fire(level, origin, impact);
-		impact(level, player, "ix_ember", impact, Math.min(3.5, blastRadius * 0.8), flight, 0.5F);
-
-		// impact: mini explosion as particles and sound only, plus knockback
 		double radius = cfg().emberBlastRadius + cfg().emberChargedBlastRadiusBonus * charge;
-		// flash, sparks, smoke and ring come from the client effect layer
-		MagicWandItem.playSound(level, impact, ModSounds.EMBER_IMPACT, 1.0F, 1.0F);
+		int flight = MagicWandItem.emberFlightTicks(origin, impact);
+		// the bolt only leaves embers on its way, the picture of the lance is drawn by the client
+		net.kraftattacke.bully.entity.EmberBoltEntity.fire(level, origin, impact, flight);
+		float vis = 1.0F + (MagicWandItem.castScale() - 1.0F) * 0.8F;
+		SpellFxPayload.send(level, "ix_ember", impact, impact, Math.min(3.5, radius * 0.8) * vis, flight);
 
-		for (LivingEntity near : MagicWandItem.getLivingEntitiesAround(level, player, impact, radius)) {
-			Vec3 away = near.position().subtract(impact);
-			if (away.lengthSqr() < 0.01) {
-				away = player.getLookAngle();
+		// impact sound, camera kick and knockback land in the same tick as the damage, when the spear arrives
+		MagicWandItem.castEmberLance(level, player, hand, charge, stepped, true, () -> {
+			MagicWandItem.playSound(level, impact, ModSounds.EMBER_IMPACT, 1.0F, 1.0F);
+			if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+				SpellFxPayload.kick(sp, 0.5F * vis);
 			}
-			double falloff = 1.0 - Math.min(1.0, away.length() / radius) * 0.6;
-			push(near, new Vec3(away.x, 0, away.z).normalize().scale(cfg().emberKnockback * falloff).add(0, 0.35, 0));
-		}
+			for (LivingEntity near : MagicWandItem.getLivingEntitiesAround(level, player, impact, radius)) {
+				Vec3 away = near.position().subtract(impact);
+				if (away.lengthSqr() < 0.01) {
+					away = player.getLookAngle();
+				}
+				double falloff = 1.0 - Math.min(1.0, away.length() / radius) * 0.6;
+				push(near, new Vec3(away.x, 0, away.z).normalize().scale(cfg().emberKnockback * falloff).add(0, 0.35, 0));
+			}
+		});
 		return true;
 	}
 

@@ -40,15 +40,13 @@ public class EmberBoltEntity extends Entity {
 		// touching TYPE registers it
 	}
 
-	/** Spawns a bolt flying from a to b; returns the flight time in ticks so the impact burst can be timed to it. */
-	public static int fire(ServerLevel level, Vec3 from, Vec3 to) {
-		int ticks = Math.max(2, Math.min(14, (int) Math.ceil(from.distanceTo(to) / 3.5)));
+	/** Spawns a bolt flying from a to b in the given number of ticks; it only leaves embers on its way. */
+	public static void fire(ServerLevel level, Vec3 from, Vec3 to, int ticks) {
 		EmberBoltEntity bolt = new EmberBoltEntity(TYPE, level);
 		bolt.setPos(from.x, from.y, from.z);
 		bolt.step = to.subtract(from).scale(1.0 / ticks);
 		bolt.ticksLeft = ticks;
 		level.addFreshEntity(bolt);
-		return ticks;
 	}
 
 	@Override

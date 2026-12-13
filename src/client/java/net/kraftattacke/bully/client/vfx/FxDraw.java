@@ -259,4 +259,19 @@ public final class FxDraw {
 	}
 
 	private static final double DISC_STEP = Math.PI * 2.0 / 64.0;
+
+	/**
+	 * The painted spear (FxAtlas SPEAR) as a long billboard turning about its own axis, from tail to tip: the colours on the body layer at
+	 * high opacity, the same shape as light on top. u0 is where in the picture the tail starts (0 = whole spear, more = only the front part).
+	 */
+	public void spear(Vec3 tail, Vec3 tip, double halfWidth, float u0, int tint, double alpha, int lightRgb, double lightAlpha) {
+		Vec3 axis = tip.subtract(tail);
+		if (axis.lengthSqr() < 1.0E-6) {
+			return;
+		}
+		Vec3 side = sideOf(axis.normalize(), tail.add(tip).scale(0.5), halfWidth);
+		int frame = (int) Math.floor(time * 0.9) & 3;
+		quad(Layer.BODY, FxAtlas.SPEAR_FRAMES[frame], tail.subtract(side), tip.subtract(side), tip.add(side), tail.add(side), u0, 1.0F, 0.0F, 1.0F, tint, alpha);
+		quad(Layer.GLOW, FxAtlas.SPEAR_LIGHT_FRAMES[frame], tail.subtract(side), tip.subtract(side), tip.add(side), tail.add(side), u0, 1.0F, 0.0F, 1.0F, lightRgb, lightAlpha);
+	}
 }

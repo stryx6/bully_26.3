@@ -17,7 +17,7 @@ public final class FxAtlas {
 	public static final Identifier ID = Identifier.fromNamespaceAndPath(Bully.MOD_ID, "fx/atlas");
 	private static final int CELL = 256;
 	private static final int WIDTH = 1024;
-	private static final int HEIGHT = 1792;
+	private static final int HEIGHT = 3584;
 	/** Half a texel in from the cell border, so linear filtering never reaches the next cell. */
 	private static final float INSET = 1.5F;
 
@@ -26,8 +26,10 @@ public final class FxAtlas {
 		HALO(0, 0, 1, 1), STAR(1, 0, 1, 1), STREAK(2, 0, 1, 1), SMOKE(3, 0, 1, 1),
 		RING(0, 1, 1, 1), CORE(1, 1, 1, 1), FIBRE(2, 1, 1, 1), RAYS(3, 1, 1, 1),
 		SMOKE_A(0, 4, 1, 1), SOFT_A(1, 4, 1, 1), BODY_A(2, 4, 1, 1), DISC_A(3, 4, 1, 1),
-		/** The lance as one painted picture, 1024 x 256, head to the right: solid colour with alpha, and the same shape as light. */
-		SPEAR(0, 5, 4, 1), SPEAR_LIGHT(0, 6, 4, 1);
+			SPEAR_0(0, 7, 4, 1), SPEAR_1(0, 8, 4, 1), SPEAR_2(0, 9, 4, 1), SPEAR_3(0, 10, 4, 1),
+		SPEAR_LIGHT_0(0, 11, 4, 1), SPEAR_LIGHT_1(0, 12, 4, 1), SPEAR_LIGHT_2(0, 13, 4, 1),
+		/** The dark red floor of the ground circle: deep red at the rim, near black at the centre, painted with its colours. */
+		FILL(0, 5, 1, 1);
 
 		public final float u0, v0, u1, v1;
 		final int col, row, size, height;
@@ -107,6 +109,7 @@ public final class FxAtlas {
 		alpha(out, Cell.BODY_A, FxAtlas::bodyGradient);
 		alpha(out, Cell.DISC_A, FxAtlas::disc);
 		paintSpear(out);
+		paintFill(out);
 		return out;
 	}
 
@@ -254,74 +257,79 @@ public final class FxAtlas {
 
 	// ------------------------------------------------------------------ the lance, painted
 
-	/** Half width of the lance's outline at x 0..1 along it (tail to head), and which part of it x is in. */
-	private static float spearHalfWidth(float x) {
-		if (x < 0.30F) {
-			// flame tail: licks out to a point, edge flickering
-			float t = x / 0.30F;
-			return 0.30F * (float) Math.pow(t, 0.75) * (0.82F + 0.18F * (float) Math.sin(t * 17.0F + 1.3F)) * (1.0F - 0.1F * t);
+	// ------------------------------------------------------------------ the lance, painted
+
+	/** The lance in four frames, so its flames move when the frames are cycled. SPEAR_n holds colour and opacity, SPEAR_LIGHT_n the same shape as light (the last light frame is shared). */
+	public static final Cell[] SPEAR_FRAMES = {Cell.SPEAR_0, Cell.SPEAR_1, Cell.SPEAR_2, Cell.SPEAR_3};
+	public static final Cell[] SPEAR_LIGHT_FRAMES = {Cell.SPEAR_LIGHT_0, Cell.SPEAR_LIGHT_1, Cell.SPEAR_LIGHT_2, Cell.SPEAR_LIGHT_2};
+
+	/**
+	 * Half width of the fire spear at x 0..1 (tail to head) for one frame. All flame, no wood and no metal: a white-hot blade with a hard
+	 * point, behind it a shaft of twisting flame tongues whose edges lick differently in every frame, and a tail of loose tongues.
+	 */
+	private static float spearHalfWidth(float x, int frame) {
+		float phase = frame * 1.7F;
+		if (x < 0.60F) {
+			// shaft and tail: width swells and thins along it, the edge crawls with the frame
+			float swell = 0.17F + 0.045F * (float) Math.sin(x * 23.0F - phase) + 0.025F * (float) Math.sin(x * 51.0F + phase * 1.9F);
+			float tail = x < 0.28F ? (float) Math.pow(x / 0.28F, 0.8) : 1.0F;
+			float tongues = x < 0.28F ? 0.55F + 0.45F * (float) Math.abs(Math.sin(x * 38.0F + phase)) : 1.0F;
+			return swell * tail * tongues * (0.85F + 0.15F * (x / 0.6F));
 		}
-		if (x < 0.66F) {
-			return 0.17F;
-		}
-		if (x < 0.70F) {
-			return 0.27F;
-		}
-		float t = (x - 0.70F) / 0.285F;
+		// the head grows out of the shaft and flares into the blade: licks of flame at the base, widest a quarter in, straight edges to the point
+		float t = (x - 0.60F) / 0.385F;
 		if (t > 1.0F) {
 			return 0.0F;
 		}
-		// leaf shaped head: widest a third in, pointed at the tip
-		return 0.64F * (float) Math.pow(Math.sin(Math.PI * Math.pow(t, 0.8)), 0.85) * (1.0F - 0.12F * t) + 0.17F * (1.0F - t) * (1.0F - t);
+		float widest = 0.26F;
+		float blade = t < 0.25F ? 0.17F + (widest - 0.17F) * (float) Math.sin(0.5 * Math.PI * t / 0.25) : widest * (1.0F - t) / 0.75F;
+		float licks = t < 0.12F ? 0.06F * (float) Math.abs(Math.sin(t * 60.0F + phase)) : 0.0F;
+		return blade + licks;
 	}
 
-	/**
-	 * Paints the lance into two cells of 1024 x 256 with crisp anti-aliased edges. SPEAR holds the colours and the opacity (about 0.9 in
-	 * head and shaft): a white-hot core inside a yellow body with an orange edge and a dark red-orange outline on the head, a narrower
-	 * orange-red shaft with a bright core line, a gold collar, and a flame tail fading to nothing. SPEAR_LIGHT is the same shape as light.
-	 */
 	private static void paintSpear(int[] out) {
 		int w = 4 * CELL, h = CELL;
-		for (int py = 0; py < h; py++) {
-			for (int px = 0; px < w; px++) {
-				float x = (px + 0.5F) / w;
-				float y = ((py + 0.5F) / h) * 2.0F - 1.0F;
-				float half = spearHalfWidth(x);
-				float edge = half - Math.abs(y);
-				float coverage = half <= 1.0E-4F ? 0.0F : Math.max(0.0F, Math.min(1.0F, edge / 0.014F + 0.5F));
-				float rel = half <= 1.0E-4F ? 1.0F : Math.abs(y) / half;
-				int rgb;
-				float opacity;
-				if (x < 0.30F) {
-					float t = x / 0.30F;
-					rgb = mixRgb(0xFFB030, 0xD83A0C, rel * 0.8F + (1.0F - t) * 0.3F);
-					opacity = 0.9F * (float) Math.pow(t, 0.5);
-				} else if (x < 0.66F) {
-					rgb = mixRgb(0xFFE890, 0xFF7A1A, smooth(rel * 1.15F));
-					rgb = mixRgb(rgb, 0xC8300C, smooth((rel - 0.7F) / 0.3F));
-					opacity = 0.94F;
-				} else if (x < 0.70F) {
-					rgb = 0xFFC040;
-					opacity = 0.97F;
-				} else {
-					float t = (x - 0.70F) / 0.285F;
-					int core = mixRgb(0xFFFFFF, 0xFFE060, smooth(rel * 1.6F));
-					rgb = mixRgb(core, 0xFF8A1E, smooth((rel - 0.55F) / 0.4F));
-					// a dark outline round the head so the silhouette holds against a bright sky
-					rgb = mixRgb(rgb, 0xC83A0C, smooth((rel - 0.88F) / 0.12F));
-					opacity = 0.97F;
-					if (t > 1.0F) {
-						opacity = 0.0F;
+		for (int frame = 0; frame < 4; frame++) {
+			float phase = frame * 1.7F;
+			for (int py = 0; py < h; py++) {
+				for (int px = 0; px < w; px++) {
+					float x = (px + 0.5F) / w;
+					float y = ((py + 0.5F) / h) * 2.0F - 1.0F;
+					float half = spearHalfWidth(x, frame);
+					float edge = half - Math.abs(y);
+					float coverage = half <= 1.0E-4F ? 0.0F : Math.max(0.0F, Math.min(1.0F, edge / 0.014F + 0.5F));
+					float rel = half <= 1.0E-4F ? 1.0F : Math.abs(y) / half;
+					int rgb;
+					float opacity;
+					if (x < 0.60F) {
+						// twisting tongues: diagonal bands of yellow-orange and red wind along the shaft
+						float twist = 0.5F + 0.5F * (float) Math.sin(x * 46.0F + y * 7.0F - phase * 1.3F);
+						int base = mixRgb(0xFF8A1E, 0xFFD060, twist);
+						rgb = mixRgb(base, 0xFFF0A0, smooth(1.0F - rel * 1.6F) * 0.8F);
+						rgb = mixRgb(rgb, 0xD83A0C, smooth((rel - 0.55F) / 0.45F) * 0.9F);
+						opacity = 0.95F;
+						if (x < 0.28F) {
+							rgb = mixRgb(rgb, 0xD83A0C, 1.0F - x / 0.28F);
+							opacity = 0.95F * (float) Math.pow(x / 0.28F, 0.5);
+						}
+					} else {
+						// the blade: white-hot ridge and core, yellow body, orange rim, dark red outline
+						int body = mixRgb(0xFFFFFF, 0xFFE060, smooth(rel * 1.4F));
+						rgb = mixRgb(body, 0xFF8A1E, smooth((rel - 0.55F) / 0.4F));
+						rgb = mixRgb(rgb, 0xC83A0C, smooth((rel - 0.9F) / 0.1F));
+						opacity = 0.98F;
+					}
+					float a = coverage * opacity;
+					int abgr = ((int) (a * 255.0F) << 24) | ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF);
+					Cell cell = SPEAR_FRAMES[frame];
+					out[(cell.row * CELL + py) * WIDTH + px] = abgr;
+					if (frame < 3) {
+						float hot = (x > 0.60F ? 1.0F : 0.5F) * (1.0F - 0.6F * rel);
+						float lum = coverage * Math.min(1.0F, hot + (x > 0.60F ? 0.25F : 0.0F)) * (x < 0.28F ? (float) Math.pow(x / 0.28F, 0.6) : 1.0F);
+						int v = Math.round(Math.max(0.0F, Math.min(1.0F, lum)) * 255.0F);
+						out[(SPEAR_LIGHT_FRAMES[frame].row * CELL + py) * WIDTH + px] = 0xFF000000 | (v << 16) | (v << 8) | v;
 					}
 				}
-				float a = coverage * opacity;
-				int abgr = ((int) (a * 255.0F) << 24) | ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF);
-				out[(Cell.SPEAR.row * CELL + py) * WIDTH + px] = abgr;
-				// the same shape as light: hot along the axis, brighter in the head
-				float hot = (x > 0.70F ? 1.0F : 0.55F) * (1.0F - 0.6F * rel);
-				float lum = coverage * Math.min(1.0F, hot + (x > 0.70F ? 0.25F : 0.0F)) * (x < 0.30F ? (float) Math.pow(x / 0.30F, 0.6) : 1.0F);
-				int v = Math.round(Math.max(0.0F, Math.min(1.0F, lum)) * 255.0F);
-				out[(Cell.SPEAR_LIGHT.row * CELL + py) * WIDTH + px] = 0xFF000000 | (v << 16) | (v << 8) | v;
 			}
 		}
 	}
@@ -332,5 +340,19 @@ public final class FxAtlas {
 		int g = (int) (((a >> 8) & 0xFF) * (1 - t) + ((b >> 8) & 0xFF) * t);
 		int bl = (int) ((a & 0xFF) * (1 - t) + (b & 0xFF) * t);
 		return r << 16 | g << 8 | bl;
+	}
+
+	/** The ground circle's floor: a disc fading out at its edge, deep red outside and near black in the middle. */
+	private static void paintFill(int[] out) {
+		for (int py = 0; py < CELL; py++) {
+			for (int px = 0; px < CELL; px++) {
+				float x = ((px + 0.5F) / CELL) * 2.0F - 1.0F, y = ((py + 0.5F) / CELL) * 2.0F - 1.0F;
+				float r = (float) Math.hypot(x, y);
+				int rgb = mixRgb(0x120303, 0x9A1808, smooth((float) Math.pow(r / 0.9F, 1.4)));
+				float a = 1.0F - smooth((r - 0.88F) / 0.08F);
+				int abgr = ((int) (a * 255.0F) << 24) | ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF);
+				out[(Cell.FILL.row * CELL + py) * WIDTH + px] = abgr;
+			}
+		}
 	}
 }

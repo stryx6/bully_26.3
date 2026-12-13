@@ -14,16 +14,24 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class LanceBeam implements FxScene.Effect {
 	/** Blocks from the end of the flame tail to the point of the head; the sprite is 4:1. */
-	private static final double LENGTH = 4.4;
-	private static final double HALF_WIDTH = 0.55;
+	public static final double LENGTH = 4.4;
+	public static final double HALF_WIDTH = 0.55;
 
 	private final Supplier<Vec3> origin;
 	private final Vec3 end;
 	private final double startedAt;
 	private final boolean decisive;
 	private final double flight;
+	/** Blocks of the spear already out when it starts (a spear leaving its seal), 0 for one leaving the wand. */
+	private final double outAtStart;
+	/** The path bends up and sideways by this much in the middle, so spears fired together converge on different arcs. */
+	private final double arcUp;
+	private final double arcSide;
 
-	public LanceBeam(Supplier<Vec3> origin, Vec3 end, double startedAt, double flight, boolean decisive) {
+	public LanceBeam(Supplier<Vec3> origin, Vec3 end, double startedAt, double flight, boolean decisive, double outAtStart, double arcUp, double arcSide) {
+		this.outAtStart = outAtStart;
+		this.arcUp = arcUp;
+		this.arcSide = arcSide;
 		this.origin = origin;
 		this.end = end;
 		this.startedAt = startedAt;
@@ -49,10 +57,11 @@ public final class LanceBeam implements FxScene.Effect {
 		Vec3 dir = axis.scale(1.0 / length);
 
 		// the tip runs out and stops at the target; the picture then fades in a few ticks
-		double travel = length * Math.pow(Math.min(1.0, t / flight), 0.9);
+		double travel = outAtStart + (length - outAtStart) * Math.pow(Math.min(1.0, t / flight), 0.9);
 		double fade = 1.0 - FxDraw.smooth((t - flight - 0.5) / 3.5);
 		double scale = decisive ? 1.3 : 1.0;
-		Vec3 tip = from.add(dir.scale(travel));
+		Vec3 bend = new Vec3(0.0, arcUp, 0.0).add(dir.cross(new Vec3(0.0, 1.0, 0.0)).normalize().scale(arcSide));
+		Vec3 tip = pathPoint(from, dir, length, bend, travel);
 
 		float[] light = d.screen(tip);
 		if (light != null) {
@@ -71,17 +80,19 @@ public final class LanceBeam implements FxScene.Effect {
 		double full = LENGTH * scale;
 		double shown = Math.min(full, travel);
 		float u0 = (float) (1.0 - shown / full);
-		Vec3 tail = from.add(dir.scale(travel - shown));
-		Vec3 side = d.sideOf(dir, tail.add(tip).scale(0.5), HALF_WIDTH * scale);
+		Vec3 tail = pathPoint(from, dir, length, bend, travel - shown);
 		int tint = decisive ? 0xFFF0C8 : 0xFFFFFF;
-		d.quad(Layer.BODY, Cell.SPEAR, tail.subtract(side), tip.subtract(side), tip.add(side), tail.add(side), u0, 1.0F, 0.0F, 1.0F, tint, fade);
-		// the same shape as light on top, never instead of the colour
-		d.quad(Layer.GLOW, Cell.SPEAR_LIGHT, tail.subtract(side), tip.subtract(side), tip.add(side), tail.add(side), u0, 1.0F, 0.0F, 1.0F,
-				decisive ? FxPalette.GOLD : FxPalette.EMBER_SOFT, 1.1 * fade);
+		LanceModel.current().draw(d, tail, tip, HALF_WIDTH * scale, u0, fade, tint, 1.1 * fade, decisive ? FxPalette.GOLD : FxPalette.EMBER_SOFT);
 		d.star(tip, 0.7 * scale, t * 0.12, FxPalette.WHITE, fade * 0.8);
 		d.glow(tip, 0.9 * scale, decisive ? FxPalette.GOLD : FxPalette.EMBER, 1.0 * fade);
 		embers(d, dir, tail, tip, t, scale * fade);
 		return true;
+	}
+
+	/** A point at the given distance along the flight, bent sideways in the middle. */
+	private static Vec3 pathPoint(Vec3 from, Vec3 dir, double length, Vec3 bend, double along) {
+		double f = Math.max(0.0, Math.min(1.0, along / length));
+		return from.add(dir.scale(along)).add(bend.scale(4.0 * f * (1.0 - f)));
 	}
 
 	/** Fine embers winding round the shaft. */

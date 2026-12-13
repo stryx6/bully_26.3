@@ -2,6 +2,7 @@ package net.kraftattacke.bully.item;
 
 import net.kraftattacke.bully.ModSounds;
 import java.util.List;
+import java.util.UUID;
 import java.util.Locale;
 import java.util.function.Consumer;
 
@@ -30,6 +31,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -313,40 +315,85 @@ public class MagicWandItem extends Item {
 		return 0xFF000000 | getMode(stack).particleColor;
 	}
 
+	/** Ticks the Ember Lance takes from the wand to its target, 8 to 10 by distance. The client draws the spear flying for exactly this long. */
+	public static int emberFlightTicks(Vec3 from, Vec3 to) {
+		return (int) Math.round(8.0 + Math.min(2.0, from.distanceTo(to) / 20.0));
+	}
+
 	static boolean castEmberLance(ServerLevel level, Player player, InteractionHand hand, float charge, float steppedCharge, boolean particles) {
+		return castEmberLance(level, player, hand, charge, steppedCharge, particles, null);
+	}
+
+	/**
+	 * The lance flies for emberFlightTicks, then damage, burn, sparks and onLand (the spell's own impact sound and knockback) all happen in the
+	 * same tick the picture arrives. What the cast depends on (damage scale, crown rune) is taken now, because it is reset when the cast ends.
+	 */
+	static boolean castEmberLance(ServerLevel level, Player player, InteractionHand hand, float charge, float steppedCharge, boolean particles, Runnable onLand) {
 		double range = EMBER_LANCE_BASE_RANGE + charge * EMBER_LANCE_CHARGED_RANGE_BONUS;
 		SpellTarget target = findTarget(level, player, range);
 		Vec3 origin = getWandParticleOrigin(player, hand);
 		if (particles) {
-		// the lance, the rune ring and the impact are drawn by the client effect layer (vfx package); only the beam payload is sent
+		// the lance, the circles and the impact are drawn by the client effect layer (vfx package); only the beam payload is sent
 		spawnBeam(level, origin, target.location(), SpellMode.RED);
 		}
 		playCastSound(level, origin, target.location(), SpellMode.RED, charge);
 
-		if (target.entity() == null) {
-			return true;
-		}
+		Vec3 aim = target.location();
+		LivingEntity aimed = target.entity();
+		float scale = castScale;
+		boolean crown = WandRunes.casting(WandRunes.CROWN);
+		float damage = (EMBER_LANCE_BASE_DAMAGE + steppedCharge * EMBER_LANCE_CHARGED_DAMAGE_BONUS) * scale;
+		UUID caster = player.getUUID();
+		int[] ticksLeft = {emberFlightTicks(origin, aim)};
+		SpellZones.add(() -> {
+			if (--ticksLeft[0] > 0) {
+				return true;
+			}
+			// the zone list is cleared when the server stops; a caster who has left or died, or a chunk that is no longer loaded, ends the hit quietly
+			Player owner = level.getPlayerByUUID(caster);
+			if (owner != null && owner.isAlive() && level.isLoaded(BlockPos.containing(aim))) {
+				landEmberLance(level, owner, aimed, aim, charge, damage, crown);
+				if (onLand != null) {
+					onLand.run();
+				}
+			}
+			return false;
+		});
+		return true;
+	}
 
-		burnBlockingShield(level, target.entity(), charge);
-		DamageSource source = createDamageSource(level, SpellMode.RED, player);
-		target.entity().hurtServer(level, source, (EMBER_LANCE_BASE_DAMAGE + steppedCharge * EMBER_LANCE_CHARGED_DAMAGE_BONUS) * castScale);
-		target.entity().igniteForSeconds(EMBER_LANCE_BASE_FIRE_SECONDS + charge * EMBER_LANCE_CHARGED_FIRE_SECONDS_BONUS);
-		if (target.entity() instanceof LivingEntity struck) {
-			ElementalReactions.hit(level, player, struck, SpellMode.RED);
+	/** The hit at the moment the spear arrives: the aimed target if it is still alive, otherwise whatever stands at the last aim point. */
+	private static void landEmberLance(ServerLevel level, Player player, LivingEntity aimed, Vec3 aim, float charge, float damage, boolean crown) {
+		LivingEntity struck = aimed != null && aimed.isAlive() && aimed.level() == level ? aimed : null;
+		if (struck == null) {
+			double best = 2.25;
+			for (LivingEntity near : getLivingEntitiesAround(level, player, aim, 1.5)) {
+				double distance = near.position().add(0.0, near.getBbHeight() * 0.5, 0.0).distanceToSqr(aim);
+				if (distance < best) {
+					best = distance;
+					struck = near;
+				}
+			}
 		}
+		if (struck == null) {
+			return;
+		}
+		burnBlockingShield(level, struck, charge);
+		DamageSource source = createDamageSource(level, SpellMode.RED, player);
+		struck.hurtServer(level, source, damage);
+		struck.igniteForSeconds(EMBER_LANCE_BASE_FIRE_SECONDS + charge * EMBER_LANCE_CHARGED_FIRE_SECONDS_BONUS);
+		ElementalReactions.hit(level, player, struck, SpellMode.RED);
 
 		// Sparks jump to nearby enemies: a quarter of the damage and a short burn. Entities only, no blocks.
-		float splashDamage = (EMBER_LANCE_BASE_DAMAGE + steppedCharge * EMBER_LANCE_CHARGED_DAMAGE_BONUS) * 0.25F * castScale;
-		for (LivingEntity nearby : getLivingEntitiesAround(level, player, target.location(), 2.0 + charge * 2.0)) {
-			if (nearby != target.entity()) {
-				nearby.hurtServer(level, source, splashDamage);
+		for (LivingEntity nearby : getLivingEntitiesAround(level, player, aim, 2.0 + charge * 2.0)) {
+			if (nearby != struck) {
+				nearby.hurtServer(level, source, damage * 0.25F);
 				nearby.igniteForSeconds(3.0F);
 			}
 		}
-		if (WandRunes.casting(WandRunes.CROWN) && target.entity() instanceof LivingEntity first) {
-			WandRunes.pierce(level, player, first, source, (EMBER_LANCE_BASE_DAMAGE + steppedCharge * EMBER_LANCE_CHARGED_DAMAGE_BONUS) * castScale);
+		if (crown) {
+			WandRunes.pierce(level, player, struck, source, damage);
 		}
-		return true;
 	}
 
 	static boolean castFrostBurst(ServerLevel level, Player player, InteractionHand hand, float charge, float steppedCharge, boolean particles) {

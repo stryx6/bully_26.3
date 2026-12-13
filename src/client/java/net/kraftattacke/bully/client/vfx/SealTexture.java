@@ -3,11 +3,9 @@ package net.kraftattacke.bully.client.vfx;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.mojang.blaze3d.platform.NativeImage;
 import net.kraftattacke.bully.Bully;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -22,8 +20,10 @@ public final class SealTexture {
 
 	private final SealDesign design;
 	private final Identifier id;
-	private volatile int[] pixels;
-	private DynamicTexture texture;
+	private static final int MIP_LEVELS = 9;
+
+	private volatile int[][] levels;
+	private AbstractTexture texture;
 
 	private SealTexture(SealDesign design) {
 		this.design = design;
@@ -52,21 +52,40 @@ public final class SealTexture {
 				}
 			}
 		}
-		pixels = out;
+		levels = mips(out, SIZE, SIZE * 2);
+	}
+
+	/** The mip chain: each level is the 2x2 box filter of the one above, colour and alpha separately. */
+	private static int[][] mips(int[] top, int width, int height) {
+		int[][] chain = new int[MIP_LEVELS][];
+		chain[0] = top;
+		for (int level = 1; level < MIP_LEVELS; level++) {
+			int w = width >> level, h = height >> level, pw = width >> (level - 1);
+			int[] source = chain[level - 1], out = new int[w * h];
+			for (int y = 0; y < h; y++) {
+				for (int x = 0; x < w; x++) {
+					int sum0 = 0, sum1 = 0, sum2 = 0, sum3 = 0;
+					for (int k = 0; k < 4; k++) {
+						int p = source[(y * 2 + (k >> 1)) * pw + x * 2 + (k & 1)];
+						sum0 += p & 0xFF;
+						sum1 += (p >> 8) & 0xFF;
+						sum2 += (p >> 16) & 0xFF;
+						sum3 += (p >>> 24) & 0xFF;
+					}
+					out[y * w + x] = ((sum3 / 4) << 24) | ((sum2 / 4) << 16) | ((sum1 / 4) << 8) | (sum0 / 4);
+				}
+			}
+			chain[level] = out;
+		}
+		return chain;
 	}
 
 	/** The uploaded texture, or null while it is still being drawn. Call on the render thread. */
 	public AbstractTexture texture() {
-		if (texture == null && pixels != null) {
-			NativeImage image = new NativeImage(NativeImage.Format.RGBA, SIZE, SIZE * 2, false);
-			for (int y = 0; y < SIZE * 2; y++) {
-				for (int x = 0; x < SIZE; x++) {
-					image.setPixelABGR(x, y, pixels[y * SIZE + x]);
-				}
-			}
-			texture = new DynamicTexture(() -> "bully fx seal " + design.id(), image);
+		if (texture == null && levels != null) {
+			texture = new MippedTexture("bully fx seal " + design.id(), levels, SIZE, SIZE * 2);
 			Minecraft.getInstance().getTextureManager().register(id, texture);
-			pixels = null;
+			levels = null;
 		}
 		return texture;
 	}

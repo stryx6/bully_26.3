@@ -100,8 +100,8 @@ public final class EmberSeal implements SealDesign {
 	public float outer(float x, float y) {
 		float r = (float) Math.hypot(x, y);
 		float angle = (float) Math.atan2(y, x);
-		float v = max(ring(r, 0.958F, 0.007F), ring(r, 0.944F, 0.0015F), ring(r, 0.90F, 0.0045F), ring(r, 0.888F, 0.0015F),
-				ring(r, 0.752F, 0.005F), ring(r, 0.738F, 0.0015F), ring(r, 0.715F, 0.0025F));
+		float v = max(ring(r, 0.958F, 0.007F), ring(r, 0.944F, 0.0028F), ring(r, 0.90F, 0.0045F), ring(r, 0.888F, 0.0028F),
+				ring(r, 0.752F, 0.005F), ring(r, 0.738F, 0.0028F), ring(r, 0.715F, 0.0025F));
 		// the degree scale: a tick every 3 degrees, a longer one every 15
 		if (r > 0.905F && r < 0.94F) {
 			float step = (float) Math.toRadians(3.0);
@@ -109,7 +109,7 @@ public final class EmberSeal implements SealDesign {
 			boolean major = Math.round(angle / step) % 5 == 0;
 			float reach = major ? 0.905F : 0.918F;
 			if (r > reach) {
-				v = Math.max(v, cover(r * rel, major ? 0.002F : 0.001F));
+				v = Math.max(v, cover(r * rel, major ? 0.002F : 0.0022F));
 			}
 		}
 		// the rune band
@@ -128,7 +128,7 @@ public final class EmberSeal implements SealDesign {
 			}
 			float rel = angle - (float) (Math.floor(angle / step) * step);
 			float arc = r * Math.min(rel, step - rel);
-			v = Math.max(v, cover(arc, 0.0014F) * 0.8F);
+			v = Math.max(v, cover(arc, 0.0026F) * 0.8F);
 		}
 		v = Math.max(v, Math.max(halo(r, 0.958F, 0.012F, 0.14F), halo(r, 0.752F, 0.012F, 0.12F)));
 		return Math.max(v, halo(r, BAND, 0.09F, 0.07F));
@@ -138,8 +138,8 @@ public final class EmberSeal implements SealDesign {
 	public float inner(float x, float y) {
 		float r = (float) Math.hypot(x, y);
 		float angle = (float) Math.atan2(y, x);
-		float v = max(ring(r, 0.69F, 0.006F), ring(r, 0.676F, 0.0015F), ring(r, 0.575F, 0.004F), ring(r, 0.563F, 0.0015F),
-				ring(r, 0.34F, 0.0025F), ring(r, 0.20F, 0.0018F));
+		float v = max(ring(r, 0.69F, 0.006F), ring(r, 0.676F, 0.0028F), ring(r, 0.575F, 0.004F), ring(r, 0.563F, 0.0028F),
+				ring(r, 0.34F, 0.0025F), ring(r, 0.20F, 0.0028F));
 
 		// the small rune band, 36 signs running the other way round
 		if (r > 0.578F && r < 0.672F) {
@@ -166,7 +166,7 @@ public final class EmberSeal implements SealDesign {
 			}
 		}
 		v = Math.max(v, Math.max(a, b));
-		v = Math.max(v, outline(x, y, hexagon(STAR / 1.7320508F), true, 0.0014F) * 0.8F);
+		v = Math.max(v, outline(x, y, hexagon(STAR / 1.7320508F), true, 0.0026F) * 0.8F);
 
 		// sub-circles at the tips with their own sign, and arcs joining them
 		float arcs = ring(r, STAR, 0.0028F);
@@ -176,7 +176,7 @@ public final class EmberSeal implements SealDesign {
 			float d = (float) Math.hypot(x - tx, y - ty);
 			if (d < 0.1F) {
 				arcs = 0.0F;
-				v = Math.max(v, max(ring(d, ORB, 0.0045F), ring(d, ORB - 0.012F, 0.0015F), ring(d, ORB + 0.012F, 0.0012F)));
+				v = Math.max(v, max(ring(d, ORB, 0.0045F), ring(d, ORB - 0.012F, 0.0028F), ring(d, ORB + 0.012F, 0.0026F)));
 				v = Math.max(v, glyph(x, y, tx, ty, (float) angleK, 0.034F, SIGNS[ORB_SIGNS[k]], 0.0042F));
 			}
 			// flame tongues between the tips, in the valleys of the star
@@ -191,7 +191,7 @@ public final class EmberSeal implements SealDesign {
 		v = Math.max(v, arcs);
 
 		// the sun at the centre: a burning disc, a ring and sixteen rays
-		v = max(v, disc(r, 0.065F), ring(r, 0.088F, 0.004F), ring(r, 0.108F, 0.0015F));
+		v = max(v, disc(r, 0.065F), ring(r, 0.088F, 0.004F), ring(r, 0.108F, 0.0028F));
 		if (r > 0.115F && r < 0.18F) {
 			float step = (float) (Math.PI / 8.0);
 			int k = Math.round(angle / step);
@@ -243,7 +243,7 @@ public final class EmberSeal implements SealDesign {
 				best = Math.min(best, Math.abs(rho - expected));
 			}
 		}
-		return cover(best, 0.0016F);
+		return cover(best, 0.0028F);
 	}
 
 	/** Outline of a flame pointing along angle: widest near the base, curling a little, pointed at the tip. */
