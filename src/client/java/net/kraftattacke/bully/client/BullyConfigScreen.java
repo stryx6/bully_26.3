@@ -43,6 +43,15 @@ public final class BullyConfigScreen {
 				.setTooltip(Component.literal("Camera shake when the Fallen Seraph lands a big hit. Client only."))
 				.setSaveConsumer(v -> cfg.visuals.screenShake = v).build());
 
+		visuals.addEntry(e.startBooleanToggle(Component.literal("Spell bloom"), cfg.visuals.bloom)
+				.setDefaultValue(def.visuals.bloom)
+				.setTooltip(Component.literal("Soft glow around bright spell effects. Off = cheaper halo sprites only. Client only."))
+				.setSaveConsumer(v -> cfg.visuals.bloom = v).build());
+		visuals.addEntry(e.startBooleanToggle(Component.literal("Impact frames (flashing)"), cfg.visuals.impactFrames)
+				.setDefaultValue(def.visuals.impactFrames)
+				.setTooltip(Component.literal("The decisive hit of a fully charged spell flashes: two inverted frames, then a white flash. Turn off if flashing bothers you. Client only."))
+				.setSaveConsumer(v -> cfg.visuals.impactFrames = v).build());
+
 		addFloat(visuals, e, "Magic circle hold time (seconds)", cfg.visuals.circleHoldSeconds, def.visuals.circleHoldSeconds, v -> cfg.visuals.circleHoldSeconds = v);
 
 		ConfigCategory features = builder.getOrCreateCategory(Component.literal("Content on/off"));

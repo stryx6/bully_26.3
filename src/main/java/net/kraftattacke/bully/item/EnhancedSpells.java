@@ -86,12 +86,7 @@ final class EnhancedSpells {
 
 		// impact: mini explosion as particles and sound only, plus knockback
 		double radius = cfg().emberBlastRadius + cfg().emberChargedBlastRadiusBonus * charge;
-		level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, impact.x, impact.y, impact.z, 1, 0, 0, 0, 0);
-		MagicWandItem.radialBurst(level, ParticleTypes.FLAME, impact, 70, 0.6);
-		MagicWandItem.radialBurst(level, ParticleTypes.LAVA, impact, 24, 0.4);
-		MagicWandItem.radialBurst(level, ParticleTypes.SMOKE, impact, 30, 0.3);
-		MagicWandItem.flatBurst(level, ParticleTypes.FLAME, impact, 48, 0.8);
-		MagicWandItem.spawnImpactRing(level, impact, SpellMode.RED, radius, 48);
+		// flash, sparks, smoke and ring come from the client effect layer
 		MagicWandItem.playSound(level, impact, ModSounds.EMBER_IMPACT, 1.0F, 1.0F);
 
 		for (LivingEntity near : MagicWandItem.getLivingEntitiesAround(level, player, impact, radius)) {

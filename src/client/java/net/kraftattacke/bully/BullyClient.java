@@ -33,6 +33,8 @@ public class BullyClient implements ClientModInitializer {
 		net.kraftattacke.bully.client.PixelFx.register();
 		net.kraftattacke.bully.client.GeoFx.register();
 		net.kraftattacke.bully.client.StripParticle.register();
+		net.kraftattacke.bully.client.vfx.FxGeometry.init();
+		net.kraftattacke.bully.client.vfx.FxAtlas.start();
 		MagicWandVisuals.register();
 		net.kraftattacke.bully.client.SpellFx.register();
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(net.kraftattacke.bully.entity.EmberBoltEntity.TYPE, net.kraftattacke.bully.client.EmberBoltRenderer::new);

@@ -579,6 +579,21 @@ tasks.named("processGametestResources", ProcessResources).configure {
 	}
 }
 
+// Opt-in 20 fps frames of the Ember Lance on the shared effect layer (front and 3/4, day and night): .\gradlew.bat runClientGameTest -PlanceFx
+def lanceFx = providers.gradleProperty("lanceFx").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("lanceFx", lanceFx)
+	if (lanceFx) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.item.EmberLanceFxTest"]'
+					: line
+			}
+		}
+	}
+}
+
 // Opt-in 20 fps frames of the Seraph Bow (idle, pulling, arrows in flight): .\gradlew.bat runClientGameTest -PbowShots
 def bowShots = providers.gradleProperty("bowShots").isPresent()
 tasks.named("processGametestResources", ProcessResources).configure {

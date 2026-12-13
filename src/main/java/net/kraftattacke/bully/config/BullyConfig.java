@@ -43,6 +43,10 @@ public final class BullyConfig {
 		public float circleHoldSeconds = 1.5F;
 		/** Camera shake from big boss impacts. */
 		public boolean screenShake = true;
+		/** Bloom pass over spell effects (a soft glow spilling past bright lights). Off = halo sprites only. */
+		public boolean bloom = true;
+		/** Impact frames on the decisive hit of a spell: two inverted frames and a white flash. Turn off if flashing bothers you. */
+		public boolean impactFrames = true;
 	}
 
 

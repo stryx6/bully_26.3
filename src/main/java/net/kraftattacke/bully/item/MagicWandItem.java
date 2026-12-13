@@ -318,12 +318,8 @@ public class MagicWandItem extends Item {
 		SpellTarget target = findTarget(level, player, range);
 		Vec3 origin = getWandParticleOrigin(player, hand);
 		if (particles) {
+		// the lance, the rune ring and the impact are drawn by the client effect layer (vfx package); only the beam payload is sent
 		spawnBeam(level, origin, target.location(), SpellMode.RED);
-		spawnHelix(level, origin, target.location(), SpellMode.RED);
-		spawnPillar(level, target.location(), SpellMode.RED, 2.2 + charge * 2.0, 0.55);
-		spawnExplosion(level, target.location(), SpellMode.RED, charge);
-		spawnBurst(level, target.location(), SpellMode.RED, 24 + (int) (charge * 24), 0.16 + charge * 0.14);
-		level.sendParticles(ParticleTypes.FLAME, target.location().x, target.location().y + 0.2, target.location().z, 30 + (int) (charge * 30), 0.5, 0.4, 0.5, 0.12);
 		}
 		playCastSound(level, origin, target.location(), SpellMode.RED, charge);
 

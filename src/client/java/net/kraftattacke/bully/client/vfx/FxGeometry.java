@@ -1,0 +1,196 @@
+package net.kraftattacke.bully.client.vfx;
+
+import java.lang.reflect.Method;
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+import com.mojang.renderpearl.api.pipeline.BlendFactor;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.UniformType;
+import net.kraftattacke.bully.Bully;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ProjectionMatrixBuffer;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.resources.Identifier;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
+
+/**
+ * Draws the effect quads in four fixed layers, one render pass on the main target.
+ * Structure ported and trimmed from God Wand's GodWandGeometry (https://github.com/HyIsNoob/god-wand, MIT, Copyright (c) 2026 HyIsNoob), see NOTICE.
+ * A RenderType would sort the layers by a seeded key; here smoke always darkens first, light is always added last.
+ */
+public final class FxGeometry {
+	/** Draw order. */
+	public enum Layer { BODY, SHADE, GLOW, INVERT }
+
+	private static final Map<Layer, RenderPipeline> PIPELINES = new EnumMap<>(Layer.class);
+	private static final Map<Layer, ByteBufferBuilder> ARENAS = new EnumMap<>(Layer.class);
+	private static final Map<Layer, BufferBuilder> OPEN = new EnumMap<>(Layer.class);
+	private static final List<Object[]> PENDING = new ArrayList<>();
+	private static ProjectionMatrixBuffer projectionBuffer;
+
+	private FxGeometry() {
+	}
+
+	/** Builds and registers the pipelines; must run before the first resource reload compiles shaders. */
+	public static void init() {
+		try {
+			Method register = RenderPipelines.class.getDeclaredMethod("register", RenderPipeline.class);
+			register.setAccessible(true);
+			for (Layer layer : Layer.values()) {
+				ARENAS.put(layer, new ByteBufferBuilder(1 << 20));
+				RenderPipeline pipeline = buildPipeline(layer);
+				PIPELINES.put(layer, pipeline);
+				register.invoke(null, pipeline);
+			}
+		} catch (ReflectiveOperationException e) {
+			Bully.LOGGER.error("Effect pipelines could not be registered, the spell effect layer stays off", e);
+			PIPELINES.clear();
+		}
+	}
+
+	public static boolean ready() {
+		return !PIPELINES.isEmpty();
+	}
+
+	private static RenderPipeline buildPipeline(Layer layer) {
+		BlendFunction blend = switch (layer) {
+			case BODY -> BlendFunction.TRANSLUCENT;
+			case SHADE -> new BlendFunction(BlendFactor.ZERO, BlendFactor.ONE_MINUS_SRC_COLOR);
+			case GLOW -> new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE);
+			case INVERT -> new BlendFunction(BlendFactor.ONE_MINUS_DST_COLOR, BlendFactor.ONE_MINUS_SRC_COLOR);
+		};
+		BindGroupLayout bindings = BindGroupLayout.builder()
+				.withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
+				.withUniform("Projection", UniformType.UNIFORM_BUFFER)
+				.withUniform("Sampler0", UniformType.COMBINED_IMAGE_SAMPLER)
+				.build();
+		return RenderPipeline.builder()
+				.withLocation(Identifier.fromNamespaceAndPath(Bully.MOD_ID, "fx/" + layer.name().toLowerCase()))
+				.withVertexShader("core/position_tex_color").withFragmentShader("core/position_tex_color")
+				.withBindGroupLayout(bindings)
+				.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+				.withPrimitiveTopology(PrimitiveTopology.QUADS)
+				.withCull(false)
+				.withColorTargetState(new ColorTargetState(Optional.of(blend), ColorTargetState.DEFAULT.format(), ColorTargetState.WRITE_ALL))
+				.withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
+				.build();
+	}
+
+	/** Quad writer for one layer; the first call of a frame opens it. */
+	public static BufferBuilder begin(Layer layer) {
+		return OPEN.computeIfAbsent(layer, l -> new BufferBuilder(ARENAS.get(l), PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR));
+	}
+
+	/** Draws everything written this frame. view = the camera rotation, geometry is camera relative. */
+	public static void flush(Matrix4fc view, Matrix4f projection) {
+		if (PIPELINES.isEmpty()) {
+			OPEN.clear();
+			return;
+		}
+		PENDING.clear();
+		for (Layer layer : Layer.values()) {
+			BufferBuilder builder = OPEN.remove(layer);
+			if (builder == null) {
+				continue;
+			}
+			MeshData mesh = builder.build();
+			if (mesh != null) {
+				PENDING.add(new Object[] {layer, mesh});
+			}
+		}
+		if (PENDING.isEmpty()) {
+			return;
+		}
+		try {
+			draw(view, projection);
+		} finally {
+			for (Object[] pending : PENDING) {
+				((MeshData) pending[1]).close();
+			}
+			PENDING.clear();
+			ARENAS.values().forEach(ByteBufferBuilder::clear);
+		}
+	}
+
+	private static void draw(Matrix4fc view, Matrix4f projection) {
+		Minecraft client = Minecraft.getInstance();
+		AbstractTexture atlas = FxAtlas.texture();
+		if (atlas == null) {
+			return;
+		}
+		var target = client.gameRenderer.mainRenderTarget();
+		var device = RenderSystem.getDevice();
+		if (projectionBuffer == null) {
+			projectionBuffer = new ProjectionMatrixBuffer("bully fx projection");
+		}
+		GpuBufferSlice projectionSlice = projectionBuffer.getBuffer(projection);
+		GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(view), new Vector4f(1.0F), new Vector3f(), new Matrix4f());
+
+		int count = PENDING.size();
+		int bytes = 0;
+		for (Object[] pending : PENDING) {
+			bytes += ((MeshData) pending[1]).vertexBuffer().remaining();
+		}
+		ByteBuffer upload = ByteBuffer.allocateDirect(bytes);
+		long[] offsets = new long[count];
+		long[] sizes = new long[count];
+		GpuBuffer[] indexBuffers = new GpuBuffer[count];
+		RenderSystem.AutoStorageIndexBuffer[] sequentials = new RenderSystem.AutoStorageIndexBuffer[count];
+		int[] indexCounts = new int[count];
+		long offset = 0;
+		for (int i = 0; i < count; i++) {
+			MeshData mesh = (MeshData) PENDING.get(i)[1];
+			var state = mesh.drawState();
+			indexCounts[i] = state.indexCount();
+			sequentials[i] = RenderSystem.getSequentialBuffer(state.primitiveTopology());
+			indexBuffers[i] = sequentials[i].getBuffer(indexCounts[i]);
+			sizes[i] = (long) state.vertexCount() * state.format().getVertexSize();
+			offsets[i] = offset;
+			offset += sizes[i];
+			upload.put(mesh.vertexBuffer());
+		}
+		upload.flip();
+		GpuBuffer vertices = device.createBuffer(() -> "Bully effect geometry", GpuBuffer.USAGE_VERTEX, upload);
+		try {
+			var encoder = device.createCommandEncoder();
+			try (var pass = encoder.createRenderPass(() -> "Bully effect layers", target.getColorTextureView(), Optional.empty(),
+					target.getDepthTextureView(), OptionalDouble.empty())) {
+				pass.setUniform("Projection", projectionSlice);
+				for (int i = 0; i < count; i++) {
+					Layer layer = (Layer) PENDING.get(i)[0];
+					pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINES.get(layer)));
+					pass.setUniform("DynamicTransforms", transform);
+					pass.setUniform("Sampler0", atlas.getTextureView(), atlas.getSampler());
+					pass.setVertexBuffer(0, vertices.slice(offsets[i], sizes[i]));
+					pass.setIndexBuffer(indexBuffers[i], sequentials[i].type());
+					pass.drawIndexed(indexCounts[i], 1, 0, 0, 0);
+				}
+			}
+			encoder.submit();
+		} finally {
+			RenderSystem.queueFencedTask(vertices::close);
+		}
+	}
+}

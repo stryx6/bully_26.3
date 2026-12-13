@@ -65,20 +65,13 @@ public class EmberBoltEntity extends Entity {
 		}
 	}
 
-	/** Every tick: a head of flame tongues, a few ember sparks and a thin smoke wake behind it. */
+	/** The lance itself is drawn by the client effect layer; the bolt only leaves a few embers on its way. */
 	private void trailParticles() {
 		ServerLevel server = (ServerLevel) level();
-		server.sendParticles(ModParticles.FIRE, getX(), getY(), getZ(), 5, 0.14, 0.14, 0.14, 0.0);
-		server.sendParticles(ModParticles.EMBER, getX(), getY(), getZ(), 4, 0.2, 0.2, 0.2, 0.04);
-		server.sendParticles(ModParticles.FIERY_SMOKE, getX() - step.x * 0.5, getY() - step.y * 0.5, getZ() - step.z * 0.5, 1, 0.1, 0.1, 0.1, 0.0);
+		server.sendParticles(ModParticles.EMBER, getX(), getY(), getZ(), 1, 0.15, 0.15, 0.15, 0.03);
 	}
 
-	/** On arrival: a burst of embers and flames; the flash and ring come from the ix_ember payload. */
 	private void impactParticles() {
-		ServerLevel server = (ServerLevel) level();
-		server.sendParticles(ModParticles.EMBER, getX(), getY(), getZ(), 30, 0.2, 0.2, 0.2, 0.22);
-		server.sendParticles(ModParticles.FIRE, getX(), getY(), getZ(), 16, 0.3, 0.3, 0.3, 0.06);
-		server.sendParticles(ModParticles.FIERY_SMOKE, getX(), getY() + 0.2, getZ(), 4, 0.3, 0.2, 0.3, 0.02);
 	}
 
 	@Override

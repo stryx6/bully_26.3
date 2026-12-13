@@ -1,0 +1,25 @@
+package net.kraftattacke.bully.client.vfx;
+
+/** The colours of the effect layer: a white core, one cool family, one warm family per element, gold only for the decisive hit. */
+public final class FxPalette {
+	public static final int WHITE = 0xFFFFFF;
+	public static final int HOT = 0xEAFBFF;
+	public static final int CYAN = 0x7FE8FF;
+	public static final int WHITE_BLUE = 0xD8F4FF;
+	public static final int TEAL = 0x9FF0F0;
+	public static final int GOLD = 0xFFE9B0;
+	public static final int GOLD_KILL = 0xFFE3A6;
+
+	/** Ember Lance: warm family. */
+	public static final int EMBER_HOT = 0xFFF1DC;
+	public static final int EMBER = 0xFF9C45;
+	public static final int EMBER_DEEP = 0xE0501C;
+	public static final int EMBER_SOFT = 0xFFC48A;
+
+	private FxPalette() {
+	}
+
+	public static int towardsWhite(int rgb, double t) {
+		return FxDraw.mix(rgb, WHITE, t);
+	}
+}

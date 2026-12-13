@@ -227,6 +227,10 @@ public final class MagicWandVisuals {
 		Vec3 aim = payload.end().subtract(eye);
 		Vec3 dir = aim.length() < 0.5 ? new Vec3(0.0, 0.0, 1.0) : aim.normalize();
 		// The circles are pinned to where and how the caster stood when firing; they do not follow the player afterwards.
+		if (normalizeMode(payload.modeId()).equals("red")) {
+			castEmberLance(client, caster, payload);
+			return;
+		}
 		BeamEffect effect = new BeamEffect(payload.start(), payload.end(), normalizeMode(payload.modeId()), client.level.getGameTime(), eye, dir,
 				caster != null ? LAST_CHARGE.getOrDefault(caster.getUUID(), 1.0F) : 1.0F, caster != null ? PHASE.getOrDefault(caster.getUUID(), 0.0) : 0.0);
 		BEAMS.add(effect);
@@ -234,6 +238,16 @@ public final class MagicWandVisuals {
 		if (BEAMS.size() > 64) {
 			BEAMS.removeFirst();
 		}
+	}
+
+	/** Ember Lance is drawn by the effect layer; in first person the lance leaves the wand crystal on screen. */
+	private static void castEmberLance(Minecraft client, AbstractClientPlayer caster, MagicWandBeamPayload payload) {
+		float charge = caster != null ? LAST_CHARGE.getOrDefault(caster.getUUID(), 1.0F) : 1.0F;
+		boolean firstPerson = caster != null && caster == client.player && client.options.getCameraType() == CameraType.FIRST_PERSON && client.getCameraEntity() == client.player;
+		java.util.function.Supplier<Vec3> tip = firstPerson
+				? () -> firstPersonCrystalPosition(client, client.gameRenderer.mainCamera(), client.gameRenderer.mainCamera().position())
+				: payload::start;
+		net.kraftattacke.bully.client.vfx.EmberLance.cast(caster != null ? caster.getUUID() : new java.util.UUID(0L, 0L), tip, payload.end(), charge);
 	}
 
 	private static void render(LevelRenderContext context) {
@@ -267,6 +281,13 @@ public final class MagicWandVisuals {
 			boolean full = charge >= 1.0F;
 			LAST_CHARGE.put(player.getUUID(), charge);
 			String modeId = normalizeMode(MagicWandItem.getModeId(stack));
+			if (modeId.equals("red")) {
+				// Ember Lance has its own effect layer: the rune ring at the wand tip
+				boolean firstPerson = player == client.player && client.options.getCameraType() == CameraType.FIRST_PERSON && client.getCameraEntity() == client.player;
+				Vec3 tip = firstPerson ? firstPersonCrystalPosition(client, camera, cameraPosition) : MagicWandItem.getWandParticleOrigin(player, player.getUsedItemHand());
+				net.kraftattacke.bully.client.vfx.EmberLance.charging(player, tip, partialTick);
+				continue;
+			}
 			Vec3 feet = player.getPosition(partialTick);
 			Vec3 ground = groundBelow(client, player, feet);
 			double groundRadius = (1.7 + charge * 2.3) * style(modeId).groundScale();
