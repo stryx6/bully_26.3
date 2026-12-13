@@ -106,6 +106,14 @@ public final class SpellFx {
 			net.kraftattacke.bully.client.vfx.ShadowStep.cast(payload.pos(), payload.pos2());
 			return;
 		}
+		if (payload.kind().equals("hole")) {
+			// the hole is drawn by the effect layer, for exactly as long as the server pulls
+			net.kraftattacke.bully.client.vfx.BlackHole.open(payload.pos(), payload.radius(), payload.duration());
+			return;
+		}
+		if (payload.kind().equals("ix_hole")) {
+			return;
+		}
 		if (PixelFx.handle(payload.kind(), payload.pos(), payload.pos2(), payload.radius(), payload.duration())) {
 			return;
 		}
