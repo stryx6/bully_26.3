@@ -21,42 +21,26 @@ REGIONS = {
     "gold": (72, 100, 8, 8),
     "gem": (82, 100, 4, 4),
     "emblem": (88, 100, 6, 6),
-    "wing": (96, 100, 12, 3),
 }
 
 SHAFT_W = 1.6
 FACE_ORDER = "duwnes"  # the order of the 24 numbers in the UV strings (VaelithModel.FACE_ORDER)
-
-
-def bezier(p, t):
-    mt = 1 - t
-    return tuple(mt ** 3 * p[0][i] + 3 * mt * mt * t * p[1][i] + 3 * mt * t * t * p[2][i] + t ** 3 * p[3][i] for i in range(2))
-
-
-# centre line of the blade: root at the collar, tip hooking down like the old one (old tip -26.3, -14.7)
-CURVE = [(1.0, -22.8), (-8.0, -28.2), (-22.0, -26.0), (-28.8, -12.6)]
-SEGMENTS = 26
 OVERLAP = 0.5  # each segment reaches this much into its neighbours, no seams
-BLADE_W0 = 4.6  # width at the root
 
-
-def width_at(t):
-    return 0.3 + (BLADE_W0 - 0.3) * (1 - t) ** 1.05
+# The blade follows the old scythe: its body cubes scythe_r32, r35 ... r95 (old_scythe.json, read from feature/vaelith-anim) give the centre line and the width.
+_old = json.load(open(os.path.join(HERE, "old_scythe.json")))
+_body = [_old[i] for i in range(32, 96, 3)]
+TIP = (-26.273, -14.743)  # the old scythe_tip locator
+PATH = [(3.9, -21.65)] + [(c["pose"][0], c["pose"][1]) for c in _body] + [TIP]
+WIDTHS = [4.5] + [c["box"][4] for c in _body] + [0.2]  # blade width at each path point
+SEGMENTS = len(PATH) - 1
+SPINE_W = 1.0
+SHAFT = (-18.5, 12.0)  # y range the rod texture is mapped over
 
 
 def blade_path():
-    """Points, arc length s and unit tangent along the centre line, SEGMENTS+1 of them, evenly spaced in arc length."""
-    dense = [bezier(CURVE, i / 2000) for i in range(2001)]
-    cum = [0.0]
-    for a, b in zip(dense, dense[1:]):
-        cum.append(cum[-1] + math.dist(a, b))
-    total = cum[-1]
-    pts = []
-    for k in range(SEGMENTS + 1):
-        want = total * k / SEGMENTS
-        i = next(j for j, c in enumerate(cum) if c >= want)
-        pts.append(dense[i])
-    return pts, total
+    total = sum(math.dist(a, b) for a, b in zip(PATH, PATH[1:]))
+    return PATH, total
 
 
 class Cube:
@@ -68,76 +52,60 @@ def full(region):
     return {f: (region, 0, 0, 1, 1) for f in FACE_ORDER}
 
 
-def rod(y0, y1, region="rod", total=(-19.0, 15.0), w=SHAFT_W):
+def rod(y0, y1):
     """Vertical piece; its UV slice follows the y range so the runes and bands line up along the whole shaft."""
-    f0, f1 = (y0 - total[0]) / (total[1] - total[0]), (y1 - total[0]) / (total[1] - total[0])
-    return {f: (region, 0, f0, 1, f1) for f in "wnes"} | {"u": ("gold", 0, 0, 1, 0.25), "d": ("gold", 0, 0, 1, 0.25)}
+    f0, f1 = (y0 - SHAFT[0]) / (SHAFT[1] - SHAFT[0]), (y1 - SHAFT[0]) / (SHAFT[1] - SHAFT[0])
+    return {f: ("rod", 0, f0, 1, f1) for f in "wnes"} | {"u": ("gold", 0, 0, 1, 0.25), "d": ("gold", 0, 0, 1, 0.25)}
 
 
 def build():
     cubes = []
     pts, total = blade_path()
-    # which side of the curve is the cutting edge: the concave one (the centre of curvature)
-    mid = pts[SEGMENTS // 2]
-    a, b = pts[SEGMENTS // 2 - 1], pts[SEGMENTS // 2 + 1]
-    d = (b[0] - a[0], b[1] - a[1])
-    cross = d[0] * (pts[-1][1] - pts[0][1]) - d[1] * (pts[-1][0] - pts[0][0])
-    sign = -1 if cross > 0 else 1  # toward the concave side
+    # the cutting edge is the concave side (toward the centre of curvature)
+    cross = (pts[2][0] - pts[0][0]) * (pts[-1][1] - pts[0][1]) - (pts[2][1] - pts[0][1]) * (pts[-1][0] - pts[0][0])
+    sign = -1 if cross > 0 else 1
     s_run = 0.0
     for i in range(SEGMENTS):
         p0, p1 = pts[i], pts[i + 1]
-        t_mid = (i + 0.5) / SEGMENTS
         length = math.dist(p0, p1)
         dx, dy = (p1[0] - p0[0]) / length, (p1[1] - p0[1]) / length
         inner = (-dy * sign, dx * sign)  # unit normal toward the cutting edge
-        # local y of the cube must point to the cutting edge, so v=0 is the spine side
         theta = math.atan2(dy, dx)
         if (-math.sin(theta)) * inner[0] + math.cos(theta) * inner[1] < 0:
-            theta += math.pi
-        w = width_at(t_mid)
+            theta += math.pi  # local y points to the cutting edge, so v=0 is the spine side
+        w = 0.9 * (WIDTHS[i] + WIDTHS[i + 1]) / 2
         c = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
-        thick = 0.9  # the overlap shows the same strip on both cubes, so equal depth does not flicker
         run = length + OVERLAP
         u0, u1 = (s_run - OVERLAP / 2) / 48, (s_run + length + OVERLAP / 2) / 48
         side = ("side", 0, 0, 1, 1)
-        cubes.append(Cube(f"blade{i}", (run, w, thick), c, (0, 0, theta), {
+        cubes.append(Cube(f"blade{i}", (run, w, 0.8), c, (0, 0, theta), {
             "n": ("blade", u0, 0, u1, 1), "s": ("blade_b", u0, 0, u1, 1), "u": side, "d": side, "w": side, "e": side}))
-        ew = 1.0
-        ec = (c[0] + inner[0] * (w / 2 - ew / 2 + 0.08), c[1] + inner[1] * (w / 2 - ew / 2 + 0.08))
-        cubes.append(Cube(f"edge{i}", (run, ew, 0.55), ec, (0, 0, theta), {f: ("edge", u0, 0, u1, 1) for f in FACE_ORDER}))
-        sw = 2.0 if t_mid < 0.85 else 2.0 - (t_mid - 0.85) / 0.15 * 1.4  # the gold back of the blade, unbroken to the tip
-        sc = (c[0] - inner[0] * (w / 2 + sw / 2 - 0.2), c[1] - inner[1] * (w / 2 + sw / 2 - 0.2))
-        cubes.append(Cube(f"spine{i}", (run, sw, 1.2), sc, (0, 0, theta), {f: ("spine", u0, 0, u1, 1) for f in FACE_ORDER}))
+        ew = 0.55
+        ec = (c[0] + inner[0] * (w / 2 - ew / 2 + 0.05), c[1] + inner[1] * (w / 2 - ew / 2 + 0.05))
+        cubes.append(Cube(f"edge{i}", (run, ew, 0.5), ec, (0, 0, theta), {f: ("edge", u0, 0, u1, 1) for f in FACE_ORDER}))
+        sw = SPINE_W if i < SEGMENTS - 3 else SPINE_W * 0.5
+        sc = (c[0] - inner[0] * (w / 2 + sw / 2 - 0.1), c[1] - inner[1] * (w / 2 + sw / 2 - 0.1))
+        cubes.append(Cube(f"spine{i}", (run, sw, 0.95), sc, (0, 0, theta), {f: ("spine", u0, 0, u1, 1) for f in FACE_ORDER}))
         s_run += length
-    # collar: cap, body, base ring, crossguard bar, emblem discs and gems on both faces
-    cubes.append(Cube("collar_cap", (2.2, 2.3, 2.2), (0, -26.35), faces=full("gold")))
-    cubes.append(Cube("collar", (3.6, 5.2, 3.0), (0, -22.6), faces=full("gold")))
-    cubes.append(Cube("collar_ring", (4.4, 1.0, 3.8), (0, -19.5), faces=full("gold")))
-    cubes.append(Cube("guard", (1.0, 1.0, 7.4), (0, -18.5), faces=full("gold")))
+    # compact socket over the blade root: neck leaning into it, collar, sun emblem disc and gem on both faces, small crossguard
+    cubes.append(Cube("neck", (1.6, 3.4, 1.6), (0.9, -19.7), (0, 0, 0.35), faces=full("gold")))
+    cubes.append(Cube("collar", (3.0, 3.4, 1.7), (2.2, -22.3), (0, 0, -0.1), faces=full("gold")))
+    cubes.append(Cube("guard", (0.9, 0.9, 4.6), (0, -18.3), faces=full("gold")))
     for sgn, nm in ((1, "f"), (-1, "b")):
-        cubes.append(Cube(f"guard_end_{nm}", (1.7, 2.0, 0.8), (0, -18.5), z=sgn * 3.9, faces=full("gold")))
-        cubes.append(Cube(f"emblem_{nm}", (3.2, 3.2, 0.35), (0, -22.6), z=sgn * 1.675, faces=full("emblem")))
-        cubes.append(Cube(f"gem_{nm}", (1.5, 1.7, 0.4), (0, -22.6), z=sgn * 2.05, faces=full("gem")))
-    # one closed wing swept back from the socket: layered feather plates that overlap, each with a narrower tip piece
-    base = (1.8, -23.0)
-    for k, (ang, ln) in enumerate(((60, 6.4), (45, 7.6), (30, 8.0), (15, 7.2))):
-        r = math.radians(ang)
-        ux, uy = math.cos(r), -math.sin(r)
-        main, tip = ln * 0.7, ln * 0.3
-        z = (k - 1.5) * 0.3
-        cubes.append(Cube(f"wing{k}a", (main, 2.7, 0.5), (base[0] + ux * main / 2, base[1] + uy * main / 2), (0, 0, -r), faces=full("wing"), z=z))
-        cubes.append(Cube(f"wing{k}b", (tip, 1.3, 0.5), (base[0] + ux * (main + tip / 2), base[1] + uy * (main + tip / 2)), (0, 0, -r), faces=full("wing"), z=z))
-    # shaft: upper shaft, short wrapped grip with a gold ring at each end, lower shaft, gold pommel cap with a small gem
-    cubes.append(Cube("shaft_top", (SHAFT_W, 14.0, SHAFT_W), (0, -11.0), faces=rod(-18.0, -4.0)))
+        cubes.append(Cube(f"guard_end_{nm}", (1.2, 1.5, 0.7), (0, -18.3), z=sgn * 2.5, faces=full("gold")))
+        cubes.append(Cube(f"emblem_{nm}", (2.7, 2.7, 0.3), (2.2, -22.3), (0, 0, -0.1), z=sgn * 1.05, faces=full("emblem")))
+        cubes.append(Cube(f"gem_{nm}", (1.2, 1.3, 0.3), (2.2, -22.3), (0, 0, -0.1), z=sgn * 1.35, faces=full("gem")))
+    # shaft: upper shaft, short wrapped grip with a gold ring at each end, lower shaft, gold pommel with a small gem
+    cubes.append(Cube("shaft_top", (SHAFT_W, 14.5, SHAFT_W), (0, -11.25), faces=rod(-18.5, -4.0)))
     cubes.append(Cube("ring_top", (2.3, 1.0, 2.3), (0, -3.5), faces=full("gold")))
     cubes.append(Cube("grip", (2.0, 7.0, 2.0), (0, 0.5), faces=full("grip")))
     cubes.append(Cube("ring_bottom", (2.3, 1.0, 2.3), (0, 4.5), faces=full("gold")))
-    cubes.append(Cube("shaft_low", (SHAFT_W, 10.0, SHAFT_W), (0, 10.0), faces=rod(5.0, 15.0)))
-    cubes.append(Cube("pommel_ring", (2.6, 1.0, 2.6), (0, 15.5), faces=full("gold")))
-    cubes.append(Cube("pommel", (3.0, 3.0, 3.0), (0, 17.5), faces=full("gold")))
-    cubes.append(Cube("pommel_cap", (1.6, 0.9, 1.6), (0, 19.45), faces=full("gold")))
+    cubes.append(Cube("shaft_low", (SHAFT_W, 7.0, SHAFT_W), (0, 8.5), faces=rod(5.0, 12.0)))
+    cubes.append(Cube("pommel_ring", (2.6, 1.0, 2.6), (0, 12.5), faces=full("gold")))
+    cubes.append(Cube("pommel", (3.0, 3.0, 3.0), (0, 14.5), faces=full("gold")))
+    cubes.append(Cube("pommel_cap", (1.6, 0.9, 1.6), (0, 16.45), faces=full("gold")))
     for sgn, nm in ((1, "f"), (-1, "b")):
-        cubes.append(Cube(f"pommel_gem_{nm}", (1.1, 1.1, 0.3), (0, 17.5), z=sgn * 1.65, faces=full("gem")))
+        cubes.append(Cube(f"pommel_gem_{nm}", (1.1, 1.1, 0.3), (0, 14.5), z=sgn * 1.65, faces=full("gem")))
     return cubes, pts, total
 
 
@@ -198,8 +166,8 @@ def rewrite_model_data(cubes, pts):
 
 
 def keepout_points(pts):
-    """Spine edge of the blade (the part that sticks out most), for the head keep-out test."""
-    return [(round(p[0], 1), round(p[1] - width_at(i / SEGMENTS) / 2 - 2.2, 1)) for i, p in enumerate(pts) if i % 2 == 0 or i == SEGMENTS]
+    """Centre line of the blade every second segment, like the old check used."""
+    return [(round(p[0], 1), round(p[1], 1)) for i, p in enumerate(pts) if i % 2 == 0 or i == len(pts) - 1]
 
 
 if __name__ == "__main__":

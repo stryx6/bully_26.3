@@ -32,7 +32,7 @@ class VaelithHeadKeepOutTest {
 	private static final float STEP_TICKS = 0.25F;
 
 	/** Spine edge of the blade (from tools/vaelith_tex/scythe_geo.py) and the shaft, in scythe pixels, every pixel on the shaft. */
-	private static final float[][] BLADE = {{1F, -27.3F}, {-1.4F, -28.4F}, {-4F, -29F}, {-6.7F, -29.4F}, {-9.4F, -29.3F}, {-12.1F, -28.9F}, {-14.8F, -28.2F}, {-17.4F, -27.1F}, {-19.8F, -25.7F}, {-22F, -24F}, {-24.1F, -22F}, {-25.9F, -19.8F}, {-27.5F, -17.5F}, {-28.8F, -14.9F}};
+	private static final float[][] BLADE = {{3.9F, -21.6F}, {1.5F, -22.1F}, {-1.2F, -22.4F}, {-4F, -22.6F}, {-6.8F, -22.5F}, {-9.6F, -22.1F}, {-12.4F, -21.5F}, {-15.1F, -20.7F}, {-17.8F, -19.6F}, {-20.3F, -18.3F}, {-22.8F, -16.8F}, {-25.4F, -15.3F}, {-26.3F, -14.7F}};
 
 	@Test
 	void scytheStaysOutOfTheHead() throws IOException {
