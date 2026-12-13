@@ -6,7 +6,6 @@ import java.util.List;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /** Holds the running effects and draws them once per frame, right before the hand is drawn. */
@@ -67,29 +66,5 @@ public final class FxScene {
 			FxGeometry.flush(camera.viewRotationMatrix, new Matrix4f(camera.projectionMatrix));
 		}
 		THIS_FRAME.clear();
-	}
-
-	/** Debug: every atlas cell hung in a row in front of a point. */
-	public static void showAtlas(Vec3 base) {
-		double start = now();
-		add(d -> {
-			if (d.time - start > 400) {
-				return false;
-			}
-			int i = 0;
-			for (FxAtlas.Cell cell : FxAtlas.Cell.values()) {
-				Vec3 at = base.add((i % 7) * 1.1, 2.6 - (i / 7) * 1.1, 0);
-				boolean alpha = cell.name().endsWith("_A");
-				FxGeometry.Layer layer = alpha ? FxGeometry.Layer.BODY : FxGeometry.Layer.GLOW;
-				d.sprite(FxGeometry.Layer.SHADE, FxAtlas.Cell.HALO, at.add(0, 0, 0.01), 0.55, 0, 0x777777, 0.5);
-				if (cell == FxAtlas.Cell.RUNES || cell == FxAtlas.Cell.DASHES) {
-					d.quad(layer, cell, at.add(-0.5, -0.12, 0), at.add(0.5, -0.12, 0), at.add(0.5, 0.12, 0), at.add(-0.5, 0.12, 0), 0, 1, 0, 1, 0xFFFFFF, 3.0);
-				} else {
-					d.sprite(layer, cell, at, 0.5, 0, 0xFFFFFF, alpha ? 1.0 : 3.0);
-				}
-				i++;
-			}
-			return true;
-		});
 	}
 }

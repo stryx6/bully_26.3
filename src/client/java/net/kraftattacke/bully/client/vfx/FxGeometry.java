@@ -3,7 +3,10 @@ package net.kraftattacke.bully.client.vfx;
 import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -41,12 +44,16 @@ import org.joml.Vector4f;
  * A RenderType would sort the layers by a seeded key; here smoke always darkens first, light is always added last.
  */
 public final class FxGeometry {
-	/** Draw order. */
-	public enum Layer { BODY, SHADE, GLOW, INVERT }
+	/** Draw order. SOLID is opaque geometry that writes depth, so a lance reads as an object from every angle; the rest blend. */
+	public enum Layer { SOLID, BODY, SHADE, GLOW, INVERT }
 
 	private static final Map<Layer, RenderPipeline> PIPELINES = new EnumMap<>(Layer.class);
-	private static final Map<Layer, ByteBufferBuilder> ARENAS = new EnumMap<>(Layer.class);
-	private static final Map<Layer, BufferBuilder> OPEN = new EnumMap<>(Layer.class);
+	/** What one buffer holds: a layer drawn with the small effect atlas (seal null) or with the circle texture of a spell. */
+	private record Key(Layer layer, SealTexture seal) {
+	}
+
+	private static final Map<Key, ByteBufferBuilder> ARENAS = new HashMap<>();
+	private static final Map<Key, BufferBuilder> OPEN = new LinkedHashMap<>();
 	private static final List<Object[]> PENDING = new ArrayList<>();
 	private static ProjectionMatrixBuffer projectionBuffer;
 
@@ -59,7 +66,6 @@ public final class FxGeometry {
 			Method register = RenderPipelines.class.getDeclaredMethod("register", RenderPipeline.class);
 			register.setAccessible(true);
 			for (Layer layer : Layer.values()) {
-				ARENAS.put(layer, new ByteBufferBuilder(1 << 20));
 				RenderPipeline pipeline = buildPipeline(layer);
 				PIPELINES.put(layer, pipeline);
 				register.invoke(null, pipeline);
@@ -76,6 +82,7 @@ public final class FxGeometry {
 
 	private static RenderPipeline buildPipeline(Layer layer) {
 		BlendFunction blend = switch (layer) {
+			case SOLID -> null;
 			case BODY -> BlendFunction.TRANSLUCENT;
 			case SHADE -> new BlendFunction(BlendFactor.ZERO, BlendFactor.ONE_MINUS_SRC_COLOR);
 			case GLOW -> new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE);
@@ -93,14 +100,19 @@ public final class FxGeometry {
 				.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
 				.withPrimitiveTopology(PrimitiveTopology.QUADS)
 				.withCull(false)
-				.withColorTargetState(new ColorTargetState(Optional.of(blend), ColorTargetState.DEFAULT.format(), ColorTargetState.WRITE_ALL))
-				.withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))
+				.withColorTargetState(new ColorTargetState(Optional.ofNullable(blend), ColorTargetState.DEFAULT.format(), ColorTargetState.WRITE_ALL))
+				.withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), layer == Layer.SOLID))
 				.build();
 	}
 
-	/** Quad writer for one layer; the first call of a frame opens it. */
+	/** Quad writer for one layer with the small effect atlas; the first call of a frame opens it. */
 	public static BufferBuilder begin(Layer layer) {
-		return OPEN.computeIfAbsent(layer, l -> new BufferBuilder(ARENAS.get(l), PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR));
+		return begin(layer, null);
+	}
+
+	/** Quad writer for one layer with a spell's circle texture. */
+	public static BufferBuilder begin(Layer layer, SealTexture seal) {
+		return OPEN.computeIfAbsent(new Key(layer, seal), key -> new BufferBuilder(ARENAS.computeIfAbsent(key, k -> new ByteBufferBuilder(1 << 20)), PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR));
 	}
 
 	/** Draws everything written this frame. view = the camera rotation, geometry is camera relative. */
@@ -110,16 +122,16 @@ public final class FxGeometry {
 			return;
 		}
 		PENDING.clear();
-		for (Layer layer : Layer.values()) {
-			BufferBuilder builder = OPEN.remove(layer);
-			if (builder == null) {
-				continue;
-			}
-			MeshData mesh = builder.build();
+		// layers in order, and inside a layer the small atlas before the circles
+		List<Key> keys = new ArrayList<>(OPEN.keySet());
+		keys.sort(Comparator.comparingInt((Key k) -> k.layer().ordinal()).thenComparingInt(k -> k.seal() == null ? 0 : 1));
+		for (Key key : keys) {
+			MeshData mesh = OPEN.remove(key).build();
 			if (mesh != null) {
-				PENDING.add(new Object[] {layer, mesh});
+				PENDING.add(new Object[] {key, mesh});
 			}
 		}
+		OPEN.clear();
 		if (PENDING.isEmpty()) {
 			return;
 		}
@@ -179,10 +191,14 @@ public final class FxGeometry {
 					target.getDepthTextureView(), OptionalDouble.empty())) {
 				pass.setUniform("Projection", projectionSlice);
 				for (int i = 0; i < count; i++) {
-					Layer layer = (Layer) PENDING.get(i)[0];
-					pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINES.get(layer)));
+					Key key = (Key) PENDING.get(i)[0];
+					AbstractTexture bound = key.seal() == null ? atlas : key.seal().texture();
+					if (bound == null) {
+						continue;
+					}
+					pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINES.get(key.layer())));
 					pass.setUniform("DynamicTransforms", transform);
-					pass.setUniform("Sampler0", atlas.getTextureView(), atlas.getSampler());
+					pass.setUniform("Sampler0", bound.getTextureView(), bound.getSampler());
 					pass.setVertexBuffer(0, vertices.slice(offsets[i], sizes[i]));
 					pass.setIndexBuffer(indexBuffers[i], sequentials[i].type());
 					pass.drawIndexed(indexCounts[i], 1, 0, 0, 0);

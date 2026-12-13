@@ -69,7 +69,7 @@ public final class FxDraw {
 	// ------------------------------------------------------------------ raw quads
 
 	private void vertex(BufferBuilder b, Vec3 p, float u, float v, int rgb, double alpha, Layer layer) {
-		double nominal = layer == Layer.GLOW ? alpha * GLOW_GAIN * (1.0 - 0.5 * daylight) : alpha;
+		double nominal = layer == Layer.GLOW ? alpha * GLOW_GAIN * (1.0 - 0.6 * daylight) : alpha;
 		int a = (int) Math.round(Math.max(0.0, Math.min(1.0, nominal)) * 255.0);
 		int r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, bl = rgb & 0xFF;
 		if (layer == Layer.SHADE) {
@@ -229,6 +229,64 @@ public final class FxDraw {
 			vertex(b, center.add(d0.scale(outer)), cell.u(u0), cell.v(0), rgb, alpha, layer);
 			vertex(b, center.add(d1.scale(outer)), cell.u(u1), cell.v(0), rgb, alpha, layer);
 			vertex(b, center.add(d1.scale(inner)), cell.u(u1), cell.v(1), rgb, alpha, layer);
+		}
+	}
+
+	/**
+	 * A spell's circle sprite (layer 0 = outer ring, 1 = inner seal) as a disc of the given radius in the plane of e1 and e2, drawn as
+	 * pie slices from angle a0 to a1 so it can be written round. e1 is the picture's right, e2 its up.
+	 */
+	public void disc(Layer layer, SealTexture seal, int ring, Vec3 center, Vec3 e1, Vec3 e2, double radius, double a0, double a1, int rgb, double alpha) {
+		if (a1 - a0 <= 1.0E-4 || alpha <= 0.002 || seal.texture() == null) {
+			return;
+		}
+		BufferBuilder b = FxGeometry.begin(layer, seal);
+		float cu = seal.u(0.5), cv = seal.v(ring, 0.5);
+		for (int k = (int) Math.floor(a0 / DISC_STEP); k * DISC_STEP < a1; k++) {
+			double th0 = Math.max(a0, k * DISC_STEP), th1 = Math.min(a1, (k + 1) * DISC_STEP);
+			if (th1 - th0 < 1.0E-5) {
+				continue;
+			}
+			Vec3 p0 = center.add(e1.scale(Math.cos(th0) * radius)).add(e2.scale(Math.sin(th0) * radius));
+			Vec3 p1 = center.add(e1.scale(Math.cos(th1) * radius)).add(e2.scale(Math.sin(th1) * radius));
+			float u0 = seal.u((1.0 + Math.cos(th0)) / 2.0), v0 = seal.v(ring, (1.0 - Math.sin(th0)) / 2.0);
+			float u1 = seal.u((1.0 + Math.cos(th1)) / 2.0), v1 = seal.v(ring, (1.0 - Math.sin(th1)) / 2.0);
+			vertex(b, center, cu, cv, rgb, alpha, layer);
+			vertex(b, p0, u0, v0, rgb, alpha, layer);
+			vertex(b, p1, u1, v1, rgb, alpha, layer);
+			vertex(b, p1, u1, v1, rgb, alpha, layer);
+		}
+	}
+
+	private static final double DISC_STEP = Math.PI * 2.0 / 64.0;
+
+	// ------------------------------------------------------------------ solid geometry
+
+	/** A fixed light direction for the flat shading of solid faces. */
+	private static final Vec3 SHADING = new Vec3(0.35, 0.8, 0.45).normalize();
+
+	/**
+	 * A flat, opaque face (3 or 4 corners) that writes depth. Its colour is lit like a glowing object: never darker than 60 percent, so
+	 * it keeps its shape and colour in the dark. axisPoint is a point inside the solid, used to turn the face outwards.
+	 */
+	public void solidFace(int rgb, Vec3 axisPoint, Vec3... corners) {
+		Vec3 centroid = Vec3.ZERO;
+		for (Vec3 c : corners) {
+			centroid = centroid.add(c);
+		}
+		centroid = centroid.scale(1.0 / corners.length);
+		Vec3 normal = corners[1].subtract(corners[0]).cross(corners[2].subtract(corners[0])).normalize();
+		if (normal.dot(centroid.subtract(axisPoint)) < 0.0) {
+			normal = normal.scale(-1.0);
+		}
+		double light = 0.6 + 0.4 * Math.max(0.0, normal.dot(SHADING)) + 0.15 * Math.max(0.0, normal.dot(camera.subtract(centroid).normalize()));
+		int r = (int) Math.min(255, ((rgb >> 16) & 0xFF) * light), g = (int) Math.min(255, ((rgb >> 8) & 0xFF) * light), bl = (int) Math.min(255, (rgb & 0xFF) * light);
+		BufferBuilder b = FxGeometry.begin(Layer.SOLID);
+		// the centre of the soft sprite is a fully opaque white texel
+		float u = Cell.SOFT_A.u(0.5F), v = Cell.SOFT_A.v(0.5F);
+		for (int i = 0; i < 4; i++) {
+			Vec3 p = corners[Math.min(i, corners.length - 1)];
+			b.addVertex((float) (p.x - camera.x), (float) (p.y - camera.y), (float) (p.z - camera.z)).setUv(u, v).setColor(r, g, bl, 255);
 		}
 	}
 }

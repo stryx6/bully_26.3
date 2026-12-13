@@ -5,96 +5,105 @@ import net.kraftattacke.bully.client.vfx.FxGeometry.Layer;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A magic circle in the God Wand manner: every tier arrives as a steeply tilted hoop that tumbles and settles level, is written by two
- * points of light running round it in both directions, turns for ever in alternating directions, flashes its halo when it locks and is
- * unwritten by shrinking to its centre. Everything is a function of the ticks since the ring began, nothing is stored.
+ * A magic circle in the God Wand manner, drawn from a spell's own SealDesign. Each of its two rings arrives as a steeply tilted hoop
+ * that tumbles and settles level, is written by two points of light running round it in both directions, turns for ever against the
+ * other ring, flashes its halo when it locks and is unwritten by shrinking to its centre. Everything is a function of the ticks
+ * since the circle began, nothing is stored.
  */
 public final class RuneRing {
-	/** One concentric band. radius is a share of the ring radius, build* are ticks since the ring began. */
-	public record Tier(double radius, Cell strip, int repeats, double spinDegPerTick, int color, int haloColor, double buildStart, double buildTicks, double tiltDeg) {
-	}
-
 	private static final double LOCK_FLASH_TICKS = 7.0;
 	private static final double WRITE_SHARE = 0.55;
+	/** Per ring: ticks until it starts, ticks it takes, and the tilt it arrives at in degrees. */
+	private static final double[][] BUILD = {{2.0, 36.0, 58.0}, {14.0, 30.0, -44.0}};
 
-	private final Tier[] tiers;
+	private final SealTexture seal;
 
-	public RuneRing(Tier... tiers) {
-		this.tiers = tiers;
+	public RuneRing(SealDesign design) {
+		this.seal = SealTexture.of(design);
+	}
+
+	public SealDesign design() {
+		return seal.design();
 	}
 
 	/**
-	 * @param ticks    ticks since the ring began (with partial tick)
-	 * @param unwrite  0 while the ring stands, 0..1 while it shrinks away
+	 * @param e1       the picture's right in the plane of the circle, e2 its up (their cross product is the side the picture reads from)
+	 * @param ticks    ticks since the circle began (with partial tick)
+	 * @param unwrite  0 while the circle stands, 0..1 while it shrinks away
 	 * @param strength overall brightness
 	 */
-	public void draw(FxDraw d, Vec3 center, Vec3 axis, double radius, double ticks, double unwrite, double strength) {
-		Vec3 b1 = perpendicular(axis);
-		Vec3 b2 = axis.cross(b1).normalize();
-		int index = 0;
-		for (Tier tier : tiers) {
-			drawTier(d, tier, index++, center, axis, b1, b2, radius, ticks, unwrite, strength);
+	public void draw(FxDraw d, Vec3 center, Vec3 e1, Vec3 e2, double radius, double ticks, double unwrite, double strength) {
+		// seen from the other side the picture would be mirrored: turn it round so it always reads right
+		if (d.camera.subtract(center).dot(e1.cross(e2)) < 0.0) {
+			e1 = e1.scale(-1.0);
+		}
+		SealDesign design = seal.design();
+		SealDesign.Colors colors = design.colors();
+		for (int ring = 0; ring < 2; ring++) {
+			double spin = ring == 0 ? design.outerSpin() : design.innerSpin();
+			int glyph = ring == 0 ? colors.outerGlyph() : colors.innerGlyph();
+			int glow = ring == 0 ? colors.outerGlow() : colors.innerGlow();
+			int halo = ring == 0 ? colors.outerHalo() : colors.innerHalo();
+			drawRing(d, ring, center, e1, e2, radius, ticks, unwrite, strength, spin, glyph, glow, halo, colors.fill());
 		}
 		if (unwrite > 0.0 && unwrite < 1.0) {
 			// closing blaze: a short flash at the centre that outlives the rings
-			d.glow(center, radius * 0.9, FxPalette.EMBER_SOFT, strength * 1.4 * Math.sin(unwrite * Math.PI));
+			d.glow(center, radius * 0.9, colors.outerHalo(), strength * 1.4 * Math.sin(unwrite * Math.PI));
 		}
 	}
 
-	private void drawTier(FxDraw d, Tier tier, int index, Vec3 center, Vec3 axis, Vec3 b1, Vec3 b2, double radius, double ticks, double unwrite, double strength) {
-		double build = FxDraw.smooth((ticks - tier.buildStart()) / tier.buildTicks());
-		if (build <= 0.0) {
+	private void drawRing(FxDraw d, int ring, Vec3 center, Vec3 e1, Vec3 e2, double radius, double ticks, double unwrite, double strength,
+			double spinDegPerTick, int glyph, int glow, int halo, int fill) {
+		double start = BUILD[ring][0], duration = BUILD[ring][1];
+		double built = (ticks - start) / duration;
+		if (built <= 0.0) {
 			return;
 		}
-		double settled = (ticks - tier.buildStart()) / tier.buildTicks();
-		double fadeIn = FxDraw.smooth(settled / 0.2);
+		double settle = FxDraw.smooth(built);
 		double shrink = unwrite <= 0.0 ? 1.0 : 1.0 - FxDraw.smooth(unwrite);
-		double r = radius * tier.radius() * shrink;
+		double r = radius * shrink;
 		if (r < 0.02) {
 			return;
 		}
-		double alpha = fadeIn * (unwrite <= 0.0 ? 1.0 : Math.sqrt(1.0 - Math.min(1.0, unwrite))) * strength;
+		double alpha = FxDraw.smooth(built / 0.2) * (unwrite <= 0.0 ? 1.0 : Math.sqrt(1.0 - Math.min(1.0, unwrite))) * strength;
 
 		// tilted hoop: tumbles about an axis that turns, level once built
-		double tilt = Math.toRadians(tier.tiltDeg()) * Math.pow(1.0 - build, 2.0);
-		double tumble = ticks * Math.toRadians(14.0) * (index % 2 == 0 ? 1 : -1);
-		Vec3 tiltAxis = b1.scale(Math.cos(tumble)).add(b2.scale(Math.sin(tumble)));
-		double spin = Math.toRadians(tier.spinDegPerTick()) * ticks;
-		Vec3 f1 = rotate(rotate(b1, axis, spin), tiltAxis, tilt);
-		Vec3 f2 = rotate(rotate(b2, axis, spin), tiltAxis, tilt);
+		Vec3 normal = e1.cross(e2).normalize();
+		double tilt = Math.toRadians(BUILD[ring][2]) * Math.pow(1.0 - settle, 2.0);
+		double tumble = ticks * Math.toRadians(14.0) * (ring == 0 ? 1 : -1);
+		Vec3 tiltAxis = e1.scale(Math.cos(tumble)).add(e2.scale(Math.sin(tumble)));
+		double spin = Math.toRadians(spinDegPerTick) * ticks;
+		Vec3 f1 = rotate(rotate(e1, normal, spin), tiltAxis, tilt);
+		Vec3 f2 = rotate(rotate(e2, normal, spin), tiltAxis, tilt);
 
 		// writers: two points leave one spot and draw the ring in both directions until they meet
-		double written = Math.min(1.0, Math.max(0.0, settled / WRITE_SHARE));
-		double start = index * 2.1;
-		double a0 = start - written * Math.PI, a1 = start + written * Math.PI;
+		double written = Math.min(1.0, Math.max(0.0, built / WRITE_SHARE));
+		double begin = Math.PI / 2.0 + ring * 2.1;
+		double a0 = begin - written * Math.PI, a1 = begin + written * Math.PI;
 
-		double since = ticks - (tier.buildStart() + tier.buildTicks());
+		double since = ticks - (start + duration);
 		double flash = since < 0.0 ? 1.0 : 1.0 + 2.0 * Math.max(0.0, 1.0 - since / LOCK_FLASH_TICKS);
-		double length = 2.0 * Math.PI * r / tier.repeats();
-		double half = length / 8.0;
 
-		// a dark ember underlay so the ring still reads against bright ground and sky
-		d.annulus(Layer.BODY, Cell.SOFT_A, center, f1, f2, r - half * 1.5, r + half * 1.5, a0, a1, 1, true, 0x3A1408, 0.85 * alpha);
-		d.annulus(Layer.GLOW, Cell.HALO, center, f1, f2, r - half * 2.2, r + half * 2.2, a0, a1, 1, true, tier.haloColor(), 0.55 * alpha * flash);
-		d.annulus(Layer.GLOW, tier.strip(), center, f1, f2, r - half, r + half, a0, a1, tier.repeats(), false, tier.color(), 2.4 * alpha);
-		d.annulus(Layer.GLOW, Cell.HALO, center, f1, f2, r + half * 0.8, r + half * 1.1, a0, a1, 1, true, FxPalette.WHITE, 0.9 * alpha);
-		d.annulus(Layer.GLOW, Cell.HALO, center, f1, f2, r - half * 1.1, r - half * 0.8, a0, a1, 1, true, FxPalette.WHITE, 0.6 * alpha);
+		if (ring == 0) {
+			// a faint warm fill inside the outer ring, the circle's floor, coming in as it is written
+			plane(d, Layer.BODY, Cell.SOFT_A, center, f1, f2, r * 0.92, fill, 0.32 * alpha * written);
+		}
+		d.disc(Layer.BODY, seal, ring, center, f1, f2, r, a0, a1, glyph, alpha);
+		d.disc(Layer.GLOW, seal, ring, center, f1, f2, r, a0, a1, glow, 1.5 * alpha);
+		plane(d, Layer.GLOW, Cell.HALO, center, f1, f2, r * 1.12, halo, 0.5 * alpha * flash * written);
 
 		if (written < 1.0 && unwrite <= 0.0) {
 			for (double a : new double[] {a0, a1}) {
-				Vec3 tip = center.add(f1.scale(Math.cos(a) * r)).add(f2.scale(Math.sin(a) * r));
-				d.star(tip, half * 2.4, ticks * 0.2, FxPalette.WHITE, 0.95);
-				d.glow(tip, half * 2.0, tier.haloColor(), 0.6);
+				Vec3 tip = center.add(f1.scale(Math.cos(a) * r * 0.8)).add(f2.scale(Math.sin(a) * r * 0.8));
+				d.star(tip, r * 0.16, ticks * 0.2, FxPalette.WHITE, 0.95);
+				d.glow(tip, r * 0.12, halo, 0.6);
 			}
 		}
 	}
 
-	private static Vec3 perpendicular(Vec3 axis) {
-		Vec3 p = axis.cross(new Vec3(0.0, 1.0, 0.0));
-		if (p.lengthSqr() < 1.0E-4) {
-			p = axis.cross(new Vec3(1.0, 0.0, 0.0));
-		}
-		return p.normalize();
+	private static void plane(FxDraw d, Layer layer, Cell cell, Vec3 center, Vec3 f1, Vec3 f2, double radius, int rgb, double alpha) {
+		Vec3 a = f1.scale(radius), b = f2.scale(radius);
+		d.quad(layer, cell, center.subtract(a).subtract(b), center.add(a).subtract(b), center.add(a).add(b), center.subtract(a).add(b), 0, 1, 0, 1, rgb, alpha);
 	}
 
 	/** Rodrigues rotation of v about a unit axis. */

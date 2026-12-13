@@ -1,0 +1,34 @@
+package net.kraftattacke.bully.client.vfx;
+
+/**
+ * The magic circle of one spell. Every spell draws its own: its own geometry, motifs and runes, and its own colours. Only the
+ * rendering (SealTexture, RuneRing, CastCircles) is shared.
+ * <p>
+ * To add a spell, write one class that implements this, one method per ring, and pass an instance to CastCircles. outer() is the
+ * ring that carries the rune band, inner() the seal inside it; the two turn against each other. Both take x and y in -1..1 across
+ * a 1024 px square (y runs down the picture) and return the light, 0..1. Stay inside a radius of about 0.95 so no quad edge shows,
+ * and use SealPaint for crisp anti-aliased lines.
+ */
+public interface SealDesign {
+	/** Colours of the two rings: glyph = the saturated solid, glow = the light on top, halo = the soft light behind. */
+	record Colors(int outerGlyph, int outerGlow, int outerHalo, int innerGlyph, int innerGlow, int innerHalo, int fill) {
+	}
+
+	/** Short unique name, used for the texture. */
+	String id();
+
+	float outer(float x, float y);
+
+	float inner(float x, float y);
+
+	Colors colors();
+
+	/** Degrees per tick; the outer ring turns one way, the inner the other, never still. */
+	default double outerSpin() {
+		return -0.25;
+	}
+
+	default double innerSpin() {
+		return 0.4;
+	}
+}

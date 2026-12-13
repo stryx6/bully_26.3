@@ -1,7 +1,5 @@
 package net.kraftattacke.bully.client.vfx;
 
-import java.util.Random;
-
 import com.mojang.blaze3d.platform.NativeImage;
 import net.kraftattacke.bully.Bully;
 import net.minecraft.client.Minecraft;
@@ -10,7 +8,8 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 /**
- * Every effect sprite, drawn in code: 256 px cells, strips are four cells wide. Nothing is loaded from disk.
+ * The small effect sprites, drawn in code: 256 px cells. Nothing is loaded from disk. The magic circle seals have their own
+ * 1024 px textures, see SealTexture.
  * Grey cells hold the light in rgb with alpha 255 (glow and shade layers read them premultiplied), the alpha cells in the
  * last row carry their shape in alpha for the body layer. Every falloff reaches 0 well inside its cell so no quad edge ever shows.
  */
@@ -18,7 +17,7 @@ public final class FxAtlas {
 	public static final Identifier ID = Identifier.fromNamespaceAndPath(Bully.MOD_ID, "fx/atlas");
 	private static final int CELL = 256;
 	private static final int WIDTH = 1024;
-	private static final int HEIGHT = 1536;
+	private static final int HEIGHT = 1280;
 	/** Half a texel in from the cell border, so linear filtering never reaches the next cell. */
 	private static final float INSET = 1.5F;
 
@@ -26,16 +25,15 @@ public final class FxAtlas {
 	public enum Cell {
 		HALO(0, 0, 1, 1), STAR(1, 0, 1, 1), STREAK(2, 0, 1, 1), SMOKE(3, 0, 1, 1),
 		RING(0, 1, 1, 1), CORE(1, 1, 1, 1), FIBRE(2, 1, 1, 1), RAYS(3, 1, 1, 1),
-		RUNES(0, 2, 4, 1), DASHES(0, 3, 4, 1),
 		SMOKE_A(0, 4, 1, 1), SOFT_A(1, 4, 1, 1), BODY_A(2, 4, 1, 1), DISC_A(3, 4, 1, 1);
 
 		public final float u0, v0, u1, v1;
-		final int col, row, width;
+		final int col, row, size;
 
 		Cell(int col, int row, int w, int h) {
 			this.col = col;
 			this.row = row;
-			this.width = w;
+			this.size = w;
 			u0 = (col * CELL + INSET) / WIDTH;
 			v0 = (row * CELL + INSET) / HEIGHT;
 			u1 = ((col + w) * CELL - INSET) / WIDTH;
@@ -101,8 +99,6 @@ public final class FxAtlas {
 		grey(out, Cell.CORE, FxAtlas::core);
 		grey(out, Cell.FIBRE, FxAtlas::fibre);
 		grey(out, Cell.RAYS, FxAtlas::rays);
-		grey(out, Cell.RUNES, runes());
-		grey(out, Cell.DASHES, FxAtlas::dashes);
 		alpha(out, Cell.SMOKE_A, (x, y) -> smoke(x, y, 29));
 		alpha(out, Cell.SOFT_A, (x, y) -> (float) Math.pow(Math.max(0.0, 1.0 - Math.hypot(x, y) / 0.94), 1.4));
 		alpha(out, Cell.BODY_A, FxAtlas::bodyGradient);
@@ -119,20 +115,20 @@ public final class FxAtlas {
 	}
 
 	private static void fill(int[] out, Cell cell, Shape shape, boolean alphaShape) {
-		int col = cell.col;
-		int row = cell.row;
-		int w = cell.width * CELL;
-		int h = CELL;
-		boolean strip = w > CELL;
-		for (int py = 0; py < h; py++) {
-			for (int px = 0; px < w; px++) {
-				float x = strip ? (px + 0.5F) / w : ((px + 0.5F) / w) * 2.0F - 1.0F;
-				float y = ((py + 0.5F) / h) * 2.0F - 1.0F;
-				int v = Math.round(Math.max(0.0F, Math.min(1.0F, shape.at(x, y))) * 255.0F);
-				int abgr = alphaShape ? (v << 24) | 0xFFFFFF : 0xFF000000 | (v << 16) | (v << 8) | v;
-				out[(row * CELL + py) * WIDTH + col * CELL + px] = abgr;
+		int n = cell.size * CELL;
+		for (int py = 0; py < n; py++) {
+			for (int px = 0; px < n; px++) {
+				float x = ((px + 0.5F) / n) * 2.0F - 1.0F;
+				float y = ((py + 0.5F) / n) * 2.0F - 1.0F;
+				put(out, cell, px, py, shape.at(x, y), alphaShape);
 			}
 		}
+	}
+
+	private static void put(int[] out, Cell cell, int px, int py, float light, boolean alphaShape) {
+		int v = Math.round(Math.max(0.0F, Math.min(1.0F, light)) * 255.0F);
+		int abgr = alphaShape ? (v << 24) | 0xFFFFFF : 0xFF000000 | (v << 16) | (v << 8) | v;
+		out[(cell.row * CELL + py) * WIDTH + cell.col * CELL + px] = abgr;
 	}
 
 	private static float smooth(float t) {
@@ -251,81 +247,4 @@ public final class FxAtlas {
 		return smooth((ragged - r) / 0.25F) * 0.9F * edge(r);
 	}
 
-	// ------------------------------------------------------------------ rune strips
-
-	/** Our own glyph set: eight signs per strip made of a stem and a few branches, ticks, triangles and dots, between two rails. */
-	private static Shape runes() {
-		float[][][] glyphs = new float[8][][];
-		Random random = new Random(7741);
-		for (int g = 0; g < glyphs.length; g++) {
-			glyphs[g] = glyph(random);
-		}
-		return (x, y) -> {
-			float railDistance = Math.min(Math.abs(y + 0.74F), Math.abs(y - 0.74F));
-			float rails = (float) Math.exp(-Math.pow(railDistance / 0.018F, 2)) * 0.8F + 0.18F * (float) Math.exp(-Math.pow(railDistance / 0.07F, 2));
-			float tick = Math.abs(y) > 0.66F && Math.abs(y) < 0.74F && (int) (x * 128.0F) % 2 == 0 ? 0.35F : 0.0F;
-			int g = Math.min(7, (int) (x * 8.0F));
-			float gx = (x * 8.0F - g) * 2.0F - 1.0F;
-			float line = 0.0F;
-			for (float[] stroke : glyphs[g]) {
-				line = Math.max(line, strokeLight(gx * 0.5F, y * 0.62F, stroke));
-			}
-			float mask = 1.0F - smooth((Math.abs(y) - 0.86F) / 0.1F);
-			return Math.min(1.0F, rails + tick + line) * mask;
-		};
-	}
-
-	/** Strokes as x0,y0,x1,y1 in a box of about +-0.45. */
-	private static float[][] glyph(Random random) {
-		java.util.List<float[]> strokes = new java.util.ArrayList<>();
-		strokes.add(new float[] {0.0F, -0.42F, 0.0F, 0.42F});
-		int branches = 2 + random.nextInt(3);
-		for (int i = 0; i < branches; i++) {
-			float y0 = -0.35F + random.nextFloat() * 0.7F;
-			float side = random.nextBoolean() ? 1.0F : -1.0F;
-			float dx = 0.14F + random.nextFloat() * 0.26F;
-			float dy = (random.nextFloat() - 0.5F) * 0.5F;
-			strokes.add(new float[] {0.0F, y0, side * dx, y0 + dy});
-		}
-		switch (random.nextInt(4)) {
-			case 0 -> {
-				strokes.add(new float[] {-0.3F, 0.4F, 0.3F, 0.4F});
-			}
-			case 1 -> {
-				strokes.add(new float[] {-0.25F, -0.42F, 0.0F, -0.2F});
-				strokes.add(new float[] {0.25F, -0.42F, 0.0F, -0.2F});
-			}
-			case 2 -> {
-				strokes.add(new float[] {0.0F, 0.0F, 0.24F, 0.0F});
-				strokes.add(new float[] {0.24F, 0.0F, 0.24F, 0.2F});
-			}
-			default -> {
-				strokes.add(new float[] {-0.2F, -0.1F, -0.2F, -0.1F});
-			}
-		}
-		return strokes.toArray(new float[0][]);
-	}
-
-	private static float strokeLight(float x, float y, float[] s) {
-		float dx = s[2] - s[0], dy = s[3] - s[1];
-		float lengthSq = dx * dx + dy * dy;
-		float t = lengthSq < 1.0E-6F ? 0.0F : Math.max(0.0F, Math.min(1.0F, ((x - s[0]) * dx + (y - s[1]) * dy) / lengthSq));
-		float d = (float) Math.hypot(x - (s[0] + dx * t), y - (s[1] + dy * t));
-		return (float) Math.exp(-Math.pow(d / 0.022F, 2)) * 0.95F + 0.22F * (float) Math.exp(-Math.pow(d / 0.06F, 2));
-	}
-
-	/** Second strip: a dashed rail, a swirl line and a row of dots. */
-	private static float dashes(float x, float y) {
-		float dashPhase = (x * 32.0F) % 1.0F;
-		float dash = dashPhase < 0.62F ? 1.0F : 0.0F;
-		float soft = smooth(dashPhase / 0.04F) * (1.0F - smooth((dashPhase - 0.58F) / 0.04F));
-		float band = (float) Math.exp(-Math.pow((y + 0.55F) / 0.05F, 2));
-		float swirlY = 0.1F + 0.28F * (float) Math.sin(x * Math.PI * 2.0 * 6.0);
-		float swirl = (float) Math.exp(-Math.pow((y - swirlY) / 0.028F, 2)) * 0.9F;
-		float dotPhase = (x * 64.0F) % 1.0F;
-		float dots = (float) Math.exp(-(Math.pow((dotPhase - 0.5F) / 0.14F, 2) + Math.pow((y - 0.68F) / 0.05F, 2)));
-		float rim = (float) Math.exp(-Math.pow((y + 0.86F) / 0.012F, 2)) * 0.7F;
-		float mask = 1.0F - smooth((Math.abs(y) - 0.86F) / 0.1F);
-		return Math.min(1.0F, band * soft * dash + swirl + dots * 0.9F + rim) * mask;
-	}
 }

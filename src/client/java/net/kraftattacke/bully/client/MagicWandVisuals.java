@@ -282,10 +282,9 @@ public final class MagicWandVisuals {
 			LAST_CHARGE.put(player.getUUID(), charge);
 			String modeId = normalizeMode(MagicWandItem.getModeId(stack));
 			if (modeId.equals("red")) {
-				// Ember Lance has its own effect layer: the rune ring at the wand tip
+				// Ember Lance has its own effect layer: a ground circle and a back circle
 				boolean firstPerson = player == client.player && client.options.getCameraType() == CameraType.FIRST_PERSON && client.getCameraEntity() == client.player;
-				Vec3 tip = firstPerson ? firstPersonCrystalPosition(client, camera, cameraPosition) : MagicWandItem.getWandParticleOrigin(player, player.getUsedItemHand());
-				net.kraftattacke.bully.client.vfx.EmberLance.charging(player, tip, partialTick);
+				net.kraftattacke.bully.client.vfx.EmberLance.charging(player, partialTick, firstPerson);
 				continue;
 			}
 			Vec3 feet = player.getPosition(partialTick);

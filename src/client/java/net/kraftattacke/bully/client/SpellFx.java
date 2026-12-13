@@ -86,8 +86,7 @@ public final class SpellFx {
 			return;
 		}
 		if (payload.kind().equals("ix_ember")) {
-			// Ember Lance impact is drawn by the effect layer; the payload only tells it when the bolt arrives
-			net.kraftattacke.bully.client.vfx.EmberLance.impact(payload.duration());
+			// Ember Lance impact is drawn by the effect layer from the beam payload
 			return;
 		}
 		if (PixelFx.handle(payload.kind(), payload.pos(), payload.pos2(), payload.radius(), payload.duration())) {

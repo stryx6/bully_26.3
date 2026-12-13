@@ -8,14 +8,15 @@ import net.kraftattacke.bully.client.vfx.FxGeometry.Layer;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Where the lance lands: a star flash, a column of light, sparks on ballistic arcs (about 14 ticks), smoke that rises and darkens
- * the air for about 40, a ground pool that opens in two ticks and ebbs over a second, and a scorch that stays a little longer.
+ * Where the lance lands: a star flash, a fire sphere with a white rim and radial rays (about 9 ticks), a column of light, sparks on ballistic
+ * arcs (about 14 ticks), a few thin warm wisps of smoke (about 20), a ground pool that opens in two ticks and ebbs over a second, and a
+ * scorch that stays a little longer.
  */
 public final class ImpactBurst implements FxScene.Effect {
 	private static final int SPARKS = 26;
-	private static final int PUFFS = 11;
+	private static final int PUFFS = 12;
 	private static final double SPARK_LIFE = 14.0;
-	private static final double SMOKE_LIFE = 40.0;
+	private static final double SMOKE_LIFE = 20.0;
 	private static final double POOL_LIFE = 22.0;
 	private static final double SCORCH_LIFE = 70.0;
 
@@ -70,6 +71,7 @@ public final class ImpactBurst implements FxScene.Effect {
 		}
 		screen(d, t);
 		flash(d, t);
+		sphere(d, t);
 		column(d, t);
 		sparks(d, t);
 		smoke(d, t);
@@ -88,7 +90,7 @@ public final class ImpactBurst implements FxScene.Effect {
 		if (!decisive) {
 			return;
 		}
-		FxPost.dim((float) (0.3 * FxDraw.smooth(t / 2.0) * (1.0 - FxDraw.smooth((t - 14.0) / 16.0))));
+		FxPost.dim((float) (0.22 * FxDraw.smooth(t / 2.0) * (1.0 - FxDraw.smooth((t - 14.0) / 16.0))));
 		if (!BullyConfig.get().visuals.impactFrames || !FxPost.bloomOrInkAvailable()) {
 			return;
 		}
@@ -98,7 +100,7 @@ public final class ImpactBurst implements FxScene.Effect {
 		} else if (t < 2.0) {
 			FxPost.ink(2);
 		} else if (t < 16.0) {
-			FxPost.flash((float) (0.5 * Math.exp(-(t - 2.0) / 2.5)));
+			FxPost.flash((float) (0.25 * Math.exp(-(t - 2.0) / 2.5)));
 		}
 	}
 
@@ -110,6 +112,25 @@ public final class ImpactBurst implements FxScene.Effect {
 		d.glow(point, 3.4 * size * (0.6 + 0.4 * f), tint, 2.4 * f);
 		d.star(point, 3.2 * size * (0.4 + 0.6 * f), 0.3, FxPalette.WHITE, f);
 		d.star(point, 2.2 * size * f, 0.3 + Math.PI / 4.0, hot, f * 0.8);
+	}
+
+	/** A bright shell of fire: saturated body, a white rim and rays, growing for about 9 ticks. */
+	private void sphere(FxDraw d, double t) {
+		if (t > 10.0) {
+			return;
+		}
+		double u = t / 10.0;
+		double grow = 1.0 - (1.0 - u) * (1.0 - u);
+		double r = size * (0.6 + 2.2 * grow);
+		double fade = 1.0 - FxDraw.smooth((t - 4.0) / 6.0);
+		Vec3 at = point.add(0.0, 0.2, 0.0);
+		d.sprite(Layer.BODY, Cell.SOFT_A, at, r * 1.25, 0.0, 0xE8420F, 0.9 * fade);
+		d.sprite(Layer.BODY, Cell.SOFT_A, at, r * 0.85, 0.0, 0xFF9A24, 0.95 * fade);
+		d.sprite(Layer.BODY, Cell.SOFT_A, at, r * 0.45, 0.0, decisive ? 0xFFE9B0 : 0xFFD060, fade);
+		d.sprite(Layer.GLOW, Cell.RING, at, r * 1.15, 0.0, FxPalette.WHITE, 2.4 * (1.0 - u));
+		d.sprite(Layer.GLOW, Cell.HALO, at, r * 0.7, 0.0, hot, 2.0 * fade);
+		d.sprite(Layer.GLOW, Cell.RAYS, at, r * 2.4, t * 0.15, tint, 1.8 * (1.0 - u));
+		d.sprite(Layer.GLOW, Cell.RAYS, at, r * 1.7, -t * 0.2 + 0.5, FxPalette.WHITE, 1.2 * (1.0 - u));
 	}
 
 	/** A camera facing column of light over the point. */
@@ -142,20 +163,19 @@ public final class ImpactBurst implements FxScene.Effect {
 		return point.add(s[0] * t * size, s[1] * t * size - 0.5 * 0.028 * t * t * size, s[2] * t * size);
 	}
 
-	/** Smoke: the shade layer darkens what is behind, the body layer is the lit grey-orange face of the same puffs. */
+	/** Thin warm-grey wisps that rise and spread, gone in about 20 ticks. */
 	private void smoke(FxDraw d, double t) {
 		for (double[] p : puffs) {
-			double age = t - p[2];
+			double age = t - p[2] * 0.5;
 			if (age < 0.0 || age > SMOKE_LIFE) {
 				continue;
 			}
 			double f = age / SMOKE_LIFE;
-			double envelope = FxDraw.smooth(age / 5.0) * (1.0 - FxDraw.smooth((f - 0.4) / 0.6));
-			Vec3 at = point.add(p[0] * size * (0.4 + f), 0.2 + age * p[3] * 1.6, p[1] * size * (0.4 + f));
-			double radius = (0.55 + 1.5 * f) * size;
-			d.sprite(Layer.SHADE, Cell.SMOKE, at, radius, p[4] + f * 0.6, 0xFFFFFF, 0.5 * envelope);
-			int lit = FxDraw.mix(tint, 0x2A1E18, Math.min(1.0, f * 1.6));
-			d.sprite(Layer.BODY, Cell.SMOKE_A, at.add(d.forward.scale(-0.05)), radius * 0.92, p[4] + f * 0.6, lit, 0.5 * envelope * (1.0 - f * 0.5));
+			double envelope = FxDraw.smooth(age / 4.0) * (1.0 - FxDraw.smooth((f - 0.3) / 0.7));
+			Vec3 at = point.add(p[0] * size * (0.3 + f), 0.3 + age * p[3] * 2.2, p[1] * size * (0.3 + f));
+			double radius = (0.4 + 0.9 * f) * size;
+			int rgb = FxDraw.mix(0xB09078, 0x756860, f);
+			d.sprite(Layer.BODY, Cell.SMOKE_A, at, radius, p[4] + f * 0.5, rgb, 0.3 * envelope);
 		}
 	}
 
@@ -176,7 +196,9 @@ public final class ImpactBurst implements FxScene.Effect {
 			flat(d, Layer.GLOW, Cell.RING, centre.add(0.0, 0.008, 0.0), x, z, size * (0.8 + 2.6 * grow), tint, 2.2 * (1.0 - grow));
 		}
 		double scorch = FxDraw.smooth(t / 3.0) * (1.0 - FxDraw.smooth((t - 30.0) / (SCORCH_LIFE - 30.0)));
-		flat(d, Layer.BODY, Cell.DISC_A, centre.add(0.0, 0.001, 0.0), x, z, size * 1.5, 0x120A06, 0.8 * scorch);
+		flat(d, Layer.BODY, Cell.DISC_A, centre.add(0.0, 0.001, 0.0), x, z, size * 1.5, 0x120A06, 0.7 * scorch);
+		// the only use of the shade layer: a soft darkening of the ground under the burn
+		flat(d, Layer.SHADE, Cell.HALO, centre.add(0.0, 0.002, 0.0), x, z, size * 2.0, 0xFFFFFF, 0.35 * scorch);
 	}
 
 	private static void flat(FxDraw d, Layer layer, Cell cell, Vec3 centre, Vec3 x, Vec3 z, double radius, int rgb, double alpha) {
