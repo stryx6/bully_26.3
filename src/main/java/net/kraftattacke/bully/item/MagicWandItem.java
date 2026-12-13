@@ -454,42 +454,77 @@ public class MagicWandItem extends Item {
 	}
 
 	static boolean castLifeBloom(ServerLevel level, Player player, InteractionHand hand, float charge, float steppedCharge, boolean particles) {
+		return castLifeBloom(level, player, hand, charge, steppedCharge, particles, 0, null);
+	}
+
+	/**
+	 * The seed flies for emberFlightTicks, then the bloom opens: heal, damage and effects land in that same tick, and so does onLand (the
+	 * bloom zone of the Enhanced set). zoneTicks only tells the client how long the zone lasts, so it can draw it. What the landing depends on
+	 * (damage scale, thorn rune) is taken now, because it is reset when the cast ends.
+	 */
+	static boolean castLifeBloom(ServerLevel level, Player player, InteractionHand hand, float charge, float steppedCharge, boolean particles, int zoneTicks, Runnable onLand) {
 		SpellTarget target = findTarget(level, player, LIFE_BLOOM_BASE_RANGE + charge * LIFE_BLOOM_CHARGED_RANGE_BONUS);
 		Vec3 center = target.ground();
 		double radius = LIFE_BLOOM_BASE_RADIUS + charge * LIFE_BLOOM_CHARGED_RADIUS_BONUS;
-		List<LivingEntity> targets = getLifeBloomEntitiesAround(level, player, center, radius);
-
 		Vec3 origin = getWandParticleOrigin(player, hand);
-		spawnBeam(level, origin, center, SpellMode.GREEN);
 		if (particles) {
-		spawnLifeBloomField(level, center, radius, charge);
-		spawnHelix(level, origin, center, SpellMode.GREEN);
-		spawnRisingRings(level, center, SpellMode.GREEN, radius * 0.8, 4);
-		spawnPillar(level, center, SpellMode.GREEN, 2.5 + charge * 1.5, 0.6);
-		spawnExplosion(level, center, SpellMode.GREEN, charge);
+			// the seed, the circles and the bloom are drawn by the client effect layer (vfx package)
+			spawnBeam(level, origin, center, SpellMode.GREEN);
+			net.kraftattacke.bully.network.SpellFxPayload.send(level, "bloom", center, origin, radius, zoneTicks);
 		}
-		boolean hitLivingTarget = !targets.isEmpty();
-		applyLifeBloomHealing(level, player, LIFE_BLOOM_SELF_HEAL + charge * LIFE_BLOOM_CHARGED_SELF_HEAL_BONUS, charge, hitLivingTarget);
 		playCastSound(level, origin, center, SpellMode.GREEN, charge);
 
-		DamageSource source = createDamageSource(level, SpellMode.GREEN, player);
-		for (LivingEntity livingTarget : targets) {
-			if (isLifeBloomFriendly(player, livingTarget)) {
-				applyLifeBloomHealing(level, livingTarget, LIFE_BLOOM_ALLY_HEAL + charge * LIFE_BLOOM_CHARGED_ALLY_HEAL_BONUS, charge, true);
-				continue;
+		float scale = castScale;
+		boolean thorn = WandRunes.casting(WandRunes.THORN);
+		UUID caster = player.getUUID();
+		int[] ticksLeft = {emberFlightTicks(origin, center)};
+		SpellZones.add(() -> {
+			if (--ticksLeft[0] > 0) {
+				return true;
 			}
-
-			livingTarget.hurtServer(level, source, (LIFE_BLOOM_HOSTILE_DAMAGE + charge * LIFE_BLOOM_CHARGED_HOSTILE_DAMAGE_BONUS) * castScale);
-			ElementalReactions.hit(level, player, livingTarget, SpellMode.GREEN);
-			livingTarget.addEffect(new MobEffectInstance(MobEffects.DARKNESS, effectDurationTicks(LIFE_BLOOM_DARKNESS_SECONDS, LIFE_BLOOM_CHARGED_DARKNESS_SECONDS_BONUS, steppedCharge), charge > 0.75F ? 1 : 0, false, true, true));
-			livingTarget.addEffect(new MobEffectInstance(ModEffects.GRIEVOUS_WOUNDS, effectDurationTicks(LIFE_BLOOM_GRIEVOUS_WOUNDS_SECONDS, LIFE_BLOOM_CHARGED_GRIEVOUS_WOUNDS_SECONDS_BONUS, steppedCharge), charge > 0.75F ? 1 : 0, false, true, true));
-			livingTarget.addEffect(new MobEffectInstance(MobEffects.WITHER, effectDurationTicks(LIFE_BLOOM_WITHER_SECONDS, LIFE_BLOOM_CHARGED_WITHER_SECONDS_BONUS, steppedCharge), charge > 0.75F ? 1 : 0, false, true, true));
-			livingTarget.addEffect(new MobEffectInstance(MobEffects.POISON, effectDurationTicks(LIFE_BLOOM_POISON_SECONDS, LIFE_BLOOM_CHARGED_POISON_SECONDS_BONUS, steppedCharge), charge > 0.75F ? 1 : 0, false, true, true));
-			livingTarget.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, effectDurationTicks(LIFE_BLOOM_WEAKNESS_SECONDS, LIFE_BLOOM_CHARGED_WEAKNESS_SECONDS_BONUS, steppedCharge), 0, false, true, true));
-			spawnLifeBloomTargetParticles(level, livingTarget, false, charge);
-		}
-
+			// a caster who has left or died, or a chunk that is no longer loaded, ends the bloom quietly
+			Player owner = level.getPlayerByUUID(caster);
+			if (owner != null && owner.isAlive() && level.isLoaded(BlockPos.containing(center))) {
+				landLifeBloom(level, owner, center, radius, charge, steppedCharge, scale, thorn);
+				if (onLand != null) {
+					onLand.run();
+				}
+			}
+			return false;
+		});
 		return true;
+	}
+
+	/** The bloom opens: whoever stands in it now is healed or hurt. */
+	private static void landLifeBloom(ServerLevel level, Player player, Vec3 center, double radius, float charge, float steppedCharge, float scale, boolean thorn) {
+		// the elemental reaction reads the scale of the cast that is running, and none is
+		float before = castScale;
+		castScale = scale;
+		try {
+			List<LivingEntity> targets = getLifeBloomEntitiesAround(level, player, center, radius);
+			boolean hitLivingTarget = !targets.isEmpty();
+			applyLifeBloomHealing(level, player, LIFE_BLOOM_SELF_HEAL + charge * LIFE_BLOOM_CHARGED_SELF_HEAL_BONUS, charge, hitLivingTarget, thorn);
+			playSound(level, center, ModSounds.BLOOM_CHIME, 0.8F, 1.2F);
+
+			DamageSource source = createDamageSource(level, SpellMode.GREEN, player);
+			for (LivingEntity livingTarget : targets) {
+				if (isLifeBloomFriendly(player, livingTarget)) {
+					applyLifeBloomHealing(level, livingTarget, LIFE_BLOOM_ALLY_HEAL + charge * LIFE_BLOOM_CHARGED_ALLY_HEAL_BONUS, charge, true, thorn);
+					continue;
+				}
+
+				livingTarget.hurtServer(level, source, (LIFE_BLOOM_HOSTILE_DAMAGE + charge * LIFE_BLOOM_CHARGED_HOSTILE_DAMAGE_BONUS) * scale);
+				ElementalReactions.hit(level, player, livingTarget, SpellMode.GREEN);
+				livingTarget.addEffect(new MobEffectInstance(MobEffects.DARKNESS, effectDurationTicks(LIFE_BLOOM_DARKNESS_SECONDS, LIFE_BLOOM_CHARGED_DARKNESS_SECONDS_BONUS, steppedCharge), charge > 0.75F ? 1 : 0, false, true, true));
+				livingTarget.addEffect(new MobEffectInstance(ModEffects.GRIEVOUS_WOUNDS, effectDurationTicks(LIFE_BLOOM_GRIEVOUS_WOUNDS_SECONDS, LIFE_BLOOM_CHARGED_GRIEVOUS_WOUNDS_SECONDS_BONUS, steppedCharge), charge > 0.75F ? 1 : 0, false, true, true));
+				livingTarget.addEffect(new MobEffectInstance(MobEffects.WITHER, effectDurationTicks(LIFE_BLOOM_WITHER_SECONDS, LIFE_BLOOM_CHARGED_WITHER_SECONDS_BONUS, steppedCharge), charge > 0.75F ? 1 : 0, false, true, true));
+				livingTarget.addEffect(new MobEffectInstance(MobEffects.POISON, effectDurationTicks(LIFE_BLOOM_POISON_SECONDS, LIFE_BLOOM_CHARGED_POISON_SECONDS_BONUS, steppedCharge), charge > 0.75F ? 1 : 0, false, true, true));
+				livingTarget.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, effectDurationTicks(LIFE_BLOOM_WEAKNESS_SECONDS, LIFE_BLOOM_CHARGED_WEAKNESS_SECONDS_BONUS, steppedCharge), 0, false, true, true));
+				spawnLifeBloomTargetParticles(level, livingTarget, false, charge);
+			}
+		} finally {
+			castScale = before;
+		}
 	}
 
 	public static double frostRadius(float charge) {
@@ -624,18 +659,23 @@ public class MagicWandItem extends Item {
 	}
 
 	static void applyLifeBloomHealing(ServerLevel level, LivingEntity target, float healAmount, float charge, boolean grantStatusEffects) {
+		applyLifeBloomHealing(level, target, healAmount, charge, grantStatusEffects, WandRunes.casting(WandRunes.THORN));
+	}
+
+	static void applyLifeBloomHealing(ServerLevel level, LivingEntity target, float healAmount, float charge, boolean grantStatusEffects, boolean thorn) {
 		if (grantStatusEffects) {
 			cleanseLifeBloomTarget(target);
 		}
 		target.heal(healAmount);
-		if (WandRunes.casting(WandRunes.THORN)) {
+		if (thorn) {
 			WandRunes.thorn(level, target);
 		}
+		// no swirls round the body: the petals of the effect layer show the heal
 		if (grantStatusEffects) {
-			target.addEffect(new MobEffectInstance(MobEffects.REGENERATION, effectDurationTicks(LIFE_BLOOM_REGEN_SECONDS, LIFE_BLOOM_CHARGED_REGEN_SECONDS_BONUS, charge), charge > 0.8F ? 1 : 0, false, true, true));
-			target.addEffect(new MobEffectInstance(MobEffects.SATURATION, effectDurationTicks(LIFE_BLOOM_SATURATION_SECONDS, LIFE_BLOOM_CHARGED_SATURATION_SECONDS_BONUS, charge), charge > 0.8F ? 1 : 0, false, true, true));
+			target.addEffect(new MobEffectInstance(MobEffects.REGENERATION, effectDurationTicks(LIFE_BLOOM_REGEN_SECONDS, LIFE_BLOOM_CHARGED_REGEN_SECONDS_BONUS, charge), charge > 0.8F ? 1 : 0, false, false, true));
+			target.addEffect(new MobEffectInstance(MobEffects.SATURATION, effectDurationTicks(LIFE_BLOOM_SATURATION_SECONDS, LIFE_BLOOM_CHARGED_SATURATION_SECONDS_BONUS, charge), charge > 0.8F ? 1 : 0, false, false, true));
 			if (charge > 0.55F) {
-				target.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, effectDurationTicks(LIFE_BLOOM_ABSORPTION_SECONDS, LIFE_BLOOM_CHARGED_ABSORPTION_SECONDS_BONUS, charge), 0, false, true, true));
+				target.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, effectDurationTicks(LIFE_BLOOM_ABSORPTION_SECONDS, LIFE_BLOOM_CHARGED_ABSORPTION_SECONDS_BONUS, charge), 0, false, false, true));
 			}
 		}
 		spawnLifeBloomTargetParticles(level, target, true, charge);
@@ -810,25 +850,9 @@ public class MagicWandItem extends Item {
 		}
 	}
 
-	static void spawnLifeBloomField(ServerLevel level, Vec3 center, double radius, float charge) {
-		spawnBurst(level, center, SpellMode.GREEN, 56 + (int) (charge * 42), radius * 0.14);
-		spawnImpactRing(level, center, SpellMode.GREEN, radius * 0.65, 34);
-		spawnImpactRing(level, center, SpellMode.GREEN, radius, 46);
-		level.sendParticles(ParticleTypes.COMPOSTER, center.x, center.y + 0.2, center.z, 26 + (int) (charge * 22), radius * 0.3, 0.35, radius * 0.3, 0.02);
-		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, center.x, center.y + 0.45, center.z, 18 + (int) (charge * 20), radius * 0.2, 0.45, radius * 0.2, 0.02);
-	}
-
+	/** The petals (healing) or the vines (hostile) round a body are drawn by the effect layer. */
 	static void spawnLifeBloomTargetParticles(ServerLevel level, LivingEntity target, boolean healing, float charge) {
-		Vec3 center = target.getEyePosition().add(0.0, -0.25, 0.0);
-		if (healing) {
-			level.sendParticles(ParticleTypes.HEART, center.x, center.y + 0.25, center.z, 2 + (int) (charge * 3), 0.28, 0.26, 0.28, 0.02);
-			level.sendParticles(ParticleTypes.HAPPY_VILLAGER, center.x, center.y, center.z, 8 + (int) (charge * 8), 0.32, 0.28, 0.32, 0.035);
-			level.sendParticles(SpellMode.GREEN.secondaryDust(0.8F), center.x, center.y, center.z, 10 + (int) (charge * 10), 0.3, 0.32, 0.3, 0.02);
-			return;
-		}
-
-		level.sendParticles(ParticleTypes.WITCH, center.x, center.y, center.z, 12 + (int) (charge * 10), 0.35, 0.32, 0.35, 0.04);
-		level.sendParticles(SpellMode.GREEN.dust(0.75F), center.x, center.y, center.z, 8 + (int) (charge * 8), 0.24, 0.25, 0.24, 0.02);
+		net.kraftattacke.bully.network.SpellFxPayload.send(level, healing ? "petals" : "vines", target.position(), target.position(), target.getBbHeight(), healing ? 26 : 16);
 	}
 
 	static Vec3 perpendicularTo(Vec3 forward) {

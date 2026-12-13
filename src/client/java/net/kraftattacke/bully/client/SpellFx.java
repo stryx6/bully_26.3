@@ -114,6 +114,9 @@ public final class SpellFx {
 		if (payload.kind().equals("ix_hole")) {
 			return;
 		}
+		if (net.kraftattacke.bully.client.vfx.LifeBloom.handle(payload.kind(), payload.pos(), payload.pos2(), payload.radius(), payload.duration())) {
+			return;
+		}
 		if (PixelFx.handle(payload.kind(), payload.pos(), payload.pos2(), payload.radius(), payload.duration())) {
 			return;
 		}

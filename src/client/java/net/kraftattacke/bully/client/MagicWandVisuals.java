@@ -243,6 +243,10 @@ public final class MagicWandVisuals {
 			castBlackHole(client, caster, payload);
 			return;
 		}
+		if (normalizeMode(payload.modeId()).equals("green")) {
+			castLifeBloom(client, caster, payload);
+			return;
+		}
 		BeamEffect effect = new BeamEffect(payload.start(), payload.end(), normalizeMode(payload.modeId()), client.level.getGameTime(), eye, dir,
 				caster != null ? LAST_CHARGE.getOrDefault(caster.getUUID(), 1.0F) : 1.0F, caster != null ? PHASE.getOrDefault(caster.getUUID(), 0.0) : 0.0);
 		BEAMS.add(effect);
@@ -289,6 +293,15 @@ public final class MagicWandVisuals {
 				? () -> firstPersonCrystalPosition(client, client.gameRenderer.mainCamera(), client.gameRenderer.mainCamera().position())
 				: payload::start;
 		net.kraftattacke.bully.client.vfx.BlackHole.cast(caster != null ? caster.getUUID() : new java.util.UUID(0L, 0L), tip, payload.end());
+	}
+
+	/** Life Bloom is drawn by the effect layer too; in first person the seed leaves the wand crystal on screen. */
+	private static void castLifeBloom(Minecraft client, AbstractClientPlayer caster, MagicWandBeamPayload payload) {
+		boolean firstPerson = caster != null && caster == client.player && client.options.getCameraType() == CameraType.FIRST_PERSON && client.getCameraEntity() == client.player;
+		java.util.function.Supplier<Vec3> tip = firstPerson
+				? () -> firstPersonCrystalPosition(client, client.gameRenderer.mainCamera(), client.gameRenderer.mainCamera().position())
+				: payload::start;
+		net.kraftattacke.bully.client.vfx.LifeBloom.cast(caster != null ? caster.getUUID() : new java.util.UUID(0L, 0L), tip, payload.start(), payload.end());
 	}
 
 	private static void render(LevelRenderContext context) {
@@ -349,6 +362,12 @@ public final class MagicWandVisuals {
 				// Black Hole has its own effect layer too: a ground circle and a small void behind the caster
 				boolean firstPerson = player == client.player && client.options.getCameraType() == CameraType.FIRST_PERSON && client.getCameraEntity() == client.player;
 				net.kraftattacke.bully.client.vfx.BlackHole.charging(player, partialTick, firstPerson);
+				continue;
+			}
+			if (modeId.equals("green")) {
+				// Life Bloom has its own effect layer: a ground circle and a blossom seal behind the back
+				boolean firstPerson = player == client.player && client.options.getCameraType() == CameraType.FIRST_PERSON && client.getCameraEntity() == client.player;
+				net.kraftattacke.bully.client.vfx.LifeBloom.charging(player, partialTick, firstPerson);
 				continue;
 			}
 			Vec3 feet = player.getPosition(partialTick);

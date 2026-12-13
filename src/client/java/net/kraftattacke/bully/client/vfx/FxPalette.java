@@ -33,6 +33,15 @@ public final class FxPalette {
 	public static final int FROST_MID = 0x3C8CF0;
 	public static final int FROST_DEEP = 0x2450C8;
 
+	/** Life Bloom: warm white, spring green, leaf green, a touch of gold. */
+	public static final int BLOOM_WHITE = 0xFCFFEE;
+	public static final int BLOOM_PALE = 0xE9FFC6;
+	public static final int BLOOM_SPRING = 0xB4F77C;
+	public static final int BLOOM_LEAF = 0x5FDA78;
+	public static final int BLOOM_DEEP = 0x2F9A52;
+	public static final int BLOOM_GOLD = 0xFFE394;
+	public static final int BLOOM_HALO = 0x4FDB83;
+
 	private FxPalette() {
 	}
 
