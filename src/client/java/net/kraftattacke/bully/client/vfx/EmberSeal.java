@@ -21,7 +21,7 @@ public final class EmberSeal implements SealDesign {
 
 	private static final int RUNES = 24;
 	/** FIRE BURNS BRIGHT FIRE in sign numbers (see SIGNS), -1 is a space. */
-	private static final int[] PHRASE = {0, 10, 4, 18, -1, 17, 1, 4, 9, 15, -1, 17, 4, 10, 6, 8, 16, -1, 0, 10, 4, 18, -1, -1};
+	static final int[] PHRASE = {0, 10, 4, 18, -1, 17, 1, 4, 9, 15, -1, 17, 4, 10, 6, 8, 16, -1, 0, 10, 4, 18, -1, -1};
 	private static final int[] ORB_SIGNS = {5, 15, 22, 23, 14, 16};
 	private static final float BAND = 0.82F;
 	private static final float RUNE_SIZE = 0.048F;
@@ -30,7 +30,7 @@ public final class EmberSeal implements SealDesign {
 	private static final Colors COLORS = new Colors(0xFFA820, 0xFFC48A, 0xFF9C45, 0xFF6A14, 0xFFF1DC, 0xFFC48A, 0xD0480E);
 
 	/** The 24 signs in order: fehu uruz thurisaz ansuz raido kenaz gebo wunjo hagalaz naudiz isa jera eihwaz perthro algiz sowilo tiwaz berkano ehwaz mannaz laguz ingwaz dagaz othala. */
-	private static final float[][][] SIGNS = {
+	static final float[][][] SIGNS = {
 			{{0, -1, 0, 1}, {0, 0.1F, 0.5F, 0.55F}, {0, 0.6F, 0.5F, 1.0F}},
 			{{-0.45F, -1, -0.45F, 1}, {-0.45F, 1, 0.45F, 0.3F}, {0.45F, 0.3F, 0.45F, -1}},
 			{{-0.3F, -1, -0.3F, 1}, {-0.3F, 0.6F, 0.4F, 0.2F}, {0.4F, 0.2F, -0.3F, -0.2F}},

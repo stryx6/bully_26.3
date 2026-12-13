@@ -1,32 +1,27 @@
 package net.kraftattacke.bully.client.vfx;
 
-import static net.kraftattacke.bully.client.vfx.SealPaint.cover;
+import static net.kraftattacke.bully.client.vfx.SealPaint.diamond;
 import static net.kraftattacke.bully.client.vfx.SealPaint.disc;
-import static net.kraftattacke.bully.client.vfx.SealPaint.outline;
+import static net.kraftattacke.bully.client.vfx.SealPaint.glyph;
+import static net.kraftattacke.bully.client.vfx.SealPaint.leafOutline;
 import static net.kraftattacke.bully.client.vfx.SealPaint.ring;
 
 /**
- * The circle the Ember Lance casts on the ground: the Elder Futhark rune band and degree scale of the Ember seal outside, and inside a
- * wide ornamental band of wave lines and scrolling spirals round a small hexagram and a sun. Bold strokes so it reads from afar.
+ * The circle the Ember Lance casts on the ground, thin line art on nothing: the world shows through between the lines.
+ * <p>
+ * Outer ring: double rings, a band of 24 Elder Futhark runes (FIRE BURNS BRIGHT FIRE), a ring of beads, more double rings.
+ * <p>
+ * Inner ring: a second, smaller rune band running the other way round, an ornament ring of twenty flame tongues pointing outward with
+ * a diamond and an ember dot between each pair, and a sun at the centre with twelve petals.
  */
 public final class EmberGroundSeal implements SealDesign {
 	public static final EmberGroundSeal INSTANCE = new EmberGroundSeal();
-	private static final Colors COLORS = new Colors(FxPalette.LANCE_PALE, FxPalette.LANCE_GOLD, FxPalette.LANCE_GOLD, FxPalette.LANCE_YELLOW, FxPalette.LANCE_GOLD, FxPalette.LANCE_ORANGE, FxPalette.LANCE_RED);
-	private static final float STAR = 0.36F;
-	private static final float[] TRIANGLE_A = triangle(0);
-	private static final float[] TRIANGLE_B = triangle(1);
+	private static final Colors COLORS = new Colors(FxPalette.LANCE_YELLOW, FxPalette.LANCE_GOLD, FxPalette.LANCE_ORANGE, FxPalette.LANCE_YELLOW, FxPalette.LANCE_GOLD, FxPalette.LANCE_ORANGE, FxPalette.LANCE_ORANGE);
+	private static final int OUTER_RUNES = 24;
+	private static final int INNER_RUNES = 36;
+	private static final int FLAMES = 20;
 
 	private EmberGroundSeal() {
-	}
-
-	private static float[] triangle(int first) {
-		float[] points = new float[6];
-		for (int i = 0; i < 3; i++) {
-			double angle = Math.toRadians(-90.0 + 60.0 * (first + 2 * i));
-			points[i * 2] = (float) (Math.cos(angle) * STAR);
-			points[i * 2 + 1] = (float) (Math.sin(angle) * STAR);
-		}
-		return points;
 	}
 
 	@Override
@@ -39,68 +34,72 @@ public final class EmberGroundSeal implements SealDesign {
 		return COLORS;
 	}
 
-	/** Flat bands of the lance palette from the rim inwards: pale rim, yellow degree scale, gold rune band, orange rings; inside yellow scrolls, gold star, white-hot sun. */
 	@Override
-	public int shade(int ring, float r) {
-		if (ring == 0) {
-			return r >= 0.93F ? FxPalette.LANCE_PALE : r >= 0.90F ? FxPalette.LANCE_YELLOW : r >= 0.755F ? FxPalette.LANCE_GOLD : FxPalette.LANCE_ORANGE;
-		}
-		return r >= 0.66F ? FxPalette.LANCE_ORANGE : r >= 0.47F ? FxPalette.LANCE_YELLOW : r >= 0.16F ? FxPalette.LANCE_GOLD : FxPalette.LANCE_WHITE_HOT;
+	public boolean lineArt() {
+		return true;
 	}
 
 	@Override
 	public float outer(float x, float y) {
-		return EmberSeal.INSTANCE.outer(x, y);
+		float r = (float) Math.hypot(x, y);
+		float angle = (float) Math.atan2(y, x);
+		float v = Math.max(Math.max(ring(r, 0.958F, 0.007F), ring(r, 0.94F, 0.0032F)), Math.max(ring(r, 0.905F, 0.005F), ring(r, 0.80F, 0.005F)));
+		v = Math.max(v, Math.max(ring(r, 0.785F, 0.0032F), Math.max(ring(r, 0.745F, 0.0045F), ring(r, 0.73F, 0.0032F))));
+		// the big rune band between the rings at 0.905 and 0.80
+		if (r > 0.80F && r < 0.905F) {
+			float step = (float) (Math.PI * 2.0 / OUTER_RUNES);
+			int k = Math.round(angle / step);
+			float centre = k * step;
+			int sign = EmberSeal.PHRASE[((k % OUTER_RUNES) + OUTER_RUNES) % OUTER_RUNES];
+			float cx = (float) Math.cos(centre) * 0.852F, cy = (float) Math.sin(centre) * 0.852F;
+			if (sign >= 0) {
+				v = Math.max(v, glyph(x, y, cx, cy, centre, 0.036F, EmberSeal.SIGNS[sign], 0.0042F));
+			} else {
+				v = Math.max(v, disc((float) Math.hypot(x - cx, y - cy), 0.014F));
+			}
+		}
+		// beads on the ring between the two double rings
+		if (r > 0.745F && r < 0.80F) {
+			float step = (float) (Math.PI * 2.0 / 48.0);
+			float rel = angle - Math.round(angle / step) * step;
+			v = Math.max(v, disc((float) Math.hypot(r - 0.7725F, r * rel), 0.0095F));
+		}
+		return v;
 	}
 
 	@Override
 	public float inner(float x, float y) {
 		float r = (float) Math.hypot(x, y);
 		float angle = (float) Math.atan2(y, x);
-		float v = Math.max(Math.max(ring(r, 0.69F, 0.009F), ring(r, 0.672F, 0.0028F)), Math.max(ring(r, 0.47F, 0.008F), ring(r, 0.455F, 0.0028F)));
-		// the wide band: two wave lines crossing, and a spiral scroll between them every 20 degrees
-		float waveA = 0.58F + 0.026F * (float) Math.sin(angle * 18.0F);
-		float waveB = 0.58F + 0.026F * (float) Math.sin(angle * 18.0F + Math.PI);
-		v = Math.max(v, Math.max(cover(Math.abs(r - waveA) * 0.93F, 0.005F), cover(Math.abs(r - waveB) * 0.93F, 0.005F)));
-		if (r > 0.47F && r < 0.69F) {
-			float step = (float) (Math.PI / 9.0);
+		float v = Math.max(Math.max(ring(r, 0.69F, 0.0055F), ring(r, 0.675F, 0.0032F)), Math.max(ring(r, 0.575F, 0.0045F), ring(r, 0.56F, 0.0032F)));
+		v = Math.max(v, Math.max(ring(r, 0.44F, 0.005F), ring(r, 0.425F, 0.0032F)));
+		// the second rune band, smaller, reading the other way round
+		if (r > 0.575F && r < 0.675F) {
+			float step = (float) (Math.PI * 2.0 / INNER_RUNES);
 			int k = Math.round(angle / step);
 			float centre = k * step;
-			float cx = (float) Math.cos(centre) * 0.58F, cy = (float) Math.sin(centre) * 0.58F;
-			v = Math.max(v, spiral(x, y, cx, cy, k % 2 == 0 ? 1.0F : -1.0F));
+			int slot = INNER_RUNES - 1 - (((k % INNER_RUNES) + INNER_RUNES) % INNER_RUNES);
+			v = Math.max(v, glyph(x, y, (float) Math.cos(centre) * 0.625F, (float) Math.sin(centre) * 0.625F, centre + (float) Math.PI, 0.026F, EmberSeal.SIGNS[slot % 24], 0.0034F));
 		}
-		// a small hexagram and a sun inside
-		v = Math.max(v, Math.max(outline(x, y, TRIANGLE_A, true, 0.007F), outline(x, y, TRIANGLE_B, true, 0.007F)));
-		v = Math.max(v, Math.max(disc(r, 0.075F), ring(r, 0.11F, 0.005F)));
-		if (r > 0.12F && r < 0.2F) {
-			float step = (float) (Math.PI / 8.0);
+		// the ornament ring: flame tongues pointing outward, and between each pair a diamond and an ember dot
+		if (r > 0.44F && r < 0.57F) {
+			float step = (float) (Math.PI * 2.0 / FLAMES);
 			int k = Math.round(angle / step);
-			float reach = k % 2 == 0 ? 0.2F : 0.16F;
-			if (r < reach) {
-				v = Math.max(v, cover(r * Math.abs(angle - k * step), 0.004F));
-			}
+			float a = k * step;
+			v = Math.max(v, leafOutline(x, y, a, 0.45F, 0.115F, 0.03F, 0.0065F));
+			// the diamonds sit between two flames, so they have their own sector
+			float mid = (Math.round(angle / step - 0.5F) + 0.5F) * step;
+			float mx = (float) Math.cos(mid), my = (float) Math.sin(mid);
+			v = Math.max(v, diamond(x, y, mx * 0.5F, my * 0.5F, mid, 0.045F, 0.016F, 0.0035F));
+			v = Math.max(v, disc((float) Math.hypot(x - mx * 0.455F, y - my * 0.455F), 0.0085F));
 		}
-		return Math.max(v, Math.max(0.16F * (float) Math.exp(-Math.pow((r - 0.69F) / 0.025F, 2)), 0.14F * (float) Math.exp(-Math.pow(r / 0.4F, 2))));
-	}
-
-	/** A scroll: a spiral of about two turns, winding in the given direction. */
-	private static float spiral(float x, float y, float cx, float cy, float turn) {
-		float dx = x - cx, dy = y - cy;
-		float rho = (float) Math.hypot(dx, dy);
-		if (rho > 0.075F) {
-			return 0.0F;
+		// the sun: twelve petals, a ring and a core
+		if (r < 0.40F) {
+			float petalStep = (float) (Math.PI / 6.0);
+			float petal = Math.round(angle / petalStep) * petalStep;
+			v = Math.max(v, leafOutline(x, y, petal, 0.13F, 0.23F, 0.05F, 0.0065F));
+			v = Math.max(v, Math.max(ring(r, 0.36F, 0.0038F), Math.max(ring(r, 0.115F, 0.0045F), disc(r, 0.04F))));
 		}
-		float theta = (float) Math.atan2(dy, dx) * turn;
-		float best = Float.MAX_VALUE;
-		for (int n = 0; n < 3; n++) {
-			float t = theta + (float) (Math.PI * 2.0 * n);
-			if (t < 0.0F) {
-				t += (float) (Math.PI * 2.0);
-			}
-			if (t <= 12.0F) {
-				best = Math.min(best, Math.abs(rho - (0.006F + 0.0057F * t)));
-			}
-		}
-		return cover(best, 0.0042F);
+		return v;
 	}
 }

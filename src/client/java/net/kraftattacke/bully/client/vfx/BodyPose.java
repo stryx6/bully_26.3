@@ -12,14 +12,15 @@ import net.minecraft.world.phys.Vec3;
  * @param forward the horizontal direction the body faces
  * @param right   the body's right side seen from behind (forward x up)
  * @param aim     where the caster looks, the 3D look direction
+ * @param eye     the position of the eyes
  */
-public record BodyPose(Vec3 feet, Vec3 forward, Vec3 right, Vec3 aim) {
+public record BodyPose(Vec3 feet, Vec3 forward, Vec3 right, Vec3 aim, Vec3 eye) {
 	private static final Vec3 UP = new Vec3(0.0, 1.0, 0.0);
 
 	public static BodyPose of(AbstractClientPlayer player, float partialTick) {
 		double yaw = Math.toRadians(Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot));
 		Vec3 forward = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw));
-		return new BodyPose(player.getPosition(partialTick), forward, forward.cross(UP).normalize(), player.getViewVector(partialTick).normalize());
+		return new BodyPose(player.getPosition(partialTick), forward, forward.cross(UP).normalize(), player.getViewVector(partialTick).normalize(), player.getEyePosition(partialTick));
 	}
 
 	/** A point relative to the body: back blocks behind it, height above the feet, side to its right (negative = left). */

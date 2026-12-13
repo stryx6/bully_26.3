@@ -53,7 +53,7 @@ public final class RuneRing {
 			int glyph = ring == 0 ? colors.outerGlyph() : colors.innerGlyph();
 			int glow = ring == 0 ? colors.outerGlow() : colors.innerGlow();
 			int halo = ring == 0 ? colors.outerHalo() : colors.innerHalo();
-			boolean painted = design.shade(ring, 0.5F) >= 0;
+			boolean painted = design.lineArt() || design.shade(ring, 0.5F) >= 0;
 			// a design with its own colour bands carries the colours in its texture: draw it untinted
 			drawRing(d, ring, center, e1, e2, radius, ticks, unwrite, strength, spin, painted ? 0xFFFFFF : ground ? FxDraw.mix(glyph, 0xFFF2B0, 0.8) : glyph, painted ? 0xFFFFFF : ground ? halo : glow, halo, colors.fill(), ground);
 		}
@@ -97,13 +97,18 @@ public final class RuneRing {
 		double since = ticks - (start + duration);
 		double flash = since < 0.0 ? 1.0 : 1.0 + 2.0 * Math.max(0.0, 1.0 - since / LOCK_FLASH_TICKS);
 
-		if (ring == 0) {
+		if (ring == 0 && !seal.design().lineArt()) {
 			// the floor in flat bands of the palette: 60 percent opaque on the ground, lighter in a portal, coming in as the circle is written
 			plane(d, Layer.BODY, Cell.FILL, center, f1, f2, r, 0xFFFFFF, (ground ? 0.6 : 0.4) * alpha * written);
 		}
 		d.disc(Layer.BODY, seal, ring, center, f1, f2, r, a0, a1, glyph, alpha);
 		d.disc(Layer.GLOW, seal, ring, center, f1, f2, r, a0, a1, glow, 1.5 * alpha);
-		plane(d, Layer.GLOW, Cell.HALO, center, f1, f2, r * 1.12, halo, (ground ? 0.35 : 0.5) * alpha * flash * written);
+		if (!seal.design().lineArt()) {
+			plane(d, Layer.GLOW, Cell.HALO, center, f1, f2, r * 1.12, halo, (ground ? 0.35 : 0.5) * alpha * flash * written);
+		} else if (flash > 1.0) {
+			// the lock flash of a line art circle: its own lines brighten, nothing is filled
+			d.disc(Layer.GLOW, seal, ring, center, f1, f2, r, a0, a1, 0xFFFFFF, 0.5 * alpha * (flash - 1.0));
+		}
 
 		if (written < 1.0 && unwrite <= 0.0) {
 			for (double a : new double[] {a0, a1}) {

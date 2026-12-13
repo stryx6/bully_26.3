@@ -17,11 +17,13 @@ public final class SpearFan implements BackElement {
 	private static final int SPEARS = 5;
 	/** The charge at which each seal opens, by position in the fan (left to right). */
 	private static final double[] APPEARS = {0.66, 0.30, 0.12, 0.48, 0.84};
-	private static final double PORTAL_RADIUS = 0.55;
+	private static final double PORTAL_RADIUS = 1.1;
 	/** How much of the spear is out of its seal while it waits, in blocks. */
 	public static final double OUT = 2.6;
 	private static final double PORTAL_TICKS = 6.0;
 	private static final Vec3 UP = new Vec3(0.0, 1.0, 0.0);
+	/** Every seal looks at the point this far along the aim, so its spear flies out along its own line to where the caster looks. */
+	private static final double AIM_DISTANCE = 24.0;
 
 	private final double fullTicks;
 	private final RuneRing portal = new RuneRing(EmberPortalSeal.INSTANCE, 4.0);
@@ -44,8 +46,8 @@ public final class SpearFan implements BackElement {
 	private static Vec3 centre(BodyPose body, int index) {
 		int s = index - 2;
 		int a = Math.abs(s);
-		// a wide arc so the seals (1.1 blocks across) never overlap
-		return body.at(1.2 - 0.45 * a, 2.8 - 0.25 * a, s * 1.7);
+		// a wide arc, high over the shoulders, so the seals (2.2 blocks across) keep clear gaps
+		return body.at(1.3 - 0.9 * a, 4.0 - 0.45 * a, s * 3.5);
 	}
 
 	/** Spears that are out at this charge, in launch order (earliest to open first). */
@@ -76,10 +78,7 @@ public final class SpearFan implements BackElement {
 
 	@Override
 	public void draw(FxDraw d, BodyPose body, double charge, double ticks, double unwrite, double since, double strength) {
-		Vec3 aim = body.aim();
-		Vec3 right = aim.cross(UP);
-		right = right.lengthSqr() < 1.0E-4 ? body.right() : right.normalize();
-		Vec3 up = right.cross(aim).normalize();
+		Vec3 aimPoint = body.eye().add(body.aim().scale(AIM_DISTANCE));
 		List<Integer> launched = out(charge);
 		for (int i = 0; i < SPEARS; i++) {
 			double age = ticks - APPEARS[i] * fullTicks;
@@ -87,6 +86,11 @@ public final class SpearFan implements BackElement {
 				continue;
 			}
 			Vec3 at = centre(body, i);
+			// the seal faces its own firing line, recomputed every frame from where the caster looks now
+			Vec3 aim = aimPoint.subtract(at).normalize();
+			Vec3 right = aim.cross(UP);
+			right = right.lengthSqr() < 1.0E-4 ? body.right() : right.normalize();
+			Vec3 up = right.cross(aim).normalize();
 			double open = Math.min(1.0, age / PORTAL_TICKS);
 			if (age < PORTAL_TICKS + 4.0) {
 				double f = Math.max(0.0, 1.0 - age / (PORTAL_TICKS + 4.0));

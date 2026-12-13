@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class LanceBeam implements FxScene.Effect {
 	/** Blocks from the end of the flame tail to the point of the head; the sprite is 4:1. */
-	public static final double LENGTH = 4.0;
+	public static final double LENGTH = 55.0 / 16.0;
 	public static final double HALF_WIDTH = 0.55;
 
 	private final Supplier<Vec3> origin;

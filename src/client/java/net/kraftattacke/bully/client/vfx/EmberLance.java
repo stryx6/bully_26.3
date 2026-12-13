@@ -26,8 +26,8 @@ public final class EmberLance {
 
 	/** Every frame while a player holds the charge: the ground circle and the back circle, built up by the ticks held. */
 	public static void charging(AbstractClientPlayer player, float partialTick, boolean firstPerson) {
-		// the ground circle is 2.8 blocks across
-		CastCircles.charging(player, RING, FAN, 1.4, partialTick, firstPerson, MagicWandItem.fullChargeTicks());
+		// the ground circle is 4.2 blocks across
+		CastCircles.charging(player, RING, FAN, 2.1, partialTick, firstPerson, MagicWandItem.fullChargeTicks());
 	}
 
 	/** Ticks between one spear leaving and the next. */

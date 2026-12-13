@@ -9,9 +9,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Ember Lance model (LanceMesh) drawn full bright along the flight direction. The solid parts go on the SOLID layer, opaque and
- * writing depth so the cubes hide each other correctly; the flame sheath goes on the body layer, translucent. A plane through `tail`
- * cuts the model off behind it, which is how a lance pushes out of a portal or leaves the wand: only the part past the plane is drawn.
+ * The Ember Lance model (LanceMesh) drawn full bright along the flight direction on the SOLID layer, opaque and writing depth so the
+ * cubes hide each other correctly. A plane through `tail` cuts the model off behind it, which is how a lance pushes out of a portal or leaves the wand: only the part past the plane is drawn.
  */
 public final class BakedLanceModel implements LanceModel {
 	private static final FxTexture TEXTURE = new ResourceFxTexture(Identifier.fromNamespaceAndPath(Bully.MOD_ID, "textures/effect/ember_lance.png"));
@@ -34,18 +33,15 @@ public final class BakedLanceModel implements LanceModel {
 		right = right.normalize();
 		Vec3 up = right.cross(dir).normalize();
 		double scale = BLOCKS_PER_PIXEL * halfWidth / REFERENCE_HALF_WIDTH;
-		for (LanceMesh.Quad quad : LanceMesh.SOLID) {
-			emit(d, Layer.SOLID, quad, tip, dir, right, up, scale, tail, alpha);
+		for (LanceMesh.Quad quad : LanceMesh.QUADS) {
+			emit(d, quad, tip, dir, right, up, scale, tail);
 		}
-		for (LanceMesh.Quad quad : LanceMesh.FLAME) {
-			emit(d, Layer.BODY, quad, tip, dir, right, up, scale, tail, alpha);
-		}
-		// a little light on top of the flame, never in place of the model
-		d.glow(tip.subtract(dir.scale(LanceMesh.LENGTH_PIXELS * 0.3 * scale)), 1.0 * halfWidth / REFERENCE_HALF_WIDTH, lightRgb, 0.35 * lightAlpha);
+		// a little light round the middle of the lance, never in place of the model
+		d.glow(tip.subtract(dir.scale(LanceMesh.LENGTH_PIXELS * 0.45 * scale)), 1.0 * halfWidth / REFERENCE_HALF_WIDTH, lightRgb, 0.35 * lightAlpha);
 	}
 
 	/** Puts a model quad into the world (tip at `tip`, model -z along dir), cut off behind the plane through `tail`. */
-	private void emit(FxDraw d, Layer layer, LanceMesh.Quad quad, Vec3 tip, Vec3 dir, Vec3 right, Vec3 up, double scale, Vec3 tail, double alpha) {
+	private void emit(FxDraw d, LanceMesh.Quad quad, Vec3 tip, Vec3 dir, Vec3 right, Vec3 up, double scale, Vec3 tail) {
 		List<double[]> polygon = new ArrayList<>();
 		for (int i = 0; i < 4; i++) {
 			double[] c = quad.corners()[i];
@@ -66,7 +62,7 @@ public final class BakedLanceModel implements LanceModel {
 				points[k] = new Vec3(corners[k][0], corners[k][1], corners[k][2]);
 				uvs[k] = new float[] {(float) corners[k][3] / LanceMesh.TEXTURE_WIDTH, (float) corners[k][4] / LanceMesh.TEXTURE_HEIGHT};
 			}
-			d.texturedQuad(layer, TEXTURE, points, uvs, layer == Layer.SOLID ? 1.0 : alpha);
+			d.texturedQuad(Layer.SOLID, TEXTURE, points, uvs, 1.0);
 		}
 	}
 

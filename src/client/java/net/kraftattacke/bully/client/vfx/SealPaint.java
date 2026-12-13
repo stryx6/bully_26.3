@@ -70,4 +70,38 @@ public final class SealPaint {
 		}
 		return cover(best * scale, halfWidth);
 	}
+
+	/**
+	 * A filled leaf (a lance head) pointing along angle from base to base + length, widest at about a third of its length and pointed at
+	 * the tip. curl bends the axis sideways by that many widths in the middle, which makes it a flame.
+	 */
+	public static float leaf(float x, float y, float angle, float base, float length, float width, float curl) {
+		float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle);
+		float t = (x * cos + y * sin - base) / length;
+		if (t < 0.0F || t > 1.0F) {
+			return 0.0F;
+		}
+		float across = Math.abs(-x * sin + y * cos - curl * width * (float) Math.sin(Math.PI * t));
+		float half = width * (float) Math.sin(Math.PI * Math.pow(t, 0.65));
+		return cover(across - half, 0.0F);
+	}
+
+	/** The outline of a diamond (rhombus) centred at (cx, cy) with half-length `along` in the direction of angle and half-width `across`. */
+	public static float diamond(float x, float y, float cx, float cy, float angle, float along, float across, float halfWidth) {
+		float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle);
+		float dx = x - cx, dy = y - cy;
+		float u = Math.abs(dx * cos + dy * sin) / along, v = Math.abs(-dx * sin + dy * cos) / across;
+		// distance to the edge, from how far the point is from u + v = 1
+		float edge = Math.abs(u + v - 1.0F) * (along * across) / (float) Math.hypot(along, across);
+		return cover(edge, halfWidth);
+	}
+
+	/** The outline of a leaf: the leaf minus a slightly smaller one inside it. */
+	public static float leafOutline(float x, float y, float angle, float base, float length, float width, float thickness) {
+		float outer = leaf(x, y, angle, base, length, width, 0.0F);
+		if (outer <= 0.0F) {
+			return 0.0F;
+		}
+		return outer * (1.0F - leaf(x, y, angle, base + thickness * 1.5F, length - thickness * 3.0F, width - thickness, 0.0F));
+	}
 }

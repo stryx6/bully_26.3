@@ -31,6 +31,14 @@ public interface SealDesign {
 		return -1;
 	}
 
+	/**
+	 * True for a design drawn as thin line art on a transparent background: the texture then colours it itself (white-hot core line,
+	 * yellow body, gold edge, an orange halo round it) and the circle is drawn untinted, with nothing filled behind it.
+	 */
+	default boolean lineArt() {
+		return false;
+	}
+
 	/** Degrees per tick; the outer ring turns one way, the inner the other, never still. */
 	default double outerSpin() {
 		return -0.25;

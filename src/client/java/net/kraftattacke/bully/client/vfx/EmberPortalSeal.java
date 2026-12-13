@@ -1,16 +1,21 @@
 package net.kraftattacke.bully.client.vfx;
 
-import static net.kraftattacke.bully.client.vfx.SealPaint.cover;
+import static net.kraftattacke.bully.client.vfx.SealPaint.diamond;
 import static net.kraftattacke.bully.client.vfx.SealPaint.disc;
+import static net.kraftattacke.bully.client.vfx.SealPaint.glyph;
+import static net.kraftattacke.bully.client.vfx.SealPaint.leafOutline;
 import static net.kraftattacke.bully.client.vfx.SealPaint.ring;
 
 /**
- * The small fire seals that open behind the caster before the spears push out of them (about a block across, so bold strokes):
- * outer ring with an ornamental band of beads and a wave line between concentric rings, inner ring with a sun and sixteen rays.
+ * The seal that opens behind the caster before a spear pushes out of it: thin line art like the gold portals of the reference, with
+ * fewer rings than the ground circle. Outer ring: double rings, a ring of beads and a band of 16 runes. Inner ring: eight flame tongues
+ * pointing outward with a long lance head and an ember dot between each pair, round a clear sun of twelve petals.
  */
 public final class EmberPortalSeal implements SealDesign {
 	public static final EmberPortalSeal INSTANCE = new EmberPortalSeal();
-	private static final Colors COLORS = new Colors(FxPalette.LANCE_GOLD, FxPalette.LANCE_YELLOW, FxPalette.LANCE_ORANGE, FxPalette.LANCE_ORANGE, FxPalette.LANCE_GOLD, FxPalette.LANCE_ORANGE, FxPalette.LANCE_RED);
+	private static final Colors COLORS = new Colors(FxPalette.LANCE_YELLOW, FxPalette.LANCE_GOLD, FxPalette.LANCE_ORANGE, FxPalette.LANCE_YELLOW, FxPalette.LANCE_GOLD, FxPalette.LANCE_ORANGE, FxPalette.LANCE_ORANGE);
+	private static final int RUNES = 16;
+	private static final int FLAMES = 8;
 
 	private EmberPortalSeal() {
 	}
@@ -25,13 +30,9 @@ public final class EmberPortalSeal implements SealDesign {
 		return COLORS;
 	}
 
-	/** Flat bands from the rim inwards: pale rim ring, yellow beads, gold wave; orange rings, gold rays, white-hot sun. */
 	@Override
-	public int shade(int ring, float r) {
-		if (ring == 0) {
-			return r >= 0.92F ? FxPalette.LANCE_PALE : r >= 0.8F ? FxPalette.LANCE_YELLOW : FxPalette.LANCE_GOLD;
-		}
-		return r >= 0.5F ? FxPalette.LANCE_ORANGE : r >= 0.2F ? FxPalette.LANCE_GOLD : FxPalette.LANCE_WHITE_HOT;
+	public boolean lineArt() {
+		return true;
 	}
 
 	@Override
@@ -48,36 +49,48 @@ public final class EmberPortalSeal implements SealDesign {
 	public float outer(float x, float y) {
 		float r = (float) Math.hypot(x, y);
 		float angle = (float) Math.atan2(y, x);
-		float v = Math.max(Math.max(ring(r, 0.945F, 0.016F), ring(r, 0.895F, 0.006F)), Math.max(ring(r, 0.80F, 0.01F), ring(r, 0.68F, 0.007F)));
-		// a band of beads between the first two rings
-		if (r > 0.80F && r < 0.9F) {
-			float step = (float) (Math.PI * 2.0 / 28.0);
-			float rel = angle - Math.round(angle / step) * step;
-			float d = (float) Math.hypot(r - 0.85F, r * rel);
-			v = Math.max(v, disc(d, 0.022F));
+		float v = Math.max(Math.max(ring(r, 0.95F, 0.009F), ring(r, 0.925F, 0.0035F)), Math.max(ring(r, 0.865F, 0.005F), ring(r, 0.72F, 0.0065F)));
+		v = Math.max(v, ring(r, 0.705F, 0.0035F));
+		// a band of runes between the rings at 0.865 and 0.72
+		if (r > 0.72F && r < 0.865F) {
+			float step = (float) (Math.PI * 2.0 / RUNES);
+			int k = Math.round(angle / step);
+			float centre = k * step;
+			v = Math.max(v, glyph(x, y, (float) Math.cos(centre) * 0.7925F, (float) Math.sin(centre) * 0.7925F, centre, 0.048F, EmberSeal.SIGNS[((k % RUNES) + RUNES) % RUNES], 0.0055F));
 		}
-		// a wave line between the inner two rings
-		float wave = 0.74F + 0.028F * (float) Math.sin(angle * 14.0F);
-		v = Math.max(v, cover(Math.abs(r - wave) * 0.92F, 0.007F));
-		return Math.max(v, 0.16F * (float) Math.exp(-Math.pow((r - 0.945F) / 0.03F, 2)));
+		// beads between the two outer rings
+		if (r > 0.865F && r < 0.925F) {
+			float step = (float) (Math.PI * 2.0 / 40.0);
+			float rel = angle - Math.round(angle / step) * step;
+			v = Math.max(v, disc((float) Math.hypot(r - 0.895F, r * rel), 0.011F));
+		}
+		return v;
 	}
 
 	@Override
 	public float inner(float x, float y) {
 		float r = (float) Math.hypot(x, y);
 		float angle = (float) Math.atan2(y, x);
-		float v = Math.max(Math.max(ring(r, 0.60F, 0.012F), ring(r, 0.54F, 0.006F)), Math.max(ring(r, 0.33F, 0.006F), ring(r, 0.215F, 0.009F)));
-		v = Math.max(v, disc(r, 0.14F));
-		// sixteen rays, alternately long and short
-		if (r > 0.22F && r < 0.54F) {
-			float step = (float) (Math.PI / 8.0);
-			int k = Math.round(angle / step);
-			float rel = Math.abs(angle - k * step);
-			float reach = k % 2 == 0 ? 0.52F : 0.42F;
-			if (r < reach) {
-				v = Math.max(v, cover(r * rel, k % 2 == 0 ? 0.011F : 0.007F));
-			}
+		float v = Math.max(Math.max(ring(r, 0.68F, 0.0065F), ring(r, 0.665F, 0.0035F)), Math.max(ring(r, 0.37F, 0.0055F), ring(r, 0.355F, 0.0035F)));
+		// eight flame tongues pointing outward, and between each pair a lance head and an ember dot
+		float step = (float) (Math.PI * 2.0 / FLAMES);
+		int k = Math.round(angle / step);
+		float a = k * step;
+		if (r > 0.37F && r < 0.665F) {
+			v = Math.max(v, leafOutline(x, y, a, 0.39F, 0.27F, 0.075F, 0.0085F));
+			// the lance heads sit between two flames, so they have their own sector
+			float mid = (Math.round(angle / step - 0.5F) + 0.5F) * step;
+			float mx = (float) Math.cos(mid), my = (float) Math.sin(mid);
+			v = Math.max(v, diamond(x, y, mx * 0.52F, my * 0.52F, mid, 0.115F, 0.04F, 0.006F));
+			v = Math.max(v, disc((float) Math.hypot(x - mx * 0.405F, y - my * 0.405F), 0.014F));
 		}
-		return Math.max(v, 0.2F * (float) Math.exp(-Math.pow(r / 0.45F, 2)));
+		// the sun: twelve petals, a ring and a core
+		if (r < 0.35F) {
+			float petalStep = (float) (Math.PI / 6.0);
+			float petal = Math.round(angle / petalStep) * petalStep;
+			v = Math.max(v, leafOutline(x, y, petal, 0.12F, 0.2F, 0.055F, 0.008F));
+			v = Math.max(v, Math.max(ring(r, 0.1F, 0.0055F), disc(r, 0.045F)));
+		}
+		return v;
 	}
 }

@@ -41,24 +41,103 @@ public final class SealTexture implements FxTexture {
 	private void draw() {
 		int[] out = new int[SIZE * SIZE * 2];
 		for (int layer = 0; layer < 2; layer++) {
+			float[] light = new float[SIZE * SIZE];
 			for (int py = 0; py < SIZE; py++) {
 				for (int px = 0; px < SIZE; px++) {
 					float x = ((px + 0.5F) / SIZE) * 2.0F - 1.0F, y = ((py + 0.5F) / SIZE) * 2.0F - 1.0F;
-					float light = Math.hypot(x, y) > 0.97 ? 0.0F : (layer == 0 ? design.outer(x, y) : design.inner(x, y));
-					light = Math.max(0.0F, Math.min(1.0F, light));
-					int a = Math.round(light * 255.0F);
-					int band = design.shade(layer, (float) Math.hypot(x, y));
-					if (band >= 0) {
-						// the band's colour as ABGR; the light only sets the opacity
-						out[(layer * SIZE + py) * SIZE + px] = (a << 24) | ((band & 0xFF) << 16) | (band & 0xFF00) | ((band >> 16) & 0xFF);
-					} else {
-						int c = Math.round((float) Math.sqrt(light) * 255.0F);
-						out[(layer * SIZE + py) * SIZE + px] = (a << 24) | (c << 16) | (c << 8) | c;
-					}
+					float value = Math.hypot(x, y) > 0.97 ? 0.0F : (layer == 0 ? design.outer(x, y) : design.inner(x, y));
+					light[py * SIZE + px] = Math.max(0.0F, Math.min(1.0F, value));
 				}
+			}
+			if (design.lineArt()) {
+				colourLines(light, out, layer * SIZE * SIZE);
+			} else {
+				colourPlain(light, out, layer * SIZE * SIZE, layer);
 			}
 		}
 		levels = mips(out, SIZE, SIZE * 2);
+	}
+
+	/** Grey (or flat band) colours: the light is the opacity. */
+	private void colourPlain(float[] light, int[] out, int offset, int layer) {
+		for (int py = 0; py < SIZE; py++) {
+			for (int px = 0; px < SIZE; px++) {
+				float value = light[py * SIZE + px];
+				int a = Math.round(value * 255.0F);
+				float x = ((px + 0.5F) / SIZE) * 2.0F - 1.0F, y = ((py + 0.5F) / SIZE) * 2.0F - 1.0F;
+				int band = design.shade(layer, (float) Math.hypot(x, y));
+				if (band >= 0) {
+					out[offset + py * SIZE + px] = (a << 24) | ((band & 0xFF) << 16) | (band & 0xFF00) | ((band >> 16) & 0xFF);
+				} else {
+					int c = Math.round((float) Math.sqrt(value) * 255.0F);
+					out[offset + py * SIZE + px] = (a << 24) | (c << 16) | (c << 8) | c;
+				}
+			}
+		}
+	}
+
+	/** Line art: white-hot core, yellow body, gold edge, and a soft orange halo round every line. */
+	private static void colourLines(float[] light, int[] out, int offset) {
+		float[] halo = blur(light, 9);
+		for (int py = 0; py < SIZE; py++) {
+			for (int px = 0; px < SIZE; px++) {
+				int i = py * SIZE + px;
+				float v = light[i];
+				int rgb;
+				float alpha;
+				if (v >= 0.5F) {
+					rgb = isCore(light, px, py) ? FxPalette.LANCE_WHITE_HOT : v >= 0.95F ? FxPalette.LANCE_YELLOW : FxPalette.LANCE_GOLD;
+					alpha = Math.max(v, 0.9F);
+				} else {
+					float glow = Math.min(0.55F, halo[i] * 2.4F);
+					rgb = v > 0.08F ? FxPalette.LANCE_GOLD : FxPalette.LANCE_ORANGE;
+					alpha = Math.max(v, glow);
+				}
+				out[offset + i] = (Math.round(alpha * 255.0F) << 24) | ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF);
+			}
+		}
+	}
+
+	/** The middle of a line: every neighbour two pixels away is on the line too. */
+	private static boolean isCore(float[] light, int px, int py) {
+		if (px < 2 || py < 2 || px >= SIZE - 2 || py >= SIZE - 2) {
+			return false;
+		}
+		for (int dy = -2; dy <= 2; dy += 2) {
+			for (int dx = -2; dx <= 2; dx += 2) {
+				if (light[(py + dy) * SIZE + px + dx] < 0.9F) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/** A separable box blur of the given radius. */
+	private static float[] blur(float[] source, int radius) {
+		float[] mid = new float[source.length], out = new float[source.length];
+		float norm = 1.0F / (radius * 2 + 1);
+		for (int y = 0; y < SIZE; y++) {
+			float sum = 0.0F;
+			for (int x = -radius; x <= radius; x++) {
+				sum += source[y * SIZE + Math.max(0, Math.min(SIZE - 1, x))];
+			}
+			for (int x = 0; x < SIZE; x++) {
+				mid[y * SIZE + x] = sum * norm;
+				sum += source[y * SIZE + Math.min(SIZE - 1, x + radius + 1)] - source[y * SIZE + Math.max(0, x - radius)];
+			}
+		}
+		for (int x = 0; x < SIZE; x++) {
+			float sum = 0.0F;
+			for (int y = -radius; y <= radius; y++) {
+				sum += mid[Math.max(0, Math.min(SIZE - 1, y)) * SIZE + x];
+			}
+			for (int y = 0; y < SIZE; y++) {
+				out[y * SIZE + x] = sum * norm;
+				sum += mid[Math.min(SIZE - 1, y + radius + 1) * SIZE + x] - mid[Math.max(0, y - radius) * SIZE + x];
+			}
+		}
+		return out;
 	}
 
 	/** The mip chain: each level is the 2x2 box filter of the one above, colour and alpha separately. */
