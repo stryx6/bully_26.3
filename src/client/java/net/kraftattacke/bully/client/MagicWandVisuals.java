@@ -231,6 +231,10 @@ public final class MagicWandVisuals {
 			castEmberLance(client, caster, payload);
 			return;
 		}
+		if (normalizeMode(payload.modeId()).equals("blue")) {
+			castFrostBurst(client, caster, payload);
+			return;
+		}
 		BeamEffect effect = new BeamEffect(payload.start(), payload.end(), normalizeMode(payload.modeId()), client.level.getGameTime(), eye, dir,
 				caster != null ? LAST_CHARGE.getOrDefault(caster.getUUID(), 1.0F) : 1.0F, caster != null ? PHASE.getOrDefault(caster.getUUID(), 0.0) : 0.0);
 		BEAMS.add(effect);
@@ -248,6 +252,16 @@ public final class MagicWandVisuals {
 				? () -> firstPersonCrystalPosition(client, client.gameRenderer.mainCamera(), client.gameRenderer.mainCamera().position())
 				: payload::start;
 		net.kraftattacke.bully.client.vfx.EmberLance.cast(caster != null ? caster.getUUID() : new java.util.UUID(0L, 0L), tip, payload.start(), payload.end(), charge);
+	}
+
+	/** Frost Burst is drawn by the effect layer: the crystals leave the seal behind the caster, or the wand crystal in first person. */
+	private static void castFrostBurst(Minecraft client, AbstractClientPlayer caster, MagicWandBeamPayload payload) {
+		float charge = caster != null ? LAST_CHARGE.getOrDefault(caster.getUUID(), 1.0F) : 1.0F;
+		boolean firstPerson = caster != null && caster == client.player && client.options.getCameraType() == CameraType.FIRST_PERSON && client.getCameraEntity() == client.player;
+		java.util.function.Supplier<Vec3> tip = firstPerson
+				? () -> firstPersonCrystalPosition(client, client.gameRenderer.mainCamera(), client.gameRenderer.mainCamera().position())
+				: payload::start;
+		net.kraftattacke.bully.client.vfx.FrostBurst.cast(caster != null ? caster.getUUID() : new java.util.UUID(0L, 0L), tip, payload.start(), payload.end(), charge);
 	}
 
 	private static void render(LevelRenderContext context) {
@@ -281,6 +295,12 @@ public final class MagicWandVisuals {
 			boolean full = charge >= 1.0F;
 			LAST_CHARGE.put(player.getUUID(), charge);
 			String modeId = normalizeMode(MagicWandItem.getModeId(stack));
+			if (modeId.equals("blue")) {
+				// Frost Burst has its own effect layer: a ground circle and a frost seal with crystals
+				boolean firstPerson = player == client.player && client.options.getCameraType() == CameraType.FIRST_PERSON && client.getCameraEntity() == client.player;
+				net.kraftattacke.bully.client.vfx.FrostBurst.charging(player, partialTick, firstPerson);
+				continue;
+			}
 			if (modeId.equals("red")) {
 				// Ember Lance has its own effect layer: a ground circle and a back circle
 				boolean firstPerson = player == client.player && client.options.getCameraType() == CameraType.FIRST_PERSON && client.getCameraEntity() == client.player;

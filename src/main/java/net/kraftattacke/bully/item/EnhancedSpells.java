@@ -3,12 +3,13 @@ package net.kraftattacke.bully.item;
 import net.kraftattacke.bully.ModSounds;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import net.kraftattacke.bully.config.BullyConfig;
 import net.kraftattacke.bully.item.MagicWandItem.SpellMode;
 import net.kraftattacke.bully.network.SpellFxPayload;
 import net.kraftattacke.bully.item.MagicWandItem.SpellTarget;
-import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -20,7 +21,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -107,33 +107,37 @@ final class EnhancedSpells {
 		SpellTarget target = MagicWandItem.findTarget(level, player, SpellMode.BLUE.targetRange(charge));
 		Vec3 center = target.ground();
 		double radius = MagicWandItem.frostRadius(charge);
-		MagicWandItem.castFrostBurst(level, player, hand, charge, stepped, true);
+		int flight = MagicWandItem.emberFlightTicks(MagicWandItem.getWandParticleOrigin(player, hand), center);
+		float vis = 1.0F + (MagicWandItem.castScale() - 1.0F) * 0.8F;
+		// sound and camera kick land in the same tick as the damage, when the shard arrives
+		MagicWandItem.castFrostBurst(level, player, hand, charge, stepped, true, () -> {
+			MagicWandItem.playSound(level, center, ModSounds.FROST_SHATTER, 0.8F, 1.3F);
+			if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+				SpellFxPayload.kick(sp, 0.4F * vis);
+			}
+		});
 
 		int duration = Math.round((cfg().frostFieldSeconds + cfg().frostChargedFieldSecondsBonus * charge) * TPS);
+		// the client draws the field from the landing on; kind "frost" only carries its radius and length
 		SpellFxPayload.send(level, "frost", center, center, radius, duration);
-		impact(level, player, "ix_frost", center, Math.min(3.5, radius * 0.8), 0, 0.4F);
 		DamageSource source = MagicWandItem.createDamageSource(level, SpellMode.BLUE, player);
+		UUID caster = player.getUUID();
 		SpellZones.add(new SpellZones.Zone() {
+			int wait = flight;
 			int age;
 
 			@Override
 			public boolean tick() {
+				if (--wait > 0) {
+					return true;
+				}
+				Player owner = level.getPlayerByUUID(caster);
+				if (owner == null || !owner.isAlive() || !level.isLoaded(BlockPos.containing(center))) {
+					return false;
+				}
 				age++;
-				// frost field on the ground: swirling snow, mist and glittering ice (particles only)
-				if (age % 2 == 0) {
-					for (int i = 0; i < 6; i++) {
-						double a = level.getRandom().nextDouble() * Math.PI * 2;
-						double r = Math.sqrt(level.getRandom().nextDouble()) * radius;
-						level.sendParticles(ParticleTypes.SNOWFLAKE, center.x + Math.cos(a) * r, center.y + 0.1, center.z + Math.sin(a) * r, 1, 0.1, 0.05, 0.1, 0.01);
-					}
-					level.sendParticles(ParticleTypes.CLOUD, center.x, center.y + 0.1, center.z, 1, radius * 0.4, 0.02, radius * 0.4, 0.002);
-				}
-				if (age % 10 == 0) {
-					MagicWandItem.spawnImpactRing(level, center, SpellMode.BLUE, radius, 40);
-					level.sendParticles(ParticleTypes.END_ROD, center.x, center.y + 0.3, center.z, 4, radius * 0.4, 0.3, radius * 0.4, 0.01);
-				}
 				if (age % 5 == 0) {
-					for (LivingEntity e : MagicWandItem.getLivingEntitiesAround(level, player, center, radius)) {
+					for (LivingEntity e : MagicWandItem.getLivingEntitiesAround(level, owner, center, radius)) {
 						e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, cfg().frostFieldSlownessLevel, false, true, true));
 						e.setTicksFrozen(Math.min(e.getTicksRequiredToFreeze() + 20, e.getTicksFrozen() + 10));
 					}
@@ -141,16 +145,11 @@ final class EnhancedSpells {
 				if (age < duration) {
 					return true;
 				}
-				// the field shatters: ice particles fly outwards and enemies inside take a hit
-				BlockParticleOption ice = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ICE.defaultBlockState());
-				MagicWandItem.radialBurst(level, ice, center.add(0, 0.4, 0), 70, 0.5);
-				MagicWandItem.flatBurst(level, ice, center, 60, 0.7);
-				MagicWandItem.radialBurst(level, ParticleTypes.SNOWFLAKE, center.add(0, 0.4, 0), 50, 0.5);
-				MagicWandItem.radialBurst(level, ParticleTypes.END_ROD, center.add(0, 0.4, 0), 24, 0.7);
+				// the field shatters (the client draws it) and enemies inside take a hit
 				MagicWandItem.playSound(level, center, ModSounds.FROST_SHATTER, 1.0F, 1.0F);
-				for (LivingEntity e : MagicWandItem.getLivingEntitiesAround(level, player, center, radius)) {
+				for (LivingEntity e : MagicWandItem.getLivingEntitiesAround(level, owner, center, radius)) {
 					e.hurtServer(level, source, cfg().frostShatterDamage * dmgScale);
-					ElementalReactions.hit(level, player, e, SpellMode.BLUE);
+					ElementalReactions.hit(level, owner, e, SpellMode.BLUE);
 				}
 				return false;
 			}

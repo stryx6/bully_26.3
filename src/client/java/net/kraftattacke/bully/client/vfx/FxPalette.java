@@ -26,6 +26,13 @@ public final class FxPalette {
 	public static final int LANCE_RED = 0xAA280F;
 	public static final int LANCE_DEEP_RED = 0x6E140A;
 
+	/** Frost Burst: ice white cores, pale cyan, ice blue, a deep blue halo. */
+	public static final int FROST_WHITE = 0xF6FDFF;
+	public static final int FROST_PALE = 0xBDF0FF;
+	public static final int FROST_ICE = 0x6EC3FF;
+	public static final int FROST_MID = 0x3C8CF0;
+	public static final int FROST_DEEP = 0x2450C8;
+
 	private FxPalette() {
 	}
 

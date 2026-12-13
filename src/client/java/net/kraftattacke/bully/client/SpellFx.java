@@ -89,6 +89,11 @@ public final class SpellFx {
 			// Ember Lance impact is drawn by the effect layer from the beam payload
 			return;
 		}
+		if (payload.kind().equals("frost")) {
+			// Frost Burst's field is drawn by the effect layer; the payload only carries its radius and length
+			net.kraftattacke.bully.client.vfx.FrostBurst.field(payload.pos(), payload.radius(), payload.duration());
+			return;
+		}
 		if (PixelFx.handle(payload.kind(), payload.pos(), payload.pos2(), payload.radius(), payload.duration())) {
 			return;
 		}

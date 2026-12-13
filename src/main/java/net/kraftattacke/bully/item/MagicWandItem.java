@@ -397,28 +397,48 @@ public class MagicWandItem extends Item {
 	}
 
 	static boolean castFrostBurst(ServerLevel level, Player player, InteractionHand hand, float charge, float steppedCharge, boolean particles) {
+		return castFrostBurst(level, player, hand, charge, steppedCharge, particles, null);
+	}
+
+	/**
+	 * The frost shard flies for emberFlightTicks, then damage, freeze, slow and onLand (the spell's own sound, camera kick and frost field) all
+	 * happen in the tick the shard arrives. The picture is drawn by the client effect layer from the beam payload.
+	 */
+	static boolean castFrostBurst(ServerLevel level, Player player, InteractionHand hand, float charge, float steppedCharge, boolean particles, Runnable onLand) {
 		SpellTarget target = findTarget(level, player, FROST_BURST_BASE_RANGE + charge * FROST_BURST_CHARGED_RANGE_BONUS);
 		Vec3 center = target.ground();
 		double radius = FROST_BURST_BASE_RADIUS + charge * FROST_BURST_CHARGED_RADIUS_BONUS;
-		List<LivingEntity> targets = getLivingEntitiesAround(level, player, center, radius);
 
 		Vec3 origin = getWandParticleOrigin(player, hand);
 		spawnBeam(level, origin, center, SpellMode.BLUE);
-		if (particles) {
-		spawnBurst(level, center, SpellMode.BLUE, 54 + (int) (charge * 42), radius * 0.18);
-		spawnImpactRing(level, center, SpellMode.BLUE, radius, 42);
-		spawnHelix(level, origin, center, SpellMode.BLUE);
-		spawnRisingRings(level, center, SpellMode.BLUE, radius, 4);
-		spawnPillar(level, center, SpellMode.BLUE, 2.0 + charge * 1.5, 0.45);
-		spawnExplosion(level, center, SpellMode.BLUE, charge);
-		level.sendParticles(ParticleTypes.SNOWFLAKE, center.x, center.y + 0.25, center.z, 46 + (int) (charge * 36), radius * 0.38, 0.45, radius * 0.38, 0.025);
-		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, center.x, center.y + 0.25, center.z, 12 + (int) (charge * 14), radius * 0.18, 0.18, radius * 0.18, 0.02);
-		}
 		playCastSound(level, origin, center, SpellMode.BLUE, charge);
 
+		// what the cast depends on is taken now, because it is reset when the cast ends
+		float damage = (FROST_BURST_BASE_DAMAGE + charge * FROST_BURST_CHARGED_DAMAGE_BONUS) * castScale;
+		boolean fang = WandRunes.casting(WandRunes.FANG);
+		UUID caster = player.getUUID();
+		int[] ticksLeft = {emberFlightTicks(origin, center)};
+		SpellZones.add(() -> {
+			if (--ticksLeft[0] > 0) {
+				return true;
+			}
+			// a caster who has left or died, or a chunk that is no longer loaded, ends the hit quietly
+			Player owner = level.getPlayerByUUID(caster);
+			if (owner != null && owner.isAlive() && level.isLoaded(BlockPos.containing(center))) {
+				landFrostBurst(level, owner, center, radius, charge, steppedCharge, damage, fang);
+				if (onLand != null) {
+					onLand.run();
+				}
+			}
+			return false;
+		});
+		return true;
+	}
+
+	private static void landFrostBurst(ServerLevel level, Player player, Vec3 center, double radius, float charge, float steppedCharge, float damage, boolean fang) {
 		DamageSource source = createDamageSource(level, SpellMode.BLUE, player);
-		for (LivingEntity livingTarget : targets) {
-			livingTarget.hurtServer(level, source, (FROST_BURST_BASE_DAMAGE + charge * FROST_BURST_CHARGED_DAMAGE_BONUS) * castScale);
+		for (LivingEntity livingTarget : getLivingEntitiesAround(level, player, center, radius)) {
+			livingTarget.hurtServer(level, source, damage);
 			ElementalReactions.hit(level, player, livingTarget, SpellMode.BLUE);
 			livingTarget.setTicksFrozen(livingTarget.getTicksRequiredToFreeze() + 60 + (int) (charge * 100));
 			livingTarget.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, effectDurationTicks(FROST_BURST_SLOWNESS_SECONDS, FROST_BURST_CHARGED_SLOWNESS_SECONDS_BONUS, steppedCharge), 4, false, true, true));
@@ -427,12 +447,10 @@ public class MagicWandItem extends Item {
 				push = player.getLookAngle();
 			}
 			livingTarget.setDeltaMovement(livingTarget.getDeltaMovement().add(push.normalize().scale(0.35 + charge * 0.45)).add(0.0, 0.12 + charge * 0.08, 0.0));
-			if (WandRunes.casting(WandRunes.FANG)) {
+			if (fang) {
 				WandRunes.freeze(level, livingTarget, push);
 			}
 		}
-
-		return true;
 	}
 
 	static boolean castLifeBloom(ServerLevel level, Player player, InteractionHand hand, float charge, float steppedCharge, boolean particles) {
@@ -474,7 +492,7 @@ public class MagicWandItem extends Item {
 		return true;
 	}
 
-	static double frostRadius(float charge) {
+	public static double frostRadius(float charge) {
 		return FROST_BURST_BASE_RADIUS + charge * FROST_BURST_CHARGED_RADIUS_BONUS;
 	}
 
