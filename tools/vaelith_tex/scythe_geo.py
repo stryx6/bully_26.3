@@ -13,7 +13,8 @@ KEEPOUT_TEST = os.path.join(ROOT, "src", "test", "java", "net", "kraftattacke", 
 REGIONS = {
     "blade": (0, 100, 48, 6),     # u along the blade (1 texel per model pixel), v from the spine (0) to the cutting edge (6)
     "edge": (0, 107, 48, 1),
-    "spine": (0, 109, 48, 1),
+    "spine": (0, 109, 48, 2),
+    "blade_b": (0, 112, 48, 6),   # the other face of the blade (runes mirrored so they read right from both sides)
     "side": (50, 100, 2, 2),      # thin faces of the blade body
     "rod": (60, 100, 4, 40),      # shaft, v along the shaft from the collar to the pommel
     "grip": (66, 100, 4, 16),
@@ -34,12 +35,13 @@ def bezier(p, t):
 
 # centre line of the blade: root at the collar, tip hooking down like the old one (old tip -26.3, -14.7)
 CURVE = [(1.0, -22.8), (-8.0, -28.2), (-22.0, -26.0), (-28.8, -12.6)]
-SEGMENTS = 18
-BLADE_W0 = 3.9  # width at the root
+SEGMENTS = 26
+OVERLAP = 0.5  # each segment reaches this much into its neighbours, no seams
+BLADE_W0 = 4.6  # width at the root
 
 
 def width_at(t):
-    return 0.35 + (BLADE_W0 - 0.35) * (1 - t) ** 0.8
+    return 0.3 + (BLADE_W0 - 0.3) * (1 - t) ** 1.05
 
 
 def blade_path():
@@ -94,18 +96,18 @@ def build():
             theta += math.pi
         w = width_at(t_mid)
         c = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
-        thick = 0.9 + (0.05 if i % 2 else 0)  # neighbours differ a hair so the overlap does not z-fight
-        cubes.append(Cube(f"blade{i}", (length + 0.5, w, thick), c, (0, 0, theta), {
-            "n": ("blade", s_run / 48, 0, (s_run + length) / 48, 1), "s": ("blade", s_run / 48, 0, (s_run + length) / 48, 1),
-            "u": ("side", 0, 0, 1, 1), "d": ("side", 0, 0, 1, 1), "w": ("side", 0, 0, 1, 1), "e": ("side", 0, 0, 1, 1)}))
-        ew = 0.7
+        thick = 0.9  # the overlap shows the same strip on both cubes, so equal depth does not flicker
+        run = length + OVERLAP
+        u0, u1 = (s_run - OVERLAP / 2) / 48, (s_run + length + OVERLAP / 2) / 48
+        side = ("side", 0, 0, 1, 1)
+        cubes.append(Cube(f"blade{i}", (run, w, thick), c, (0, 0, theta), {
+            "n": ("blade", u0, 0, u1, 1), "s": ("blade_b", u0, 0, u1, 1), "u": side, "d": side, "w": side, "e": side}))
+        ew = 1.0
         ec = (c[0] + inner[0] * (w / 2 - ew / 2 + 0.08), c[1] + inner[1] * (w / 2 - ew / 2 + 0.08))
-        cubes.append(Cube(f"edge{i}", (length + 0.5, ew, 0.55), ec, (0, 0, theta),
-                          {f: ("edge", s_run / 48, 0, (s_run + length) / 48, 1) for f in FACE_ORDER}))
-        sw = 0.8
-        sc = (c[0] - inner[0] * (w / 2 + sw / 2 - 0.1), c[1] - inner[1] * (w / 2 + sw / 2 - 0.1))
-        cubes.append(Cube(f"spine{i}", (length + 0.5, sw, 1.15), sc, (0, 0, theta),
-                          {f: ("spine", s_run / 48, 0, (s_run + length) / 48, 1) for f in FACE_ORDER}))
+        cubes.append(Cube(f"edge{i}", (run, ew, 0.55), ec, (0, 0, theta), {f: ("edge", u0, 0, u1, 1) for f in FACE_ORDER}))
+        sw = 2.0 if t_mid < 0.85 else 2.0 - (t_mid - 0.85) / 0.15 * 1.4  # the gold back of the blade, unbroken to the tip
+        sc = (c[0] - inner[0] * (w / 2 + sw / 2 - 0.2), c[1] - inner[1] * (w / 2 + sw / 2 - 0.2))
+        cubes.append(Cube(f"spine{i}", (run, sw, 1.2), sc, (0, 0, theta), {f: ("spine", u0, 0, u1, 1) for f in FACE_ORDER}))
         s_run += length
     # collar: cap, body, base ring, crossguard bar, emblem discs and gems on both faces
     cubes.append(Cube("collar_cap", (2.2, 2.3, 2.2), (0, -26.35), faces=full("gold")))
@@ -116,23 +118,26 @@ def build():
         cubes.append(Cube(f"guard_end_{nm}", (1.7, 2.0, 0.8), (0, -18.5), z=sgn * 3.9, faces=full("gold")))
         cubes.append(Cube(f"emblem_{nm}", (3.2, 3.2, 0.35), (0, -22.6), z=sgn * 1.675, faces=full("emblem")))
         cubes.append(Cube(f"gem_{nm}", (1.5, 1.7, 0.4), (0, -22.6), z=sgn * 2.05, faces=full("gem")))
-    # wing on the side away from the blade: three swept feathers, each a wide plate plus a narrower tip piece
-    base = (1.8, -23.2)
-    for k, (ang, ln, wd) in enumerate(((74, 6.5, 1.7), (46, 8.5, 1.8), (18, 8.0, 1.7))):
+    # one closed wing swept back from the socket: layered feather plates that overlap, each with a narrower tip piece
+    base = (1.8, -23.0)
+    for k, (ang, ln) in enumerate(((60, 6.4), (45, 7.6), (30, 8.0), (15, 7.2))):
         r = math.radians(ang)
         ux, uy = math.cos(r), -math.sin(r)
-        main, tip = ln * 0.68, ln * 0.32
-        cubes.append(Cube(f"wing{k}a", (main, wd, 0.5), (base[0] + ux * main / 2, base[1] + uy * main / 2), (0, 0, -r), faces=full("wing"), z=0.06 * k))
-        cubes.append(Cube(f"wing{k}b", (tip, wd * 0.55, 0.5), (base[0] + ux * (main + tip / 2), base[1] + uy * (main + tip / 2)), (0, 0, -r), faces=full("wing"), z=0.06 * k))
-    # shaft: upper shaft, wrapped grip with a gold ring at each end, lower shaft, pommel
+        main, tip = ln * 0.7, ln * 0.3
+        z = (k - 1.5) * 0.3
+        cubes.append(Cube(f"wing{k}a", (main, 2.7, 0.5), (base[0] + ux * main / 2, base[1] + uy * main / 2), (0, 0, -r), faces=full("wing"), z=z))
+        cubes.append(Cube(f"wing{k}b", (tip, 1.3, 0.5), (base[0] + ux * (main + tip / 2), base[1] + uy * (main + tip / 2)), (0, 0, -r), faces=full("wing"), z=z))
+    # shaft: upper shaft, short wrapped grip with a gold ring at each end, lower shaft, gold pommel cap with a small gem
     cubes.append(Cube("shaft_top", (SHAFT_W, 14.0, SHAFT_W), (0, -11.0), faces=rod(-18.0, -4.0)))
     cubes.append(Cube("ring_top", (2.3, 1.0, 2.3), (0, -3.5), faces=full("gold")))
-    cubes.append(Cube("grip", (2.0, 12.0, 2.0), (0, 3.0), faces=full("grip")))
-    cubes.append(Cube("ring_bottom", (2.3, 1.0, 2.3), (0, 9.5), faces=full("gold")))
-    cubes.append(Cube("shaft_low", (SHAFT_W, 5.0, SHAFT_W), (0, 12.5), faces=rod(10.0, 15.0)))
+    cubes.append(Cube("grip", (2.0, 7.0, 2.0), (0, 0.5), faces=full("grip")))
+    cubes.append(Cube("ring_bottom", (2.3, 1.0, 2.3), (0, 4.5), faces=full("gold")))
+    cubes.append(Cube("shaft_low", (SHAFT_W, 10.0, SHAFT_W), (0, 10.0), faces=rod(5.0, 15.0)))
     cubes.append(Cube("pommel_ring", (2.6, 1.0, 2.6), (0, 15.5), faces=full("gold")))
     cubes.append(Cube("pommel", (3.0, 3.0, 3.0), (0, 17.5), faces=full("gold")))
-    cubes.append(Cube("pommel_tip", (1.2, 1.6, 1.2), (0, 19.8), faces=full("gold")))
+    cubes.append(Cube("pommel_cap", (1.6, 0.9, 1.6), (0, 19.45), faces=full("gold")))
+    for sgn, nm in ((1, "f"), (-1, "b")):
+        cubes.append(Cube(f"pommel_gem_{nm}", (1.1, 1.1, 0.3), (0, 17.5), z=sgn * 1.65, faces=full("gem")))
     return cubes, pts, total
 
 
@@ -194,7 +199,7 @@ def rewrite_model_data(cubes, pts):
 
 def keepout_points(pts):
     """Spine edge of the blade (the part that sticks out most), for the head keep-out test."""
-    return [(round(p[0], 1), round(p[1] - width_at(i / SEGMENTS) / 2 - 0.4, 1)) for i, p in enumerate(pts) if i % 2 == 0 or i == SEGMENTS]
+    return [(round(p[0], 1), round(p[1] - width_at(i / SEGMENTS) / 2 - 2.2, 1)) for i, p in enumerate(pts) if i % 2 == 0 or i == SEGMENTS]
 
 
 if __name__ == "__main__":

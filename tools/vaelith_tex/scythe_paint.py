@@ -10,14 +10,14 @@ S = 8
 ATLAS = (0, 100, 112, 42)  # x, y, w, h in texels: everything the regions use
 
 PALETTE = {
-    1: dict(blade=((226, 222, 208), (248, 246, 236), (170, 166, 152)), edge=((255, 250, 226), (255, 236, 170)), gold=((214, 162, 58), (255, 226, 140), (138, 92, 30)),
-            rod=((236, 228, 206), (255, 252, 240), (176, 166, 140)), grip=((150, 28, 40), (200, 60, 60), (86, 14, 24)), gem=((176, 24, 40), (236, 86, 78), (96, 10, 22)),
+    1: dict(blade=((206, 202, 190), (250, 248, 240), (116, 112, 100)), edge=((255, 250, 226), (255, 236, 170)), gold=((214, 162, 58), (255, 226, 140), (138, 92, 30)),
+            rod=((236, 228, 206), (255, 252, 240), (176, 166, 140)), grip=((92, 60, 38), (132, 92, 56), (52, 34, 22)), gem=((176, 24, 40), (236, 86, 78), (96, 10, 22)),
             glow_edge=(255, 226, 140), glow_gem=(255, 120, 90), wear=0.0, crack=False),
-    2: dict(blade=((150, 104, 46), (196, 142, 66), (92, 60, 26)), edge=((255, 150, 56), (255, 206, 110)), gold=((168, 116, 44), (226, 176, 90), (94, 60, 26)),
-            rod=((150, 106, 48), (200, 148, 72), (92, 62, 28)), grip=((112, 30, 32), (160, 52, 42), (62, 16, 18)), gem=((160, 40, 24), (232, 110, 50), (84, 20, 12)),
+    2: dict(blade=((130, 90, 38), (190, 138, 64), (62, 40, 18)), edge=((255, 128, 36), (255, 214, 120)), gold=((168, 116, 44), (226, 176, 90), (94, 60, 26)),
+            rod=((150, 106, 48), (200, 148, 72), (92, 62, 28)), grip=((78, 52, 34), (110, 76, 48), (44, 30, 20)), gem=((160, 40, 24), (232, 110, 50), (84, 20, 12)),
             glow_edge=(255, 140, 50), glow_gem=(255, 110, 40), wear=0.5, crack=False),
-    3: dict(blade=((74, 80, 84), (126, 140, 146), (38, 42, 45)), edge=((255, 96, 36), (255, 170, 70)), gold=((122, 90, 34), (190, 150, 70), (52, 38, 18)),
-            rod=((60, 66, 70), (110, 124, 130), (30, 34, 37)), grip=((52, 22, 24), (96, 38, 36), (26, 12, 14)), gem=((150, 20, 20), (255, 90, 40), (70, 8, 10)),
+    3: dict(blade=((74, 80, 84), (126, 140, 146), (38, 42, 45)), edge=((255, 96, 36), (255, 170, 70)), gold=((96, 72, 32), (156, 122, 58), (40, 30, 16)),
+            rod=((60, 66, 70), (110, 124, 130), (30, 34, 37)), grip=((40, 32, 30), (70, 52, 44), (22, 18, 18)), gem=((150, 20, 20), (255, 90, 40), (70, 8, 10)),
             glow_edge=(255, 74, 28), glow_gem=(255, 80, 30), wear=0.8, crack=True),
 }
 
@@ -70,25 +70,30 @@ def worn(mask, phase, seed):
     return mask * (blotch < 1 - 1.6 * keep)
 
 
-def paint_blade(phase):
+def paint_blade(phase, mirror=False):
     P = PALETTE[phase]
     W, H = region_px("blade")
     xs, ys = grid(W, H)
     s, t = xs / W, ys / H
     mid, hi, lo = P["blade"]
-    col = lerp(lo, mid, smooth(t * 1.6))                      # dark at the spine, mid in the middle
+    col = lerp(lo, mid, smooth(t / 0.7))                       # dark at the gold spine, lighter across
     col = col + (np.array(hi, float) - col) * smooth((t - 0.6) / 0.4)[..., None]  # bright toward the cutting edge
-    col = lift(col, 0.12 * np.exp(-((s * 0.9 + t * 0.2 - 0.30) / 0.03) ** 2) + 0.10 * np.exp(-((s * 0.9 + t * 0.2 - 0.62) / 0.02) ** 2))
-    groove = np.exp(-((t - 0.36) / 0.07) ** 2) * smooth((s - 0.04) / 0.06) * (1 - smooth((s - 0.82) / 0.1))
-    col = dim(col, 0.28 * groove)
-    col = lift(col, 0.10 * np.exp(-((t - 0.47) / 0.04) ** 2) * (1 - smooth((s - 0.82) / 0.1)))
+    col = lift(col, 0.38 * np.exp(-((t - 0.8) / 0.05) ** 2) * (0.75 + 0.25 * np.sin(s * 9)))  # specular band along the edge
+    col = dim(col, 0.14 * np.exp(-((t - 0.92) / 0.04) ** 2))   # thin shadow under the bevel
+    col = lift(col, 0.10 * np.exp(-((s * 0.9 + t * 0.2 - 0.30) / 0.025) ** 2))
+    groove = np.exp(-((t - 0.36) / 0.06) ** 2) * smooth((s - 0.04) / 0.06) * (1 - smooth((s - 0.82) / 0.1))
+    col = dim(col, 0.22 * groove)
     runes = np.zeros((H, W))
-    for k in range(13):
-        rune(runes, 40 + k * 19.0, H * 0.66, hash2(k, 7), 0.9)
+    for k in range(9):
+        rune(runes, 36 + k * 17.0, H * 0.45, 2 + hash2(k, 7) % 3, 0.6)  # only left-right symmetric glyphs, so both faces read right
     runes = worn(runes, phase, 3.0)
-    col = dim(col, 0.34 * runes)
-    col = lift(col, 0.10 * np.roll(runes, (2, 1), (0, 1)) * (runes < 0.2))
+    col = dim(col, 0.26 * runes)
     glow = np.zeros((H, W, 3))
+    heat = np.array(P["glow_edge"], float)
+    if phase >= 2:  # the edge runs hot: a band of heat along the cutting edge, stronger in phase 2 where it is the ember edge
+        band = smooth((t - 0.6) / 0.4) * (1.0 if phase == 2 else 0.4)
+        glow += band[..., None] * heat
+        col = col + (heat * 0.9 - col) * (band * 0.8)[..., None]
     if P["crack"]:
         for k, (sx, depth) in enumerate(((0.12, 0.40), (0.31, 0.55), (0.47, 0.38), (0.63, 0.5), (0.77, 0.3))):
             x0 = sx * W
@@ -96,11 +101,13 @@ def paint_blade(phase):
             for j in range(1, 5):
                 nxt = (x0 + ((hash2(k, j) % 21) - 10) * 1.4 + j * 3, H - j * (H * depth / 4))
                 m = line_mask(H, W, prev, nxt, 2.6)
-                glow = np.maximum(glow, m[..., None] * np.array(P["glow_edge"], float) * (1 - 0.18 * j))
-                col = dim(col, 0.5 * m) if j else col
+                glow = np.maximum(glow, m[..., None] * heat * (1 - 0.18 * j))
+                col = dim(col, 0.5 * m)
                 prev = nxt
         col = np.where(glow.sum(-1, keepdims=True) > 0, col * 0.5 + glow * 0.5, col)
-        glow += (runes[..., None] * 0.5) * np.array(P["glow_edge"], float)
+        glow += (runes[..., None] * 0.4) * heat
+    if mirror:
+        col, glow = col[:, ::-1], glow[:, ::-1]
     return col, np.clip(glow, 0, 255)
 
 
@@ -124,9 +131,7 @@ def paint_spine(phase):
     W, H = region_px("spine")
     xs, ys = grid(W, H)
     mid, hi, lo = P["gold"]
-    col = lerp(mid, hi, 1 - smooth(ys / H))
-    bead = (xs % 40) / 40
-    col = dim(col, 0.35 * np.exp(-((bead - 0.0) / 0.05) ** 2) + 0.35 * np.exp(-((bead - 1.0) / 0.05) ** 2))
+    col = lerp(lo, hi, np.exp(-((ys - H * 0.3) / (H * 0.3)) ** 2))   # round gold: highlight near the top, dark at the lower edge
     return col, np.zeros((H, W, 3))
 
 
@@ -263,7 +268,7 @@ def paint_wing(phase):
     return col, np.zeros((H, W, 3))
 
 
-PAINTERS = {"blade": paint_blade, "edge": paint_edge, "spine": paint_spine, "side": paint_side, "rod": paint_rod, "grip": paint_grip, "gold": paint_gold,
+PAINTERS = {"blade": paint_blade, "blade_b": lambda phase: paint_blade(phase, mirror=True), "edge": paint_edge, "spine": paint_spine, "side": paint_side, "rod": paint_rod, "grip": paint_grip, "gold": paint_gold,
             "gem": paint_gem, "emblem": paint_emblem, "wing": paint_wing}
 
 

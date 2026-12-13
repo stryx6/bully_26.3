@@ -6,8 +6,8 @@ from PIL import Image, ImageDraw
 
 OLD, NEW, OUT = sys.argv[1:4]
 os.makedirs(OUT, exist_ok=True)
-NAMES = ["front", "q34", "side", "back", "face", "scythe", "scythe_head", "scythe_back", "wing", "far"]
-COMPARE = ["front", "face", "scythe_back", "scythe_head", "wing", "far"]
+NAMES = ["front", "q34", "side", "back", "face", "scythe", "scythe_head", "scythe_back", "blade_a", "blade_b", "wing", "far"]
+COMPARE = ["scythe", "scythe2", "scythe_head", "scythe_back", "wing", "far"]
 W = 640
 
 
