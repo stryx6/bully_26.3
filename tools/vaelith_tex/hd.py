@@ -104,6 +104,8 @@ def line_mask(h, w, p0, p1, width):
 # ---------- roles ----------
 
 FEATHER_DIM = {"outer": 0.10, "middle": 0.04, "upper": 0.0}
+PHASE = 3  # set by build_phase; phase 1 (white wings) keeps the detail but with softer darkening and the old average brightness
+FEATHER_DIM_P1 = {"outer": 0.04, "middle": 0.015, "upper": 0.0}
 FEATHER_LIFT = {"outer": 0.0, "middle": 0.08, "upper": 0.16}
 
 
@@ -123,10 +125,13 @@ def refine_feather(rgb, alpha, rect, face, row):
     h, w = rgb.shape[:2]
     if face["face"] not in ("n", "s") or w < 16:
         return rgb, alpha
-    rgb = bilateral(rgb, 4, 20.0)
+    k = 0.6 if PHASE == 1 else 1.0
+    LUMA = np.array([0.299, 0.587, 0.114])
+    target = (rgb[alpha > 0] @ LUMA).mean() if PHASE == 1 else None
+    rgb = bilateral(rgb, 2, 12.0) if PHASE == 1 else bilateral(rgb, 4, 20.0)
     # rows read apart from far away: primaries darker, coverts lighter (dark feathers are lifted, white ones can only get darker)
     dark_gain = 1 - rgb.mean(-1) / 255
-    rgb = dim(rgb, np.full((h, w), FEATHER_DIM[row]))
+    rgb = dim(rgb, np.full((h, w), FEATHER_DIM_P1[row] if PHASE == 1 else FEATHER_DIM[row]))
     rgb = lift(rgb, FEATHER_LIFT[row] * dark_gain)
     ys = np.arange(h)[:, None] * np.ones((1, w))
     xs = np.arange(w)[None, :] * np.ones((h, 1))
@@ -134,10 +139,10 @@ def refine_feather(rgb, alpha, rect, face, row):
     cx = w / 2
     # deep, long shadow where the next feather lies over this one at the base
     base = min(0.22 * h, 90)
-    rgb = dim(rgb, 0.30 * (1 - smooth(ys / base)))
+    rgb = dim(rgb, 0.30 * k * (1 - smooth(ys / base)))
     # tip band: soft gradient into a clearly darker end
     tip = min(0.18 * h, 60)
-    rgb = dim(rgb, 0.25 * smooth((ys - (h - tip)) / tip))
+    rgb = dim(rgb, 0.25 * k * smooth((ys - (h - tip)) / tip))
     # barbs: evenly spaced diagonal strokes from the quill toward the tip
     seed = hash2(rect.box[1], h)
     spacing = 24
@@ -149,18 +154,18 @@ def refine_feather(rgb, alpha, rect, face, row):
             m = line_mask(h, w, p0, p1, 3.5)
             lo = line_mask(h, w, (p0[0], p0[1] + 4.5), (p1[0], p1[1] + 4.5), 3.0)
             fade = 1 - 0.5 * smooth((ys - h * 0.75) / (h * 0.25))
-            rgb = dim(rgb, 0.12 * m * fade)
+            rgb = dim(rgb, 0.12 * k * m * fade)
             rgb = lift(rgb, 0.12 * lo * fade * np.maximum(dark_gain, 0.25))
     # quill: wide, light side and dark side, thinning out toward the tip
     q = 1 - smooth((ys - h * 0.82) / (h * 0.16))
     left = ((xs >= cx - 3.0) & (xs < cx - 0.5)).astype(float) * q
     right = ((xs >= cx - 0.5) & (xs < cx + 2.5)).astype(float) * q
     rgb = lift(rgb, 0.25 * left)
-    rgb = dim(rgb, 0.25 * right)
-    rgb = dim(rgb, 0.10 * np.clip(1 - np.abs(xs - cx - 4.2) / 2.0, 0, 1) * q)  # soft shadow beside the quill
+    rgb = dim(rgb, 0.25 * k * right)
+    rgb = dim(rgb, 0.10 * k * np.clip(1 - np.abs(xs - cx - 4.2) / 2.0, 0, 1) * q)  # soft shadow beside the quill
     # bright rim on the leading edge, darker trailing edge
     rgb = lift(rgb, 0.20 * np.clip(1 - xs / 3.5, 0, 1))
-    rgb = dim(rgb, 0.14 * np.clip(1 - (w - 1 - xs) / 3.5, 0, 1))
+    rgb = dim(rgb, 0.14 * k * np.clip(1 - (w - 1 - xs) / 3.5, 0, 1))
     # a few feathers carry a small notch in the vane tip
     key = hash2(rect.box[1], h, rect.box[0] - (4 * SCALE if face["face"] == "s" else 0))
     if (key >> 5) % 9 == 0:
@@ -172,6 +177,13 @@ def refine_feather(rgb, alpha, rect, face, row):
         # the split continues up the vane as a thin dark line
         split = line_mask(h, w, (ncx, h - depth), (ncx + 0.5, h - depth - min(0.1 * h, 34)), 1.8)
         rgb = dim(rgb, 0.22 * split * (1 - cut))
+    if target is not None:  # phase 1: lift the base toward white until the rect has the old average brightness again
+        vis = alpha > 0
+        for _ in range(4):  # a few rounds, because the lift clips at 255
+            now = (np.clip(rgb, 13, 255)[vis] @ LUMA).mean()
+            if now >= target:
+                break
+            rgb = np.clip(lift(rgb, np.full((h, w), (target - now) / (255 - now))), 13, 255)
     return rgb, alpha
 
 
@@ -305,6 +317,8 @@ def dilate(rgb, alpha, owned, passes):
 
 
 def build_phase(phase, with_scythe=None):
+    global PHASE
+    PHASE = phase
     old = np.array(Image.open(os.path.join(OLD_DIR, f"phase_{phase}.png")).convert("RGBA"))
     rects = load_rects(phase)
     H, W = old.shape[0] * SCALE, old.shape[1] * SCALE

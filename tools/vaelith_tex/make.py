@@ -65,6 +65,18 @@ if __name__ == "__main__":
         print(f"phase {p}: {len(problems)} problems, rect colour difference worst {stats['worst_rect']:.1f} mean {stats['mean_rect']:.1f} (of 255)")
         for line in problems[:10]:
             print("   ", line)
+        if p == 1:  # the white wings must keep the old average brightness
+            lum = lambda a: (a[..., :3].astype(float) @ [0.299, 0.587, 0.114])
+            diffs = []
+            for r in rects:
+                if "_feather_" in r.faces[0]["bone"] and r.faces[0]["face"] in ("n", "s"):
+                    x0, y0, x1, y1 = r.box
+                    sub = sheet[y0:y1, x0:x1]
+                    o = np.repeat(np.repeat(old[y0 // 8:-(-y1 // 8), x0 // 8:-(-x1 // 8)], 8, 0), 8, 1)[y0 - y0 // 8 * 8:y1 - y0 // 8 * 8, x0 - x0 // 8 * 8:x1 - x0 // 8 * 8]
+                    vis = (sub[..., 3] > 0) & (o[..., 3] > 0)
+                    diffs.append((lum(sub)[vis].mean() - lum(o)[vis].mean()) / lum(o)[vis].mean())
+            print(f"   phase 1 feather luma vs old: mean {np.mean(diffs) * 100:+.2f}%, worst {max(diffs, key=abs) * 100:+.2f}%")
+            assert abs(np.mean(diffs)) < 0.03 and max(abs(d) for d in diffs) < 0.03, "phase 1 feathers drifted from the old brightness"
         assert not problems, "texture checks failed"
         assert stats["mean_rect"] < 9.0
         Image.fromarray(sheet, "RGBA").save(os.path.join(TEX_DIR, f"vaelith_phase_{p}.png"), optimize=True)
