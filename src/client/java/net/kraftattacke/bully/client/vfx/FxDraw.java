@@ -274,4 +274,15 @@ public final class FxDraw {
 		quad(Layer.BODY, FxAtlas.SPEAR_FRAMES[frame], tail.subtract(side), tip.subtract(side), tip.add(side), tail.add(side), u0, 1.0F, 0.0F, 1.0F, tint, alpha);
 		quad(Layer.GLOW, FxAtlas.SPEAR_LIGHT_FRAMES[frame], tail.subtract(side), tip.subtract(side), tip.add(side), tail.add(side), u0, 1.0F, 0.0F, 1.0F, lightRgb, lightAlpha);
 	}
+
+	/** One quad with its own texture and uv (already 0..1), white vertex colour: full bright, nothing but the texture. */
+	public void texturedQuad(Layer layer, FxTexture texture, Vec3[] corners, float[][] uvs, double alpha) {
+		if (texture.texture() == null) {
+			return;
+		}
+		BufferBuilder b = FxGeometry.begin(layer, texture);
+		for (int i = 0; i < 4; i++) {
+			vertex(b, corners[i], uvs[i][0], uvs[i][1], 0xFFFFFF, alpha, layer);
+		}
+	}
 }

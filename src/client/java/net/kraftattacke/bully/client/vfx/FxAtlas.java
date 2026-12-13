@@ -342,14 +342,15 @@ public final class FxAtlas {
 		return r << 16 | g << 8 | bl;
 	}
 
-	/** The ground circle's floor: a disc fading out at its edge, deep red outside and near black in the middle. */
+	/** The ground circle's floor: a disc in flat bands of the lance palette, deep red in the middle and red towards the rim. */
 	private static void paintFill(int[] out) {
 		for (int py = 0; py < CELL; py++) {
 			for (int px = 0; px < CELL; px++) {
 				float x = ((px + 0.5F) / CELL) * 2.0F - 1.0F, y = ((py + 0.5F) / CELL) * 2.0F - 1.0F;
 				float r = (float) Math.hypot(x, y);
-				int rgb = mixRgb(0x120303, 0x9A1808, smooth((float) Math.pow(r / 0.9F, 1.4)));
-				float a = 1.0F - smooth((r - 0.88F) / 0.08F);
+				// flat bands, deep red inside and red towards the rim
+				int rgb = r < 0.6F ? FxPalette.LANCE_DEEP_RED : FxPalette.LANCE_RED;
+				float a = 1.0F - smooth((r - 0.93F) / 0.03F);
 				int abgr = ((int) (a * 255.0F) << 24) | ((rgb & 0xFF) << 16) | (rgb & 0xFF00) | ((rgb >> 16) & 0xFF);
 				out[(Cell.FILL.row * CELL + py) * WIDTH + px] = abgr;
 			}

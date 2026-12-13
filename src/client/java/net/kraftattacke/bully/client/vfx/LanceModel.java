@@ -7,9 +7,7 @@ import net.minecraft.world.phys.Vec3;
  * LanceModel.current() and nothing else, so the picture of the lance is replaced in one place. The glow, flame wake and embers
  * are drawn around it by the callers.
  * <p>
- * Today the placeholder is the painted 2D sprite (SpriteLanceModel). To use a baked entity model instead, write a LanceModel that
- * submits the model (full bright, emissive texture, turned along tail -> tip) and set it with use(). Entity models are submitted in the
- * level's submit pass, not in this layer's own pass, so a real model has to settle its draw order against the effect layers there.
+ * The lance is the baked Ember Lance model (BakedLanceModel). PLACEHOLDER is the old painted sprite, kept as a fallback; swap with use().
  */
 public interface LanceModel {
 	/**
@@ -32,7 +30,7 @@ public interface LanceModel {
 	}
 
 	final class Holder {
-		private static LanceModel model = PLACEHOLDER;
+		private static LanceModel model = new BakedLanceModel();
 
 		private Holder() {
 		}

@@ -10,7 +10,7 @@ import static net.kraftattacke.bully.client.vfx.SealPaint.ring;
  */
 public final class EmberPortalSeal implements SealDesign {
 	public static final EmberPortalSeal INSTANCE = new EmberPortalSeal();
-	private static final Colors COLORS = new Colors(0xFFB02E, 0xFFE0A0, 0xFF9C45, 0xFF7A18, 0xFFF1DC, 0xFFC48A, 0xD0480E);
+	private static final Colors COLORS = new Colors(FxPalette.LANCE_GOLD, FxPalette.LANCE_YELLOW, FxPalette.LANCE_ORANGE, FxPalette.LANCE_ORANGE, FxPalette.LANCE_GOLD, FxPalette.LANCE_ORANGE, FxPalette.LANCE_RED);
 
 	private EmberPortalSeal() {
 	}
@@ -23,6 +23,15 @@ public final class EmberPortalSeal implements SealDesign {
 	@Override
 	public Colors colors() {
 		return COLORS;
+	}
+
+	/** Flat bands from the rim inwards: pale rim ring, yellow beads, gold wave; orange rings, gold rays, white-hot sun. */
+	@Override
+	public int shade(int ring, float r) {
+		if (ring == 0) {
+			return r >= 0.92F ? FxPalette.LANCE_PALE : r >= 0.8F ? FxPalette.LANCE_YELLOW : FxPalette.LANCE_GOLD;
+		}
+		return r >= 0.5F ? FxPalette.LANCE_ORANGE : r >= 0.2F ? FxPalette.LANCE_GOLD : FxPalette.LANCE_WHITE_HOT;
 	}
 
 	@Override

@@ -16,6 +16,16 @@ public final class FxPalette {
 	public static final int EMBER_DEEP = 0xE0501C;
 	public static final int EMBER_SOFT = 0xFFC48A;
 
+	/** The palette of the Ember Lance model: every circle of the spell is drawn in flat bands of exactly these. */
+	public static final int LANCE_WHITE_HOT = 0xFFFCEB;
+	public static final int LANCE_PALE = 0xFFF0AA;
+	public static final int LANCE_YELLOW = 0xFFD650;
+	public static final int LANCE_GOLD = 0xFAB428;
+	public static final int LANCE_ORANGE = 0xF5821E;
+	public static final int LANCE_DARK_ORANGE = 0xD75514;
+	public static final int LANCE_RED = 0xAA280F;
+	public static final int LANCE_DEEP_RED = 0x6E140A;
+
 	private FxPalette() {
 	}
 

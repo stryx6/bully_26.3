@@ -23,6 +23,14 @@ public interface SealDesign {
 
 	Colors colors();
 
+	/**
+	 * A design that paints in flat colour bands returns the colour here for each ring (0 outer, 1 inner) and radius (0..1); the texture then
+	 * carries the colours itself. Return -1 (the default) for a plain white-grey design that takes its colour from Colors.
+	 */
+	default int shade(int ring, float r) {
+		return -1;
+	}
+
 	/** Degrees per tick; the outer ring turns one way, the inner the other, never still. */
 	default double outerSpin() {
 		return -0.25;

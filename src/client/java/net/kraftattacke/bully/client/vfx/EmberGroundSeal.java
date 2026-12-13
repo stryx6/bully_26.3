@@ -11,7 +11,7 @@ import static net.kraftattacke.bully.client.vfx.SealPaint.ring;
  */
 public final class EmberGroundSeal implements SealDesign {
 	public static final EmberGroundSeal INSTANCE = new EmberGroundSeal();
-	private static final Colors COLORS = new Colors(0xFFE9A8, 0xFFB02E, 0xFF9C45, 0xFFE9A8, 0xFFC040, 0xFF9C45, 0xD0480E);
+	private static final Colors COLORS = new Colors(FxPalette.LANCE_PALE, FxPalette.LANCE_GOLD, FxPalette.LANCE_GOLD, FxPalette.LANCE_YELLOW, FxPalette.LANCE_GOLD, FxPalette.LANCE_ORANGE, FxPalette.LANCE_RED);
 	private static final float STAR = 0.36F;
 	private static final float[] TRIANGLE_A = triangle(0);
 	private static final float[] TRIANGLE_B = triangle(1);
@@ -37,6 +37,15 @@ public final class EmberGroundSeal implements SealDesign {
 	@Override
 	public Colors colors() {
 		return COLORS;
+	}
+
+	/** Flat bands of the lance palette from the rim inwards: pale rim, yellow degree scale, gold rune band, orange rings; inside yellow scrolls, gold star, white-hot sun. */
+	@Override
+	public int shade(int ring, float r) {
+		if (ring == 0) {
+			return r >= 0.93F ? FxPalette.LANCE_PALE : r >= 0.90F ? FxPalette.LANCE_YELLOW : r >= 0.755F ? FxPalette.LANCE_GOLD : FxPalette.LANCE_ORANGE;
+		}
+		return r >= 0.66F ? FxPalette.LANCE_ORANGE : r >= 0.47F ? FxPalette.LANCE_YELLOW : r >= 0.16F ? FxPalette.LANCE_GOLD : FxPalette.LANCE_WHITE_HOT;
 	}
 
 	@Override

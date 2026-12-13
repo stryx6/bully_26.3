@@ -30,14 +30,15 @@ public final class SpearFan implements BackElement {
 		this.fullTicks = fullTicks;
 	}
 
+	/** Each seal closes by itself once its own spear has gone, so the element only has to stay long enough for the last one. */
 	@Override
 	public double holdTicks() {
-		return 9.0;
+		return 20.0;
 	}
 
 	@Override
 	public double unwriteTicks() {
-		return 6.0;
+		return 1.0;
 	}
 
 	private static Vec3 centre(BodyPose body, int index) {
@@ -92,18 +93,22 @@ public final class SpearFan implements BackElement {
 				d.glow(at, 0.9, FxPalette.EMBER, 1.6 * f);
 				d.sprite(Layer.GLOW, Cell.RING, at, 0.15 + 1.0 * (1.0 - f), 0.0, FxPalette.WHITE, 2.0 * f);
 			}
-			portal.draw(d, at, right, up, PORTAL_RADIUS * (0.4 + 0.6 * open), age, unwrite, strength, false);
-			// the spear pushes out tip first; after the cast it stays until its own launch
-			double launchAt = since >= 0.0 ? launched.indexOf(i) * EmberLance.STAGGER : Double.MAX_VALUE;
+			// the spear pushes out tip first; after the cast it stays until its own launch, and only then does its seal close
+			double launchAt = since >= 0.0 && launched.contains(i) ? launched.indexOf(i) * EmberLance.STAGGER : Double.MAX_VALUE;
+			double closing = since >= 0.0 ? Math.max(0.0, Math.min(1.0, (since - launchAt - 1.0) / 5.0)) : 0.0;
+			if (since >= 0.0 && !launched.contains(i)) {
+				closing = Math.max(closing, Math.min(1.0, since / 5.0));
+			}
+			portal.draw(d, at, right, up, PORTAL_RADIUS * (0.4 + 0.6 * open), age, closing, strength, false);
 			if (since >= launchAt) {
 				continue;
 			}
 			double push = FxDraw.smooth((age - 3.0) / 8.0);
 			double visible = OUT * push;
-			if (visible > 0.05 && unwrite < 1.0) {
+			if (visible > 0.05) {
 				Vec3 tip = at.add(aim.scale(visible));
 				float u0 = (float) (1.0 - visible / LanceBeam.LENGTH);
-				LanceModel.current().draw(d, at, tip, LanceBeam.HALF_WIDTH, u0, strength * (1.0 - unwrite), 0xFFFFFF, (0.9 + 1.2 * Math.max(0.0, 1.0 - age / 12.0)) * strength, FxPalette.EMBER_SOFT);
+				LanceModel.current().draw(d, at, tip, LanceBeam.HALF_WIDTH, u0, strength, 0xFFFFFF, (0.9 + 1.2 * Math.max(0.0, 1.0 - age / 12.0)) * strength, FxPalette.EMBER_SOFT);
 				d.glow(tip, 0.5, FxPalette.EMBER, 0.8 * strength);
 			}
 		}

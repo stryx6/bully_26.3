@@ -13,7 +13,7 @@ import net.minecraft.resources.Identifier;
  * Both layers hold sqrt(light) in rgb and the light in alpha, so the same sprite works as additive light (rgb times alpha) and as a
  * solid body (alpha shapes the colour).
  */
-public final class SealTexture {
+public final class SealTexture implements FxTexture {
 	public static final int SIZE = 1024;
 	private static final float INSET = 1.5F;
 	private static final Map<String, SealTexture> BY_ID = new HashMap<>();
@@ -47,8 +47,14 @@ public final class SealTexture {
 					float light = Math.hypot(x, y) > 0.97 ? 0.0F : (layer == 0 ? design.outer(x, y) : design.inner(x, y));
 					light = Math.max(0.0F, Math.min(1.0F, light));
 					int a = Math.round(light * 255.0F);
-					int c = Math.round((float) Math.sqrt(light) * 255.0F);
-					out[(layer * SIZE + py) * SIZE + px] = (a << 24) | (c << 16) | (c << 8) | c;
+					int band = design.shade(layer, (float) Math.hypot(x, y));
+					if (band >= 0) {
+						// the band's colour as ABGR; the light only sets the opacity
+						out[(layer * SIZE + py) * SIZE + px] = (a << 24) | ((band & 0xFF) << 16) | (band & 0xFF00) | ((band >> 16) & 0xFF);
+					} else {
+						int c = Math.round((float) Math.sqrt(light) * 255.0F);
+						out[(layer * SIZE + py) * SIZE + px] = (a << 24) | (c << 16) | (c << 8) | c;
+					}
 				}
 			}
 		}
@@ -81,6 +87,7 @@ public final class SealTexture {
 	}
 
 	/** The uploaded texture, or null while it is still being drawn. Call on the render thread. */
+	@Override
 	public AbstractTexture texture() {
 		if (texture == null && levels != null) {
 			texture = new MippedTexture("bully fx seal " + design.id(), levels, SIZE, SIZE * 2);
