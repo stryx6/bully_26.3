@@ -98,6 +98,14 @@ public final class SpellFx {
 		if (net.kraftattacke.bully.client.vfx.StormSpell.handle(payload.kind(), payload.pos(), payload.radius(), payload.duration())) {
 			return;
 		}
+		if (payload.kind().equals("ix_shadow")) {
+			// Shadow Step is drawn by the effect layer from the "shadow" payload
+			return;
+		}
+		if (payload.kind().equals("shadow")) {
+			net.kraftattacke.bully.client.vfx.ShadowStep.cast(payload.pos(), payload.pos2());
+			return;
+		}
 		if (PixelFx.handle(payload.kind(), payload.pos(), payload.pos2(), payload.radius(), payload.duration())) {
 			return;
 		}
