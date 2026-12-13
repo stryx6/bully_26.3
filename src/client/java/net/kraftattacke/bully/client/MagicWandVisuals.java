@@ -287,6 +287,11 @@ public final class MagicWandVisuals {
 				net.kraftattacke.bully.client.vfx.EmberLance.charging(player, partialTick, firstPerson);
 				continue;
 			}
+			if (modeId.equals("black")) {
+				boolean firstPerson = player == client.player && client.options.getCameraType() == CameraType.FIRST_PERSON && client.getCameraEntity() == client.player;
+				net.kraftattacke.bully.client.vfx.ShadowStep.charging(player, partialTick, firstPerson);
+				continue;
+			}
 			Vec3 feet = player.getPosition(partialTick);
 			Vec3 ground = groundBelow(client, player, feet);
 			double groundRadius = (1.7 + charge * 2.3) * style(modeId).groundScale();

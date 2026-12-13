@@ -81,6 +81,12 @@ public final class CastCircles {
 		});
 	}
 
+	/** Where this caster's ground circle stands right now, or null when there is none (no charge, or no ground in range). */
+	public static Vec3 groundOf(UUID caster) {
+		Charge state = CHARGES.get(caster);
+		return state == null || state.pose == null ? null : state.pose.groundCentre();
+	}
+
 	/**
 	 * The cast: everything stays where it was, holds, then goes away. Returns where the projectiles start if the back element
 	 * launches them (third person), in launch order, otherwise an empty list.

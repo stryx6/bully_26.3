@@ -39,6 +39,11 @@ public interface SealDesign {
 		return false;
 	}
 
+	/** The four colours of a line art design: core of the line, body, edge (also the faint halo's near colour) and the far halo. Defaults to the lance palette. */
+	default int[] lineColours() {
+		return new int[] {FxPalette.LANCE_WHITE_HOT, FxPalette.LANCE_YELLOW, FxPalette.LANCE_GOLD, FxPalette.LANCE_ORANGE};
+	}
+
 	/** Degrees per tick; the outer ring turns one way, the inner the other, never still. */
 	default double outerSpin() {
 		return -0.25;
