@@ -235,6 +235,10 @@ public final class MagicWandVisuals {
 			castFrostBurst(client, caster, payload);
 			return;
 		}
+		if (normalizeMode(payload.modeId()).equals("yellow")) {
+			castStorm(client, caster, payload);
+			return;
+		}
 		BeamEffect effect = new BeamEffect(payload.start(), payload.end(), normalizeMode(payload.modeId()), client.level.getGameTime(), eye, dir,
 				caster != null ? LAST_CHARGE.getOrDefault(caster.getUUID(), 1.0F) : 1.0F, caster != null ? PHASE.getOrDefault(caster.getUUID(), 0.0) : 0.0);
 		BEAMS.add(effect);
@@ -262,6 +266,16 @@ public final class MagicWandVisuals {
 				? () -> firstPersonCrystalPosition(client, client.gameRenderer.mainCamera(), client.gameRenderer.mainCamera().position())
 				: payload::start;
 		net.kraftattacke.bully.client.vfx.FrostBurst.cast(caster != null ? caster.getUUID() : new java.util.UUID(0L, 0L), tip, payload.start(), payload.end(), charge);
+	}
+
+	/** Storm is drawn by the effect layer; the seals fire up into the cloud, and in first person one bolt leaves the wand crystal. */
+	private static void castStorm(Minecraft client, AbstractClientPlayer caster, MagicWandBeamPayload payload) {
+		float charge = caster != null ? LAST_CHARGE.getOrDefault(caster.getUUID(), 1.0F) : 1.0F;
+		boolean firstPerson = caster != null && caster == client.player && client.options.getCameraType() == CameraType.FIRST_PERSON && client.getCameraEntity() == client.player;
+		java.util.function.Supplier<Vec3> tip = firstPerson
+				? () -> firstPersonCrystalPosition(client, client.gameRenderer.mainCamera(), client.gameRenderer.mainCamera().position())
+				: payload::start;
+		net.kraftattacke.bully.client.vfx.StormSpell.cast(caster != null ? caster.getUUID() : new java.util.UUID(0L, 0L), tip, payload.end(), charge);
 	}
 
 	private static void render(LevelRenderContext context) {
@@ -305,6 +319,12 @@ public final class MagicWandVisuals {
 				// Ember Lance has its own effect layer: a ground circle and a back circle
 				boolean firstPerson = player == client.player && client.options.getCameraType() == CameraType.FIRST_PERSON && client.getCameraEntity() == client.player;
 				net.kraftattacke.bully.client.vfx.EmberLance.charging(player, partialTick, firstPerson);
+				continue;
+			}
+			if (modeId.equals("yellow")) {
+				// Storm has its own effect layer: a ground circle and crackling seals behind the caster
+				boolean firstPerson = player == client.player && client.options.getCameraType() == CameraType.FIRST_PERSON && client.getCameraEntity() == client.player;
+				net.kraftattacke.bully.client.vfx.StormSpell.charging(player, partialTick, firstPerson);
 				continue;
 			}
 			Vec3 feet = player.getPosition(partialTick);
