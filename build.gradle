@@ -669,6 +669,21 @@ tasks.named("processGametestResources", ProcessResources).configure {
 	}
 }
 
+// Opt-in boss bow attack frames (reads C:\Users\strep\boss_bow_scenarios.txt): .\gradlew.bat runClientGameTest -Pbow
+def bossBow = providers.gradleProperty("bow").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("bossBow", bossBow)
+	if (bossBow) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.BossBowShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
 // Opt-in loot screenshots of structure containers: .\gradlew.bat runClientGameTest -PlootShots
 def lootShots = providers.gradleProperty("lootShots").isPresent()
 tasks.named("processGametestResources", ProcessResources).configure {

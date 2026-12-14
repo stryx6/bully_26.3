@@ -3,6 +3,7 @@ package net.kraftattacke.bully.client.attack;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.kraftattacke.bully.client.vfx.BossBowFx;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
@@ -38,36 +39,17 @@ final class ProjectilePainters {
 		pose.popPose();
 	}
 
-	/** Light feather / arrow along its flight direction, tip forward, with a short glowing trail. Charged (length >= 3): thicker and brighter. */
+	/** Boss arrow / feather: solid light with an ember trail, drawn by the shared effect layer (BossBowFx). Charged (length >= 3) is the heavy bolt. */
 	static void feather(SeraphAttackRenderer.State s, PoseStack pose, SubmitNodeCollector c, Vector3f cam) {
-		float k = smooth(s.age / 1.5F) * s.tailFade(6.0F); // the tail (6 ticks, where it hit) is the only fade
-		if (k <= 0.01F) {
-			return;
+		Vector3f look = s.dir();
+		net.minecraft.world.phys.Vec3 dir = new net.minecraft.world.phys.Vec3(look.x, look.y, look.z);
+		net.minecraft.world.phys.Vec3 pos = new net.minecraft.world.phys.Vec3(s.x, s.y, s.z);
+		boolean heavy = s.length >= 3.0F;
+		int seed = s.entityId;
+		if (s.end >= 0) { // landed: the arrow stays where it hit and goes out in the splash
+			BossBowFx.splash(pos.add(dir.scale(s.length * 0.5)), dir, s.end, dark(s.color), heavy, seed);
 		}
-		boolean charged = s.length >= 3.0F;
-		float len = s.length, w = len * (charged ? 0.2F : 0.16F);
-		int tint = glowTint(s.color);
-		pose.pushPose();
-		pose.rotateDegrees(Axis.YP, -s.yaw);
-		pose.rotateDegrees(Axis.XP, s.pitch);
-		pose.rotateDegrees(Axis.ZP, s.age * 8.0F); // slow roll: the vane never stays edge-on
-		// local +Z is the flight direction: tip at +len/2
-		Vector3f tip = new Vector3f(0, 0, len * 0.5F), tail = new Vector3f(0, 0, -len * 0.5F);
-		drawBody(c, pose, FEATHER, s.color, pale(s.color, 0.25F), (p, v, rgb) -> {
-			featherPlane(v, p, tip, tail, new Vector3f(w, 0, 0), argb(k, rgb));
-			featherPlane(v, p, tip, tail, new Vector3f(0, w, 0), argb(k, rgb));
-		});
-		Vector3f localCam = new Vector3f(cam);
-		// the pose is only translated to the entity before our rotations, so undoing its rotation part puts the camera into local space
-		pose.last().pose().invert(new org.joml.Matrix4f()).transformDirection(localCam);
-		Vector3f trailEnd = new Vector3f(0, 0, -len * (charged ? 3.0F : 2.0F));
-		draw(c, pose, glow(BEAM), (p, v) -> {
-			beam(v, p, tip, trailEnd, w * (charged ? 0.9F : 0.6F), localCam, 0, 1, argb((charged ? 0.8F : 0.5F) * k, tint), argb(0, tint));
-			if (!dark(s.color)) {
-				beam(v, p, new Vector3f(0, 0, len * 0.3F), tail, w * 0.25F, localCam, 0, 1, argb(0.9F * k, 0xFFFFFF), argb(0.2F * k, tint));
-			}
-		});
-		pose.popPose();
+		BossBowFx.arrow(pos, dir, s.length, s.age, smooth(s.age / 1.5F) * s.tailFade(3.0F), dark(s.color), heavy, seed);
 	}
 
 	/**

@@ -23,6 +23,7 @@ final class VaelithModelData {
 	/** Part names from the mesh root down to the part (same in all phases). */
 	static final String[] PATH_RIGHT_HAND = {"vaelith", "root", "body", "waist", "spine_lower", "spine_mid", "chest", "right_scapula", "right_shoulder", "right_arm", "right_forearm", "right_forearm_twist", "right_hand"};
 	static final String[] PATH_SCYTHE = {"vaelith", "root", "body", "waist", "spine_lower", "spine_mid", "chest", "right_scapula", "right_shoulder", "right_arm", "right_forearm", "right_forearm_twist", "right_hand", "scythe"};
+	static final String[] PATH_BOW_STRING = {"vaelith", "root", "body", "waist", "spine_lower", "spine_mid", "chest", "left_scapula", "left_shoulder", "left_arm", "left_forearm", "left_forearm_twist", "left_hand", "bow", "bow_string"};
 
 	private VaelithModelData() {
 	}
