@@ -58,6 +58,10 @@ public final class SeraphCinematicsClient {
 			TELEGRAPHS.add(new Telegraph(pos, Math.max(0.5F, p.strength()), Math.max(1, p.ticks()), clock, phaseTint(p.entityId())));
 			return;
 		}
+		if (k == Kind.MELEE) {
+			net.kraftattacke.bully.client.vfx.BossMeleeFx.receive(p);
+			return;
+		}
 		if (k == Kind.SLASH || k == Kind.BLADE) {
 			SeraphSlashFx.receive(p, k, clock, bossPhase(p.entityId()));
 			return;
@@ -89,6 +93,7 @@ public final class SeraphCinematicsClient {
 		flash *= 0.8F;
 		arenaPhase = 0;
 		watchBosses(mc);
+		net.kraftattacke.bully.client.vfx.BossMeleeFx.tick(mc);
 		tickTelegraphs();
 		tickArena(mc);
 		if (age < 0) {

@@ -197,9 +197,6 @@ public class VaelithRenderer extends MobRenderer<VaelithEntity, VaelithRenderSta
 		if (state.stance != 0) {
 			submitStanceAura(state, poseStack, collector);
 		}
-		Vec3 origin = new Vec3(state.x, state.y, state.z);
-		SeraphMeleeFx.submit(state.entityId, state.ageInTicks, state.phase, poseStack, collector, origin,
-				new Vector3f((float) (camera.pos.x - state.x), (float) (camera.pos.y - state.y), (float) (camera.pos.z - state.z)));
 	}
 
 	/** Stance from phase 2: a slowly turning ground ring under the boss, gold or black with a cold rim. Next to the model, never on it (no glow on the boss). */

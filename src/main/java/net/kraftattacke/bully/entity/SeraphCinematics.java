@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
  * shockwave 100, title 110), DEATH 120 (light explosion 120). IMPACT is a one-shot hit flash + shake at a position.
  */
 public final class SeraphCinematics {
-	public enum Kind { INTRO, PHASE_2, PHASE_3, DEATH, IMPACT, TELEGRAPH, SLASH, BLADE }
+	public enum Kind { INTRO, PHASE_2, PHASE_3, DEATH, IMPACT, TELEGRAPH, SLASH, BLADE, MELEE }
 
 	private static final double RANGE = 96.0;
 
@@ -65,6 +65,22 @@ public final class SeraphCinematics {
 		if (boss.level() instanceof ServerLevel level) {
 			send(level, new SeraphCinematicPayload(boss.getId(), Kind.BLADE.ordinal(), from.x, from.y, from.z, size, warnTicks, to.x, to.y, to.z, flyTicks, 0, 0));
 			SeraphLights.flash(level, from.add(0, 1, 0), warnTicks + flyTicks / 2);
+		}
+	}
+
+	/** What the melee message (Kind.MELEE) is about: a mark on the ground, its landing, or a hit of the combo. */
+	public static final int LEAP_SEAL = 0, DIVE_SEAL = 1, SWEEP_SEAL = 2, LEAP_LAND = 3, DIVE_LAND = 4, SWEEP_HIT = 5, COMBO_HIT = 6, COMBO_FINISH = 7;
+
+	/**
+	 * Melee visual (client only): type is one of the constants above. The seals are the zone a leap, a dive or the wing sweep will land in,
+	 * shown for `ticks` until the matching *_LAND / SWEEP_HIT arrives; a combo hit carries its shake as `strength`.
+	 */
+	public static void melee(VaelithEntity boss, int type, Vec3 pos, float strength, int ticks) {
+		if (boss.level() instanceof ServerLevel level) {
+			send(level, new SeraphCinematicPayload(boss.getId(), Kind.MELEE.ordinal(), pos.x, pos.y, pos.z, strength, ticks, 0, 0, 0, type, boss.getYRot(), 0));
+			if (type == COMBO_HIT || type == COMBO_FINISH) {
+				SeraphLights.flash(level, pos, 6);
+			}
 		}
 	}
 

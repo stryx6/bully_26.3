@@ -136,6 +136,9 @@ final class ZonePainters {
 		if (k <= 0.01F) {
 			return;
 		}
+		if (s.a != 2) {
+			return; // the wing sweep and the dive are drawn by BossLandingFx
+		}
 		boolean big = s.a == 2;
 		int tint = glowTint(s.color);
 		float r = s.radius * (0.25F + 0.75F * (1.0F - (1.0F - t) * (1.0F - t)));
