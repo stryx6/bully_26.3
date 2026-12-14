@@ -751,3 +751,18 @@ tasks.named("processGametestResources", ProcessResources).configure {
 		}
 	}
 }
+
+// Opt-in stills of Vaelith's halo, laser, chain and blade attacks: .\gradlew.bat runClientGameTest -Phalo
+def bossHaloFx = providers.gradleProperty("halo").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("bossHaloFx", bossHaloFx)
+	if (bossHaloFx) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.BossHaloFxTest"]'
+					: line
+			}
+		}
+	}
+}

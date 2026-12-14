@@ -35,6 +35,8 @@ public class SeraphAttackRenderer<T extends SeraphAttackEntity> extends EntityRe
 		public float end = -1;
 		/** Chain: the target's chest relative to the entity, null when the target is not loaded. */
 		public Vector3f target;
+		/** Entity id, for effects that leave one aftermath per attack. */
+		public int id;
 
 		/** 1 while active, then 1 -> 0 over `ticks` of the tail (end). */
 		public float tailFade(float ticks) {
@@ -58,15 +60,15 @@ public class SeraphAttackRenderer<T extends SeraphAttackEntity> extends EntityRe
 	}
 
 	public static void register() {
-		reg(SeraphLaserEntity.TYPE, BeamPainters::laser);
-		reg(SeraphChainEntity.TYPE, BeamPainters::chain);
-		reg(SeraphHaloEntity.TYPE, ProjectilePainters::halo);
+		reg(SeraphLaserEntity.TYPE, BossHaloFx::laser);
+		reg(SeraphChainEntity.TYPE, BossHaloFx::chain);
+		reg(SeraphHaloEntity.TYPE, BossHaloFx::halo);
 		reg(SeraphFeatherEntity.TYPE, ProjectilePainters::feather);
 		reg(SeraphRainFeatherEntity.TYPE, ProjectilePainters::rainFeather);
 		reg(SeraphFeatherShieldEntity.TYPE, ProjectilePainters::featherShield);
 		reg(SeraphHaloScaleEntity.TYPE, ProjectilePainters::haloScale);
-		reg(SeraphBladeCircleEntity.TYPE, BladePainters::bladeCircle);
-		reg(SeraphCageEntity.TYPE, BladePainters::cage);
+		reg(SeraphBladeCircleEntity.TYPE, BossHaloFx::bladeCircle);
+		reg(SeraphCageEntity.TYPE, BossHaloFx::cage);
 		reg(SeraphLightBladeEntity.TYPE, BladePainters::lightBlade);
 		reg(SeraphJudgmentEntity.TYPE, ZonePainters::judgment);
 		reg(SeraphNovaEntity.TYPE, ZonePainters::nova);
@@ -99,6 +101,7 @@ public class SeraphAttackRenderer<T extends SeraphAttackEntity> extends EntityRe
 		state.lightCoords = SeraphFx.FULL_BRIGHT;
 		boolean ended = entity.tail() || (entity instanceof SeraphFeatherShieldEntity ? entity.a() == 1 : entity instanceof SeraphHaloScaleEntity && entity.b() <= 0);
 		state.end = ended ? state.age - END.computeIfAbsent(entity, e -> state.age) : -1;
+		state.id = entity.getId();
 		state.target = null;
 		if (entity instanceof SeraphChainEntity) {
 			Entity target = entity.level().getEntity(entity.a());
