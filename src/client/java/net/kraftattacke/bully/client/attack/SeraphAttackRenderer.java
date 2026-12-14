@@ -28,6 +28,7 @@ public class SeraphAttackRenderer<T extends SeraphAttackEntity> extends EntityRe
 	public static class State extends EntityRenderState {
 		public float radius, length;
 		public int color, lifetime, a, b;
+		public int entityId;
 		/** Age in ticks with partial tick (tickCount + partialTick). */
 		public float age;
 		public float yaw, pitch;
@@ -90,6 +91,7 @@ public class SeraphAttackRenderer<T extends SeraphAttackEntity> extends EntityRe
 		state.radius = entity.radius();
 		state.length = entity.length();
 		state.color = entity.color();
+		state.entityId = entity.getId();
 		state.lifetime = entity.lifetime();
 		state.a = entity.a();
 		state.b = entity.b();

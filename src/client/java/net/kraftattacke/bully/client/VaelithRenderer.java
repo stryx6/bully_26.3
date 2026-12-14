@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import net.kraftattacke.bully.Bully;
 import net.kraftattacke.bully.client.attack.SeraphFx;
 import net.kraftattacke.bully.client.attack.SeraphMeleeFx;
+import net.kraftattacke.bully.client.vfx.BossBowFx;
 import net.kraftattacke.bully.entity.VaelithEntity;
 import net.kraftattacke.bullyanim.AnimBlender;
 import net.minecraft.client.model.geom.ModelPart;
@@ -82,6 +83,8 @@ public class VaelithRenderer extends MobRenderer<VaelithEntity, VaelithRenderSta
 		state.crystalTime = entity.level().getGameTime() + partialTick;
 		state.stance = state.phase < 2 || state.sealed || entity.isDeadOrDying() ? 0 : entity.isGoldStance() ? 1 : 2;
 		state.dying = entity.isDeadOrDying();
+		var aimTarget = entity.level().getEntity(entity.aimTargetId());
+		state.aimAt = aimTarget == null ? null : aimTarget.getPosition(partialTick).add(0.0, 1.0, 0.0);
 		trackMotion(entity, state);
 		for (String clip : VaelithModel.ANIMATIONS.keySet()) { // only clips the model can play
 			// still in the crystal: only the curled-up "sealed" pose, as on the altar
@@ -190,6 +193,7 @@ public class VaelithRenderer extends MobRenderer<VaelithEntity, VaelithRenderSta
 		}
 		super.submit(state, poseStack, collector, camera);
 		feedSlashFx(state);
+		feedBowFx(state);
 		if (state.stance != 0) {
 			submitStanceAura(state, poseStack, collector);
 		}
@@ -245,6 +249,26 @@ public class VaelithRenderer extends MobRenderer<VaelithEntity, VaelithRenderSta
 			Vec3 chest = new Vec3(state.x, state.y + 0.62 * state.boundingBoxHeight, state.z);
 			SeraphMeleeFx.track(state.entityId, state.ageInTicks, clip == null ? null : (String) clip[0], clip == null ? 0 : (Float) clip[1], tipPos, grip, chest);
 		}
+	}
+
+	/** Draw, aim lines and release flashes of the bow attacks (BossBowFx), anchored at the bow string. */
+	private void feedBowFx(VaelithRenderState state) {
+		Object[] clip = state.holdsScythe || state.hideWeapons || state.dying ? null : BossBowFx.currentClip(state.animations, state.ageInTicks);
+		if (clip == null) {
+			return;
+		}
+		PoseStack pose = new PoseStack(); // same transforms as feedSlashFx, the pose is current from its setupAnim
+		pose.translate(state.x, state.y, state.z);
+		pose.scale(state.scale, state.scale, state.scale);
+		pose.rotateDegrees(Axis.YP, 180.0F - state.bodyRot);
+		pose.scale(-1.0F, -1.0F, 1.0F);
+		pose.translate(0.0F, -1.501F, 0.0F);
+		for (String name : VaelithModelData.PATH_BOW_STRING) {
+			model.part(name).translateAndRotate(pose);
+		}
+		Vec3 shoulder = new Vec3(state.x, state.y + 2.4, state.z); // where the server starts the arrows
+		Vec3 aim = state.aimAt == null ? Vec3.directionFromRotation(0.0F, state.bodyRot) : state.aimAt.subtract(shoulder).normalize();
+		BossBowFx.boss((String) clip[0], (Float) clip[1], point(pose, 0, 0, 0), aim, state.phase == 3);
 	}
 
 	private static Vec3 point(PoseStack pose, float x, float y, float z) {

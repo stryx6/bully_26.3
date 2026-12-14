@@ -30,4 +30,6 @@ public class VaelithRenderState extends LivingEntityRenderState {
 	VaelithSecondary secondary;
 	/** Dead or dying: the procedural motion layer stays off so the death clip keeps its pose. */
 	public boolean dying;
+	/** Chest of the bow target, where the arrows are aimed; null when it is not loaded. */
+	public net.minecraft.world.phys.Vec3 aimAt;
 }

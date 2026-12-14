@@ -87,6 +87,8 @@ public class VaelithEntity extends Monster implements GeoEntity {
 
 	/** Attack state (SeraphState ids, 0 = idle). Synced: the GeckoLib controller plays the clip of the current state. */
 	private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> ATTACK_STATE = net.minecraft.network.syncher.SynchedEntityData.defineId(VaelithEntity.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+	/** Entity id of whoever the bow attacks aim at (-1 = none): the client needs it for the aim lines of the bow telegraphs. */
+	private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> AIM_TARGET = net.minecraft.network.syncher.SynchedEntityData.defineId(VaelithEntity.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
 	/** Ticks since the state started; counts up while the state is not idle. Hit frames key on it. */
 	public int attackTicks;
 	/** The boss faces the target while attackTicks is below this; after it the strike is committed. */
@@ -188,6 +190,7 @@ public class VaelithEntity extends Monster implements GeoEntity {
 		builder.define(PUNISH, false);
 		builder.define(STANCE_GOLD, true);
 		builder.define(ATTACK_STATE, 0);
+		builder.define(AIM_TARGET, -1);
 	}
 
 	/** Phase 1-3 as the client sees it; picks the model. */
@@ -275,6 +278,10 @@ public class VaelithEntity extends Monster implements GeoEntity {
 
 	public int getAttackState() {
 		return entityData.get(ATTACK_STATE);
+	}
+
+	public int aimTargetId() {
+		return entityData.get(AIM_TARGET);
 	}
 
 	/** One vanilla AnimationState per clip name (like Cataclysm's Maledictus_Entity); the Java model reads them via animation(clip). */
@@ -445,6 +452,9 @@ public class VaelithEntity extends Monster implements GeoEntity {
 	/** Hit frames: everything that happens at a given tick of a state lives here (damage, shake, sound, projectiles, dashes). */
 	private void tickAttackState(ServerLevel level, LivingEntity target, int t) {
 		int state = getAttackState();
+		if (target != null && (state == SeraphState.ARROW || state == SeraphState.VOLLEY || state == SeraphState.FAN || state == SeraphState.CHARGE)) {
+			entityData.set(AIM_TARGET, target.getId());
+		}
 		switch (state) {
 			case SeraphState.ARROW -> {
 				if (t == 0) bowClip(64);
