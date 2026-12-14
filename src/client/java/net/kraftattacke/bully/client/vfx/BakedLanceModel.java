@@ -67,7 +67,7 @@ public final class BakedLanceModel implements LanceModel {
 	}
 
 	/** Sutherland-Hodgman against the half space in front of the plane through `plane` with normal dir. */
-	private static List<double[]> clip(List<double[]> polygon, Vec3 plane, Vec3 dir) {
+	static List<double[]> clip(List<double[]> polygon, Vec3 plane, Vec3 dir) {
 		List<double[]> out = new ArrayList<>();
 		for (int i = 0; i < polygon.size(); i++) {
 			double[] a = polygon.get(i), b = polygon.get((i + 1) % polygon.size());

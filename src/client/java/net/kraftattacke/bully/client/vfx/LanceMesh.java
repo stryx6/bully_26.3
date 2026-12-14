@@ -20,7 +20,7 @@ public final class LanceMesh {
 	}
 
 	/** A cube: corners, a turn about its own z axis around an origin, and the uv of the six faces (north, east, south, west, up, down; null = not drawn). */
-	private static final class Cube {
+	static final class Cube {
 		final double fx, fy, fz, tx, ty, tz, rotZ, ox, oy, oz;
 		final float[][] faces;
 
@@ -221,7 +221,7 @@ public final class LanceMesh {
 	}
 
 	/** Corners of a face in the order top-left, top-right, bottom-right, bottom-left as seen from outside, with the uv turned by the face's rotation. */
-	private static Quad quad(Cube c, int face) {
+	static Quad quad(Cube c, int face) {
 		double[][] p = switch (face) {
 			case 0 -> new double[][] {{c.tx, c.ty, c.fz}, {c.fx, c.ty, c.fz}, {c.fx, c.fy, c.fz}, {c.tx, c.fy, c.fz}};
 			case 1 -> new double[][] {{c.tx, c.ty, c.tz}, {c.tx, c.ty, c.fz}, {c.tx, c.fy, c.fz}, {c.tx, c.fy, c.tz}};

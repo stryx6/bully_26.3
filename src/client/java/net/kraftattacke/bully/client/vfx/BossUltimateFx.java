@@ -35,7 +35,7 @@ public final class BossUltimateFx {
 
 	// Judgment entity timing (SeraphJudgmentEntity): sword falls 35..45, stands to 105, then dissolves
 	private static final float J_FALL_START = 35, J_FALL = 45, J_FADE = 105, J_SLIDE_START = 18;
-	private static final double J_SKY = 34.0, J_SWORD = 16.0, J_BLADE_SHARE = 0.8;
+	private static final double J_SKY = 34.0, J_SWORD = 16.0, J_GUARD_SHARE = 0.7; // J_GUARD_SHARE: how far from the tip the guard sits, as a share of the sword
 
 	/** Ages at which one-shot payoffs already fired, so a painter that runs every frame fires each once. */
 	private static final Map<Long, Float> LAST_AGE = new HashMap<>();
@@ -97,10 +97,10 @@ public final class BossUltimateFx {
 	 * The sword of light. A circle of 11 blocks marks the danger zone on the ground; high above it another one opens, and from age 18 the
 	 * sword slides out of it, hangs, and falls from age 35 to strike at age 45. The strike is a bloom, impact frames and a ring of light.
 	 */
-	public static void judgment(double x, double y, double z, float age, float radius, int lifetime) {
+	public static void judgment(double x, double y, double z, float age, float radius, int lifetime, boolean fallen) {
 		Vec3 ground = new Vec3(x, y + 0.04, z);
 		FxScene.addThisFrame(d -> {
-			drawJudgment(d, ground, age, radius, lifetime);
+			drawJudgment(d, ground, age, radius, lifetime, fallen);
 			return true;
 		});
 		if (crossed(1, x, z, age, J_FALL)) {
@@ -108,7 +108,7 @@ public final class BossUltimateFx {
 		}
 	}
 
-	private static void drawJudgment(FxDraw d, Vec3 ground, float age, float radius, int lifetime) {
+	private static void drawJudgment(FxDraw d, Vec3 ground, float age, float radius, int lifetime, boolean fallen) {
 		double unwrite = FxDraw.smooth((age - J_FADE) / (lifetime - J_FADE - 2.0));
 		double warn = FxDraw.smooth(age / 6.0) * (1.0 - FxDraw.smooth((age - J_FALL) / 4.0));
 		JUDGMENT_GROUND.draw(d, ground, EAST, NORTH, radius, age, unwrite, 0.95, true);
@@ -127,38 +127,34 @@ public final class BossUltimateFx {
 		if (age < J_FALL + 6) {
 			d.glow(sky, 7.0, GOLD, 0.5 + 0.5 * FxDraw.smooth(age / 20.0));
 		}
-		sword(d, ground, age, unwrite);
+		sword(d, ground, age, unwrite, fallen);
 		strike(d, ground, age, radius);
 	}
 
-	/** The sword emerges through the upper circle, so only the part below the circle is drawn. */
-	private static void sword(FxDraw d, Vec3 ground, float age, double unwrite) {
+	/**
+	 * The light sword emerges through the upper circle, so only the part below the circle is drawn. It slides out far enough for the whole
+	 * crossguard to hang under the circle before it falls, so it reads as a sword and not as a spike.
+	 */
+	private static void sword(FxDraw d, Vec3 ground, float age, double unwrite, boolean fallen) {
 		double k = FxDraw.smooth((age - J_SLIDE_START) / 6.0) * (1.0 - unwrite);
 		if (k < 0.01) {
 			return;
 		}
+		double hangTip = J_SKY - J_SWORD * J_GUARD_SHARE - 1.5;
 		double tip;
 		if (age < J_FALL_START) {
-			tip = J_SKY - 6.0 * FxDraw.smooth((age - J_SLIDE_START) / (J_FALL_START - J_SLIDE_START));
+			tip = J_SKY - (J_SKY - hangTip) * FxDraw.smooth((age - J_SLIDE_START) / (J_FALL_START - J_SLIDE_START));
 		} else {
 			double f = Math.min(1.0, (age - J_FALL_START) / (J_FALL - J_FALL_START));
-			tip = 30.0 * (1.0 - f * f) - 2.0;
+			tip = (hangTip + 2.0) * (1.0 - f * f) - 2.0;
 		}
-		double bladeTop = Math.min(tip + J_SWORD * J_BLADE_SHARE, J_SKY), guard = tip + J_SWORD * J_BLADE_SHARE, hilt = Math.min(tip + J_SWORD, J_SKY);
-		Vec3 tipAt = ground.add(0, tip, 0), bladeEnd = ground.add(0, bladeTop, 0);
-		if (bladeTop > tip) {
-			// the blade is the painted lance stretched out; only the part under the circle shows, so the front of the picture is used
-			float shown = (float) ((bladeTop - tip) / (J_SWORD * J_BLADE_SHARE));
-			d.spear(bladeEnd, tipAt, 2.2, 1.0F - shown, WHITE, 0.95 * k, PALE, 1.6 * k);
-			d.streak(tipAt, bladeEnd, 3.4, GOLD, 0.4 * k);
-		}
+		Vec3 tipAt = ground.add(0, tip, 0), sky = ground.add(0, J_SKY, 0);
+		// the guard is turned a little off the camera line so it shows its full span
+		Vec3 span = facing(d, tipAt);
+		LightBladeModel.draw(d, tipAt, new Vec3(0.0, -1.0, 0.0), span, J_SWORD, 1.8, sky, k, fallen);
 		d.glow(tipAt.add(0, 1.5, 0), 5.0, PALE, 1.1 * k);
-		if (guard <= J_SKY) { // the crossguard and the grip have come through the circle
-			Vec3 at = ground.add(0, guard, 0), side = facing(d, at).scale(3.4);
-			d.streak(at.subtract(side), at.add(side), 0.45, GOLD, 0.9 * k);
-			d.streak(at.subtract(side), at.add(side), 0.18, WHITE, k);
-			d.streak(at, ground.add(0, hilt, 0), 0.3, ORANGE, 0.8 * k);
-			d.star(ground.add(0, hilt, 0), 1.6, age * 0.05, PALE, 0.9 * k);
+		if (tip + J_SWORD <= J_SKY) { // the pommel has come through the circle
+			d.star(ground.add(0, tip + J_SWORD, 0), 1.6, age * 0.05, PALE, 0.9 * k);
 		}
 	}
 
@@ -312,6 +308,17 @@ public final class BossUltimateFx {
 		Vec3 start = new Vec3(x - dirX * length * f, y, z - dirZ * length * f);
 		FxScene.addThisFrame(d -> {
 			drawGate(d, start, dir, age, warn, fly, length);
+			return true;
+		});
+	}
+
+	/** The giant blade that sweeps the lane: the light sword standing upright, its guard turned a little off the flight line so it reads from the front and from the side. */
+	public static void stormBlade(double x, double y, double z, double dirX, double dirZ, double height, double alpha, boolean fallen) {
+		Vec3 base = new Vec3(x, y, z);
+		double turn = Math.toRadians(40.0);
+		Vec3 span = new Vec3(dirX * Math.cos(turn) - dirZ * Math.sin(turn), 0.0, dirX * Math.sin(turn) + dirZ * Math.cos(turn));
+		FxScene.addThisFrame(d -> {
+			LightBladeModel.draw(d, base.add(0, height, 0), UP, span, height, 2.6, null, alpha, fallen);
 			return true;
 		});
 	}

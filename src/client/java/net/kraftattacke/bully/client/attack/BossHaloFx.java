@@ -11,7 +11,7 @@ import net.kraftattacke.bully.client.vfx.FxGeometry.Layer;
 import net.kraftattacke.bully.client.vfx.FxPalette;
 import net.kraftattacke.bully.client.vfx.FxPost;
 import net.kraftattacke.bully.client.vfx.FxScene;
-import net.kraftattacke.bully.client.vfx.LanceModel;
+import net.kraftattacke.bully.client.vfx.LightBladeModel;
 import net.kraftattacke.bully.client.vfx.RuneRing;
 import net.kraftattacke.bully.client.vfx.SealTexture;
 import net.minecraft.client.Minecraft;
@@ -45,11 +45,11 @@ final class BossHaloFx {
 	}
 
 	/** What a painter needs from the render state, copied so the effect can run later in the frame. */
-	private record Snap(int id, Vec3 pos, Vec3 dir, double age, double end, double radius, double length, int a, int b, int lifetime, Vec3 target) {
+	private record Snap(int id, Vec3 pos, Vec3 dir, double age, double end, double radius, double length, int a, int b, int lifetime, Vec3 target, boolean fallen) {
 		static Snap of(SeraphAttackRenderer.State s) {
 			Vector3f d = s.dir();
 			return new Snap(s.entityId, new Vec3(s.x, s.y, s.z), new Vec3(d.x, d.y, d.z), s.age, s.end, s.radius, s.length, s.a, s.b, s.lifetime,
-					s.target == null ? null : new Vec3(s.target.x, s.target.y, s.target.z));
+					s.target == null ? null : new Vec3(s.target.x, s.target.y, s.target.z), LightBladeModel.isFallen(s.color));
 		}
 
 		/** 1 while the attack runs, 1 -> 0 over `ticks` of its tail. */
@@ -398,7 +398,7 @@ final class BossHaloFx {
 			Vec3 tipPos = base.add(0, height * rise, 0).add(tangent.scale(0.5 * rise));
 			Vec3 behind = new Vec3(c.x + Math.cos(a - 0.5) * r, feet + height * 0.5 * rise, c.z + Math.sin(a - 0.5) * r);
 			d.streak(behind, base.add(0, height * 0.5 * rise, 0), 0.12, YELLOW, 0.9 * k);
-			LanceModel.current().draw(d, base.subtract(0, 0.1, 0), tipPos, 0.3, 0.0F, k, 0xFFFFFF, 1.0 * k, GOLD);
+			lightBlade(d, base.subtract(0, 0.1, 0), tipPos, tangent, k, n.fallen);
 			d.glow(base.add(0, 0.2, 0), 0.9, ORANGE, 0.6 * k);
 			d.star(tipPos, 0.35, n.age * 0.3 + i, WHITE, 0.7 * k * rise);
 		}
@@ -407,6 +407,15 @@ final class BossHaloFx {
 			FxScene.add(new Pulse(new Vec3(c.x, ground + 0.5, c.z), ground, 3.0, FxScene.now(), YELLOW));
 		}
 		return true;
+	}
+
+	/** One light sword from its pommel to its tip, the guard across `span`, fatter than life so it reads from across the arena. */
+	private static void lightBlade(FxDraw d, Vec3 pommel, Vec3 tip, Vec3 span, double alpha, boolean fallen) {
+		Vec3 axis = tip.subtract(pommel);
+		if (axis.length() < 0.2) {
+			return;
+		}
+		LightBladeModel.draw(d, tip, axis.normalize(), span, axis.length(), 1.6, null, alpha, fallen);
 	}
 
 	// ------------------------------------------------------------------ wing clip cage
@@ -447,7 +456,7 @@ final class BossHaloFx {
 			if (armed < 0.99) { // harmless until it closes: a pale pillar says so
 				d.ribbon(Layer.GLOW, Cell.CORE, base, base.add(0, 4.0, 0), 0.06, 0.03, 5.0, 0.0, PALE, 0.5 * k * (1.0 - armed) * (0.7 + 0.3 * Math.sin(n.age * 0.8 + i)), PALE, 0.0);
 			}
-			LanceModel.current().draw(d, base.subtract(0, 0.1, 0), tipPos, 0.32, 0.0F, alpha, 0xFFFFFF, 1.0 * alpha, GOLD);
+			lightBlade(d, base.subtract(0, 0.1, 0), tipPos, new Vec3(-radial.z, 0, radial.x), alpha, n.fallen);
 			d.glow(base.add(0, 0.2, 0), 1.0, armed > 0.5 ? RED : PALE, 0.7 * k);
 		}
 		// the way out: a white pillar and a glint on the ground in the gap

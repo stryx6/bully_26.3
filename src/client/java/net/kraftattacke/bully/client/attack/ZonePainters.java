@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.kraftattacke.bully.client.vfx.BossUltimateFx;
+import net.kraftattacke.bully.client.vfx.LightBladeModel;
 import java.util.Random;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.util.Mth;
@@ -25,7 +26,7 @@ final class ZonePainters {
 		float r = s.radius;
 		float end = smooth((s.lifetime - s.age) / 20.0F); // everything fades over the last 20 ticks
 		// seal, sword and strike are drawn by the effect layer
-		BossUltimateFx.judgment(s.x, s.y, s.z, s.age, r, s.lifetime);
+		BossUltimateFx.judgment(s.x, s.y, s.z, s.age, r, s.lifetime, LightBladeModel.isFallen(s.color));
 		// cracks: same pattern from the seed (A), grow to 14 blocks over 20 ticks after the impact
 		if (s.age >= J_FALL) {
 			float grow = smooth((s.age - J_FALL) / 20.0F);
