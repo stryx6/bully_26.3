@@ -280,6 +280,7 @@ public final class SeraphCinematicsClient {
 	private static void render(net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext context) {
 		renderTelegraphs(context);
 		Minecraft mc0 = Minecraft.getInstance();
+		net.kraftattacke.bully.client.vfx.BossStateFx.frame(mc0);
 		SeraphSlashFx.render(context, mc0.gameRenderer.mainCamera().position(), clock + mc0.getDeltaTracker().getGameTimeDeltaPartialTick(false));
 		if (!PUNISH.isEmpty()) {
 			Minecraft m = Minecraft.getInstance();

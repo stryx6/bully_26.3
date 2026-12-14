@@ -3,6 +3,7 @@ package net.kraftattacke.bully.client.attack;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.kraftattacke.bully.client.vfx.BossUltimateFx;
 import java.util.Random;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.util.Mth;
@@ -23,52 +24,8 @@ final class ZonePainters {
 		int tint = glowTint(s.color);
 		float r = s.radius;
 		float end = smooth((s.lifetime - s.age) / 20.0F); // everything fades over the last 20 ticks
-		// warning: pillar of light and the ring, rotating
-		float warn = smooth(s.age / 6.0F) * (1.0F - smooth((s.age - J_FALL) / 4.0F));
-		if (warn > 0.01F) {
-			float pr = 1.1F + 0.15F * Mth.sin(s.age * 0.7F);
-			draw(c, pose, body(BEAM), (p, v) -> beam(v, p, new Vector3f(), new Vector3f(0, 30, 0), pr, cam, -s.age * 0.15F, 3 - s.age * 0.15F, argb(0.5F * warn, s.color), argb(0, s.color)));
-			draw(c, pose, glow(BEAM), (p, v) -> beam(v, p, new Vector3f(), new Vector3f(0, 30, 0), pr * 0.35F, cam, 0, 3, argb(0.9F * warn, 0xFFFFFF), argb(0, tint)));
-			pose.pushPose();
-			pose.rotateDegrees(Axis.YP, s.age * 3.0F);
-			draw(c, pose, body(RING), (p, v) -> ring(v, p, 0.05F, r - 0.45F, r, 64, 24, 0, argb(0.7F * warn, s.color), argb(0.7F * warn, s.color)));
-			draw(c, pose, glow(BEAM), (p, v) -> {
-				ring(v, p, 0.06F, r - 0.25F, r + 0.25F, 64, 16, 0, argb(0.0F, tint), argb(0.0F, tint));
-				ring(v, p, 0.06F, r * 0.55F - 0.1F, r * 0.55F + 0.1F, 48, 12, 0, argb(0.5F * warn, tint), argb(0.5F * warn, tint));
-			});
-			pose.popPose();
-			// inward ring closing on the impact moment
-			float close = Mth.clamp(s.age / J_FALL, 0, 1);
-			float rc = r * (1.0F - close) + 0.5F;
-			draw(c, pose, glow(BEAM), (p, v) -> ring(v, p, 0.07F, rc - 0.15F, rc + 0.15F, 48, 12, 0, argb(0.7F * warn * close, tint), argb(0.7F * warn * close, tint)));
-		}
-		// sword: falls from 30 above (30 * (1 - f * f)), tip 2 blocks into the ground once it lands
-		if (s.age >= J_WARN - 2.0F) {
-			float f = Mth.clamp((s.age - J_WARN) / (J_FALL - J_WARN), 0, 1);
-			float drop = 30.0F * (1.0F - f * f);
-			float k = smooth((s.age - J_WARN + 2.0F) / 3.0F) * (1.0F - smooth((s.age - J_FADE) / 15.0F)) * end;
-			if (k > 0.01F) {
-				float h = s.length, w = h * 0.5F; // texture is 32 x 64: half width = height / 4 * 2
-				float base = drop - 2.0F;
-				draw(c, pose, body(SWORD), (p, v) -> {
-					for (int i = 0; i < 2; i++) { // two crossed planes
-						Vector3f side = i == 0 ? new Vector3f(w * 0.5F, 0, 0) : new Vector3f(0, 0, w * 0.5F);
-						quad(v, p, new Vector3f(0, base, 0).sub(side), new Vector3f(0, base, 0).add(side), new Vector3f(0, base + h, 0).add(side),
-								new Vector3f(0, base + h, 0).sub(side), 0, 0, 1, 1, argb(k, pale(s.color, 0.15F)));
-					}
-				});
-				draw(c, pose, glow(BEAM), (p, v) -> beam(v, p, new Vector3f(0, base, 0), new Vector3f(0, base + h * 0.72F, 0), 0.45F, cam, 0, 1, argb(0.8F * k, 0xFFFFFF), argb(0.5F * k, tint)));
-			}
-		}
-		// impact flash
-		float flash = 1.0F - smooth((s.age - J_FALL) / 6.0F);
-		if (s.age >= J_FALL && flash > 0.01F) {
-			float fr = r * (0.3F + 0.9F * smooth((s.age - J_FALL) / 6.0F));
-			draw(c, pose, glow(GLOW), (p, v) -> {
-				ring(v, p, 0.1F, 0, fr, 32, 1, 0, argb(0.8F * flash, tint), argb(0, tint));
-				sprite(v, p, new Vector3f(0, 2, 0), 5.0F * flash + 1, cam, 0, argb(0.9F * flash, 0xFFFFFF));
-			});
-		}
+		// seal, sword and strike are drawn by the effect layer
+		BossUltimateFx.judgment(s.x, s.y, s.z, s.age, r, s.lifetime);
 		// cracks: same pattern from the seed (A), grow to 14 blocks over 20 ticks after the impact
 		if (s.age >= J_FALL) {
 			float grow = smooth((s.age - J_FALL) / 20.0F);
@@ -111,6 +68,7 @@ final class ZonePainters {
 
 	/** Ground wave: band 3 wide and 0.4 high at radius age * 1.5 (the synced value, smooth on the client), fades near its 70 block end. */
 	static void nova(SeraphAttackRenderer.State s, PoseStack pose, SubmitNodeCollector c, Vector3f cam) {
+		BossUltimateFx.nova(s.x, s.y, s.z, s.age);
 		float r = Math.min(70.0F, s.age * 1.5F);
 		float k = smooth(s.age / 2.0F) * smooth((70.0F - r) / 10.0F);
 		if (k <= 0.01F || r < 0.5F) {
@@ -137,6 +95,9 @@ final class ZonePainters {
 			return;
 		}
 		boolean big = s.a == 2;
+		if (big) {
+			BossUltimateFx.collapseBlast(s.x, s.y, s.z, s.age, s.radius, s.lifetime);
+		}
 		int tint = glowTint(s.color);
 		float r = s.radius * (0.25F + 0.75F * (1.0F - (1.0F - t) * (1.0F - t)));
 		float band = big ? 2.5F : 1.2F;
@@ -161,6 +122,7 @@ final class ZonePainters {
 		if (k <= 0.01F) {
 			return;
 		}
+		BossUltimateFx.collapse(s.x, s.y, s.z, s.age, s.lifetime, s.radius);
 		float grow = s.age / Math.max(1, s.lifetime);
 		float hole = 1.6F + 1.4F * smooth(grow);
 		int rim = glowTint(s.color);

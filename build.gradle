@@ -654,6 +654,21 @@ tasks.named("processGametestResources", ProcessResources).configure {
 	}
 }
 
+// Opt-in filmed boss ultimates (reads C:/Users/strep/boss_ultimates_scenarios.txt): .\gradlew.bat runClientGameTest -Pultimates
+def ultimates = providers.gradleProperty("ultimates").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("ultimates", ultimates)
+	if (ultimates) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.BossUltimatesShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
 // Opt-in loot screenshots of structure containers: .\gradlew.bat runClientGameTest -PlootShots
 def lootShots = providers.gradleProperty("lootShots").isPresent()
 tasks.named("processGametestResources", ProcessResources).configure {

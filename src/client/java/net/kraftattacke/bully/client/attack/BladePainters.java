@@ -1,5 +1,6 @@
 package net.kraftattacke.bully.client.attack;
 
+import net.kraftattacke.bully.client.vfx.BossUltimateFx;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -121,6 +122,7 @@ final class BladePainters {
 		Vector3f start = new Vector3f(dir).mul(-s.length * f); // the entity has flown f of the lane
 		Vector3f end = new Vector3f(start).add(new Vector3f(dir).mul(s.length));
 		Vector3f side = new Vector3f(dir.z, 0, -dir.x);
+		BossUltimateFx.lightBlade(s.x, s.y, s.z, s.age, warn, fly, s.length, dir.x, dir.z);
 		int tint = glowTint(s.color);
 		// lane: fades in over the warning, pulses faster before launch, fades as the blade passes
 		float lane = smooth(s.age / 6.0F) * (1.0F - smooth((s.age - warn - fly * 0.5F) / (fly * 0.5F + 1.0F)));

@@ -72,7 +72,7 @@ public class SeraphAttackRenderer<T extends SeraphAttackEntity> extends EntityRe
 		reg(SeraphNovaEntity.TYPE, ZonePainters::nova);
 		reg(SeraphShockwaveEntity.TYPE, ZonePainters::shockwave);
 		reg(SeraphCollapseEntity.TYPE, ZonePainters::collapse);
-		reg(net.kraftattacke.bully.entity.attack.SeraphClockEntity.TYPE, (s, pose, c, cam) -> { }); // provisional until Task 3 paints the clock
+		reg(net.kraftattacke.bully.entity.attack.SeraphClockEntity.TYPE, (s, pose, c, cam) -> net.kraftattacke.bully.client.vfx.BossUltimateFx.clock(s.x, s.y, s.z, s.age, s.a, s.b, s.end));
 	}
 
 	private static <E extends SeraphAttackEntity> void reg(EntityType<E> type, Painter painter) {
