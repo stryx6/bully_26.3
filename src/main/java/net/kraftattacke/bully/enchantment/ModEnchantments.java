@@ -1,5 +1,7 @@
 package net.kraftattacke.bully.enchantment;
 
+import net.fabricmc.fabric.api.item.v1.EnchantmentEvents;
+import net.fabricmc.fabric.api.util.TriState;
 import net.kraftattacke.bully.Bully;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -11,6 +13,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.Items;
 
 public final class ModEnchantments {
 	public static Holder<Enchantment> MACE_GUARD;
@@ -40,6 +44,16 @@ public final class ModEnchantments {
 				.map(key -> key.identifier().getNamespace().equals(Bully.MOD_ID)
 						&& !net.kraftattacke.bully.config.BullyConfig.get().features.isEnabled(key.identifier().getPath()))
 				.orElse(false);
+	}
+
+	/** Crossbows accept these from books, commands and random loot, never from the enchanting table or as mob gear. */
+	public static void registerCrossbowEnchantments() {
+		EnchantmentEvents.ALLOW_ENCHANTING.register((enchantment, stack, context) ->
+				context == net.fabricmc.fabric.api.item.v1.EnchantingContext.ACCEPTABLE
+						&& stack.is(Items.CROSSBOW)
+						&& (enchantment.is(Enchantments.FLAME) || enchantment.is(Enchantments.INFINITY)
+								|| enchantment.is(Enchantments.POWER))
+						? TriState.TRUE : TriState.DEFAULT);
 	}
 
 	private ModEnchantments() {

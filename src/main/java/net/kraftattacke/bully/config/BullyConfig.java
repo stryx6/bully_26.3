@@ -47,6 +47,8 @@ public final class BullyConfig {
 		public boolean bloom = true;
 		/** Impact frames on the decisive hit of a spell: two inverted frames and a white flash. Turn off if flashing bothers you. */
 		public boolean impactFrames = true;
+		/** true = scythes use the 3D model in hand; false = the classic 2D sprite. Inventory always shows the sprite. */
+		public boolean scythe3d = true;
 	}
 
 

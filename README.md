@@ -23,6 +23,8 @@ The tier ingot recipes now need a mini-elite material. One of the 4 blocks aroun
 
 All the "from antimatter" smithing upgrades for those tiers take the material as the addition.
 
+Scythes take Sharpness, Smite, Bane of Arthropods, Knockback, Looting, Unbreaking and Mending from enchanted books in an anvil. The enchanting table does not enchant them.
+
 ### The Magic Wand
 Charging draws a spinning magic circle under you, and every spell has its own circle design (fire seals, frost circles, yellow storm seals, a void-eye seal for Black Hole, departure and arrival seals for Shadow Step, green seals for Life Bloom). Nothing destroys blocks.
 
@@ -68,6 +70,7 @@ Runes are applied to the Magic Wand in an anvil for 1 level. All 5 can be on one
 - **Shockwave** — treasure enchantment for the mace and scythes. A smash attack also sends out a big golden shockwave ring: everything within 4 blocks (not the target, you, or tamed pets) takes 6 damage and is pushed away; no block damage. Other players are hurt too (PvP, switchable in the config). Found as a book in Trial Chambers vaults (3%, Ominous 6%).
 - **Soul Feast** — treasure enchantment for scythes only: kills with the scythe drop 50% more experience (config). Found as a book in Ancient City chests (6%).
 - **Anvil limit removed** — the anvil never shows "Too Expensive!" (config switch "Anvil: no Too Expensive limit", on by default).
+- **Crossbow** — vanilla Flame, Infinity and Power now work on crossbows. Apply them with an enchanted book in the anvil; the enchanting table never offers them, but randomly enchanted loot can carry them. Punch stays bow-only.
 
 ### Grievous Wounds and sword coatings
 **Grievous Wounds** is a status effect that shuts off healing and regeneration, golden apples included. You brew it with a Rosarium Crystal and it comes in the usual forms: normal, long and strong, as a drinking, splash and lingering potion, and on tipped arrows. A honey bottle clears it if you get hit with it.
