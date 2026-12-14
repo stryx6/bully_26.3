@@ -654,6 +654,21 @@ tasks.named("processGametestResources", ProcessResources).configure {
 	}
 }
 
+// Opt-in stills of the Fallen Seraph's melee attacks (reads C:/Users/strep/boss_melee_scenarios.txt): .\gradlew.bat runClientGameTest -PbossMelee
+def bossMelee = providers.gradleProperty("bossMelee").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("bossMelee", bossMelee)
+	if (bossMelee) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.BossMeleeFxTest"]'
+					: line
+			}
+		}
+	}
+}
+
 // Opt-in loot screenshots of structure containers: .\gradlew.bat runClientGameTest -PlootShots
 def lootShots = providers.gradleProperty("lootShots").isPresent()
 tasks.named("processGametestResources", ProcessResources).configure {

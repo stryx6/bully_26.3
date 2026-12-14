@@ -463,7 +463,10 @@ public class VaelithEntity extends Monster implements GeoEntity {
 			}
 			case SeraphState.HALO -> { if (t == 18) throwHalo(level, target); }
 			case SeraphState.HALO_LASER -> { if (t == 0) haloLaser(target); }
-			case SeraphState.SWEEP -> { if (t == 17) { wingSweep(level); openPunish(level, GROUND_WINDOW); } }
+			case SeraphState.SWEEP -> {
+				if (t == 0) SeraphCinematics.melee(this, SeraphCinematics.SWEEP_SEAL, position(), 6.5F, 17); // 6.5 = the sweep radius of SeraphShockwaveEntity
+				if (t == 17) { wingSweep(level); openPunish(level, GROUND_WINDOW); }
+			}
 			case SeraphState.RAIN -> {
 				if (t == 0) { rainTicks = 60; playSound(ModSounds.SERAPH_FEATHER_RAIN, 2.0F, 1.0F); }
 			}
@@ -497,6 +500,7 @@ public class VaelithEntity extends Monster implements GeoEntity {
 					dashDir = target.position().add(0, 1.0, 0).subtract(position()).normalize();
 					dashTicks = Math.max(1, Math.min(16, (int) Math.ceil((dist - 4.0) / 1.5)));
 					retreating = true; // moves like a dash but never melee-hits
+						SeraphCinematics.melee(this, SeraphCinematics.LEAP_SEAL, new Vec3(getX() + dashDir.x * 1.5 * dashTicks, target.getY(), getZ() + dashDir.z * 1.5 * dashTicks), 3.0F, dashTicks);
 					sfx(Sfx.DASH);
 				}
 			}
@@ -527,7 +531,8 @@ public class VaelithEntity extends Monster implements GeoEntity {
 					recover = 8;
 					retreating = true;
 				} else if (t == comboHit(state) || (state == SeraphState.COMBO_C && t == COMBO_C_HIT2)) {
-					SeraphCinematics.impact(this, position().add(0, 1.5, 0), 0.5F); // shake + glow
+					int hitType = state == SeraphState.COMBO_C && t == COMBO_C_HIT2 ? SeraphCinematics.COMBO_FINISH : SeraphCinematics.COMBO_HIT;
+						SeraphCinematics.melee(this, hitType, position().add(Vec3.directionFromRotation(0, getYRot()).scale(2.0)).add(0, 1.5, 0), 0.5F, 0); // shake + light
 					boolean backhand = state == SeraphState.COMBO_B && comboBranch == 1;
 					Vec3 fwd = Vec3.directionFromRotation(0, getYRot());
 					Vec3 center = position().add(0, 1.5, 0);
@@ -1312,6 +1317,7 @@ public class VaelithEntity extends Monster implements GeoEntity {
 		if (dashTicks == 0) {
 			if (getAttackState() == SeraphState.LEAP_COMBO || getAttackState() == SeraphState.LEAP_DIVE) {
 				setDeltaMovement(Vec3.ZERO); // the leap ends where it aims, no gliding past the target
+				SeraphCinematics.melee(this, SeraphCinematics.LEAP_LAND, position(), 3.0F, 0);
 			}
 			retreating = false;
 			if (chargeDash && !dashHit) {
@@ -1474,7 +1480,7 @@ public class VaelithEntity extends Monster implements GeoEntity {
 
 	private void startDive() {
 		diveTicks = 26;
-		if (getTarget() != null) SeraphCinematics.telegraph(this, getTarget().position(), 5.0F, 26);
+		if (getTarget() != null) SeraphCinematics.melee(this, SeraphCinematics.DIVE_SEAL, getTarget().position(), 5.0F, 26);
 		playSound(ModSounds.SERAPH_DIVE, 2.0F, 1.0F);
 	}
 
@@ -1835,6 +1841,7 @@ public class VaelithEntity extends Monster implements GeoEntity {
 
 	private void wingSweep(ServerLevel level) {
 		playSound(ModSounds.SERAPH_WING_SWEEP, 2.0F, 1.0F);
+		SeraphCinematics.melee(this, SeraphCinematics.SWEEP_HIT, position(), 6.5F, 0);
 		net.kraftattacke.bully.entity.attack.SeraphShockwaveEntity.spawn(this, position().add(0, 1.0, 0), net.kraftattacke.bully.entity.attack.SeraphShockwaveEntity.SWEEP);
 	}
 
@@ -1862,7 +1869,7 @@ public class VaelithEntity extends Monster implements GeoEntity {
 		setDeltaMovement(delta.normalize().scale(2.2));
 		if (delta.length() < 3.0 || diveTicks == 0 || verticalCollision || horizontalCollision) {
 			Vec3 c = position().add(0, 0.5, 0);
-			net.kraftattacke.bully.effect.ShockwaveFx.large(level, c, net.kraftattacke.bully.effect.ShockwaveFx.GOLD);
+			SeraphCinematics.melee(this, SeraphCinematics.DIVE_LAND, c, 5.0F, 0);
 			playSound(ModSounds.SERAPH_DIVE_IMPACT, 3.0F, 1.0F);
 			net.kraftattacke.bullyanim.ScreenShake.send(level, c, 24.0F, 3.0F, 14);
 			diveTicks = 0;
