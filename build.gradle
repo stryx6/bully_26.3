@@ -654,6 +654,21 @@ tasks.named("processGametestResources", ProcessResources).configure {
 	}
 }
 
+// Opt-in feather attack frames (reads C:/Users/strep/boss_feathers_scenarios.txt): .\gradlew.bat runClientGameTest -Pfeathers
+def feathers = providers.gradleProperty("feathers").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("feathers", feathers)
+	if (feathers) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.BossFeathersShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
 // Opt-in loot screenshots of structure containers: .\gradlew.bat runClientGameTest -PlootShots
 def lootShots = providers.gradleProperty("lootShots").isPresent()
 tasks.named("processGametestResources", ProcessResources).configure {

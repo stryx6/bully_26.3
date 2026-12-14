@@ -14,6 +14,14 @@ public class SeraphFeatherEntity extends SeraphProjectileEntity {
 	}
 
 	public static void spawn(VaelithEntity boss, Vec3 from, Vec3 vel, float damage, int wounds, int life) {
-		launch(TYPE, boss, from, vel, damage, wounds, life, 0.5F, damage >= 40.0F ? 3.2F : 1.6F);
+		spawn(boss, from, vel, damage, wounds, life, 0);
+	}
+
+	/** kind 1 = a feather of the feather wave (B on the client picks its look). */
+	public static void spawn(VaelithEntity boss, Vec3 from, Vec3 vel, float damage, int wounds, int life, int kind) {
+		SeraphFeatherEntity e = launch(TYPE, boss, from, vel, damage, wounds, life, 0.5F, damage >= 40.0F ? 3.2F : 1.6F);
+		if (e != null && kind != 0) {
+			e.entityData.set(B, kind);
+		}
 	}
 }

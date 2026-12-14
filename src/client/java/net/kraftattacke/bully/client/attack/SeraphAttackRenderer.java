@@ -61,9 +61,9 @@ public class SeraphAttackRenderer<T extends SeraphAttackEntity> extends EntityRe
 		reg(SeraphLaserEntity.TYPE, BeamPainters::laser);
 		reg(SeraphChainEntity.TYPE, BeamPainters::chain);
 		reg(SeraphHaloEntity.TYPE, ProjectilePainters::halo);
-		reg(SeraphFeatherEntity.TYPE, ProjectilePainters::feather);
-		reg(SeraphRainFeatherEntity.TYPE, ProjectilePainters::rainFeather);
-		reg(SeraphFeatherShieldEntity.TYPE, ProjectilePainters::featherShield);
+		reg(SeraphFeatherEntity.TYPE, (s, pose, c, cam) -> { if (s.b == 1) BossFeatherFx.waveFeather(s); else ProjectilePainters.feather(s, pose, c, cam); });
+		reg(SeraphRainFeatherEntity.TYPE, (s, pose, c, cam) -> BossFeatherFx.rainFeather(s));
+		reg(SeraphFeatherShieldEntity.TYPE, (s, pose, c, cam) -> BossFeatherFx.featherShield(s));
 		reg(SeraphHaloScaleEntity.TYPE, ProjectilePainters::haloScale);
 		reg(SeraphBladeCircleEntity.TYPE, BladePainters::bladeCircle);
 		reg(SeraphCageEntity.TYPE, BladePainters::cage);

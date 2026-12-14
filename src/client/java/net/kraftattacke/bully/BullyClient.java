@@ -44,6 +44,7 @@ public class BullyClient implements ClientModInitializer {
 		net.kraftattacke.bully.client.anim.VaelithAnimations.register();
 		net.kraftattacke.bully.client.SeraphAltarRenderer.register();
 		net.kraftattacke.bully.client.attack.SeraphAttackRenderer.register();
+		net.kraftattacke.bully.client.attack.BossFeatherFx.register();
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(net.kraftattacke.bully.entity.VaelithEntity.TYPE, net.kraftattacke.bully.client.VaelithRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(net.kraftattacke.bully.entity.SeraphArrow.TYPE, net.kraftattacke.bully.client.SeraphArrowRenderer::new);
 		net.kraftattacke.bully.client.ThornedHuskRenderer.register();

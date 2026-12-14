@@ -1481,10 +1481,14 @@ public class VaelithEntity extends Monster implements GeoEntity {
 	// ---- new attacks (feather wave, light chain, light-blade circle, halo laser)
 
 	/** Fan of seven wing feathers; in phase 3 a hit gives Grievous Wounds. */
+	private boolean waveShot;
+
 	private void featherWave(LivingEntity target) {
+		waveShot = true; // marks the feathers so the client draws them as the wave
 		for (int i = -3; i <= 3; i++) {
 			shootArrow(target, i * 14.0, 10.0F, 1.2, 40, phase() == 3 ? 100 : 0);
 		}
+		waveShot = false;
 	}
 
 	private int recentRangedHits() {
@@ -1565,7 +1569,7 @@ public class VaelithEntity extends Monster implements GeoEntity {
 	private void shootArrow(LivingEntity target, double yawOffset, float dmg, double speed, int life, int wounds) {
 		Vec3 from = position().add(0, 2.4, 0);
 		Vec3 dir = target.position().add(0, 1.0, 0).subtract(from).normalize().yRot((float) Math.toRadians(yawOffset));
-		net.kraftattacke.bully.entity.attack.SeraphFeatherEntity.spawn(this, from, dir.scale(speed), dmg, wounds, life);
+		net.kraftattacke.bully.entity.attack.SeraphFeatherEntity.spawn(this, from, dir.scale(speed), dmg, wounds, life, waveShot ? 1 : 0);
 		playSound(SoundEvents.ARROW_SHOOT, 2.0F, 0.7F);
 	}
 
@@ -1847,7 +1851,6 @@ public class VaelithEntity extends Monster implements GeoEntity {
 			if (rainTicks % 8 == 0) {
 				spot = target.position().add(target.getDeltaMovement().scale(8)); // some feathers lead the target
 			}
-			SeraphCinematics.telegraph(this, spot, 2.0F, 16); // ground mark for every feather (delay 16)
 			net.kraftattacke.bully.entity.attack.SeraphRainFeatherEntity.spawn(this, spot);
 		}
 	}
