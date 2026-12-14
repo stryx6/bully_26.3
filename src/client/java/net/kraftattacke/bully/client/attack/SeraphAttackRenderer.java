@@ -59,15 +59,15 @@ public class SeraphAttackRenderer<T extends SeraphAttackEntity> extends EntityRe
 	}
 
 	public static void register() {
-		reg(SeraphLaserEntity.TYPE, BeamPainters::laser);
-		reg(SeraphChainEntity.TYPE, BeamPainters::chain);
-		reg(SeraphHaloEntity.TYPE, ProjectilePainters::halo);
+		reg(SeraphLaserEntity.TYPE, BossHaloFx::laser);
+		reg(SeraphChainEntity.TYPE, BossHaloFx::chain);
+		reg(SeraphHaloEntity.TYPE, BossHaloFx::halo);
 		reg(SeraphFeatherEntity.TYPE, (s, pose, c, cam) -> { if (s.b == 1) BossFeatherFx.waveFeather(s); else ProjectilePainters.feather(s, pose, c, cam); });
 		reg(SeraphRainFeatherEntity.TYPE, (s, pose, c, cam) -> BossFeatherFx.rainFeather(s));
 		reg(SeraphFeatherShieldEntity.TYPE, (s, pose, c, cam) -> BossFeatherFx.featherShield(s));
 		reg(SeraphHaloScaleEntity.TYPE, ProjectilePainters::haloScale);
-		reg(SeraphBladeCircleEntity.TYPE, BladePainters::bladeCircle);
-		reg(SeraphCageEntity.TYPE, BladePainters::cage);
+		reg(SeraphBladeCircleEntity.TYPE, BossHaloFx::bladeCircle);
+		reg(SeraphCageEntity.TYPE, BossHaloFx::cage);
 		reg(SeraphLightBladeEntity.TYPE, BladePainters::lightBlade);
 		reg(SeraphJudgmentEntity.TYPE, ZonePainters::judgment);
 		reg(SeraphNovaEntity.TYPE, ZonePainters::nova);

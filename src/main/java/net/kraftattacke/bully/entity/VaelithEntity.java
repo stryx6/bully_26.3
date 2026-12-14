@@ -471,7 +471,10 @@ public class VaelithEntity extends Monster implements GeoEntity {
 			case SeraphState.CHARGE -> {
 				if (t == 0) { bowClip(84); chargeTicks = 64; } // the release is in tickBow
 			}
-			case SeraphState.HALO -> { if (t == 18) throwHalo(level, target); }
+			case SeraphState.HALO -> {
+				if (t == 0) SeraphCinematics.telegraph(this, target.position(), 2.0F, 18); // the mark closes as the halo leaves the hand
+				if (t == 18) throwHalo(level, target);
+			}
 			case SeraphState.HALO_LASER -> { if (t == 0) haloLaser(target); }
 			case SeraphState.SWEEP -> {
 				if (t == 0) SeraphCinematics.melee(this, SeraphCinematics.SWEEP_SEAL, position(), 6.5F, 17); // 6.5 = the sweep radius of SeraphShockwaveEntity
