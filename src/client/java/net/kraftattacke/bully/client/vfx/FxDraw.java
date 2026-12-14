@@ -277,12 +277,17 @@ public final class FxDraw {
 
 	/** One quad with its own texture and uv (already 0..1), white vertex colour: full bright, nothing but the texture. */
 	public void texturedQuad(Layer layer, FxTexture texture, Vec3[] corners, float[][] uvs, double alpha) {
+		texturedQuad(layer, texture, corners, uvs, 0xFFFFFF, alpha);
+	}
+
+	/** The same, with the texture multiplied by a tint. */
+	public void texturedQuad(Layer layer, FxTexture texture, Vec3[] corners, float[][] uvs, int tint, double alpha) {
 		if (texture.texture() == null) {
 			return;
 		}
 		BufferBuilder b = FxGeometry.begin(layer, texture);
 		for (int i = 0; i < 4; i++) {
-			vertex(b, corners[i], uvs[i][0], uvs[i][1], 0xFFFFFF, alpha, layer);
+			vertex(b, corners[i], uvs[i][0], uvs[i][1], tint, alpha, layer);
 		}
 	}
 }

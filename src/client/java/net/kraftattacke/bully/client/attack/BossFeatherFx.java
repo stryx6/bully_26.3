@@ -5,13 +5,19 @@ import java.util.Map;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.kraftattacke.bully.Bully;
 import net.kraftattacke.bully.client.vfx.FxAtlas.Cell;
+import net.kraftattacke.bully.client.vfx.FeatherSeal;
 import net.kraftattacke.bully.client.vfx.FxDraw;
 import net.kraftattacke.bully.client.vfx.FxGeometry.Layer;
 import net.kraftattacke.bully.client.vfx.FxScene;
+import net.kraftattacke.bully.client.vfx.FxTexture;
+import net.kraftattacke.bully.client.vfx.ResourceFxTexture;
+import net.kraftattacke.bully.client.vfx.RuneRing;
 import net.kraftattacke.bully.entity.SeraphState;
 import net.kraftattacke.bully.entity.VaelithEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
@@ -24,7 +30,12 @@ import net.minecraft.world.phys.Vec3;
  * a dark crimson quill. Everything is drawn on the shared effect layer; the attack entities only say where and when.
  */
 public final class BossFeatherFx {
-	private static final int GOLD = 0xFFD36A, VANE = 0xFFEBB0, PALE = 0xFFE9A8, WHITE = 0xFFF8E0, CRIMSON = 0x8C1020, EMBER = 0xFF7A2A;
+	private static final int GOLD = 0xFFD36A, PALE = 0xFFE9A8, WHITE = 0xFFF8E0, EMBER = 0xFF7A2A;
+	/** Phase 3 tints the feather toward ember. */
+	private static final int FALLEN_TINT = 0xFFD8A8;
+	private static final FxTexture FEATHER = new ResourceFxTexture(Identifier.fromNamespaceAndPath(Bully.MOD_ID, "textures/effect/feather.png"));
+	private static final float[][] FEATHER_UV = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+	private static final RuneRing RAIN_SEAL = new RuneRing(FeatherSeal.RAIN);
 	private static final Vec3 EX = new Vec3(1, 0, 0), EZ = new Vec3(0, 0, 1), UP = new Vec3(0, 1, 0);
 
 	/** Boss id -> {state, game time it started in}: the client never sees the server's attackTicks. */
@@ -175,7 +186,7 @@ public final class BossFeatherFx {
 		int seed = Mth.floor(s.x * 31 + s.z * 17);
 		thisFrame(d -> {
 			if (age < strike) {
-				rainMarker(d, spot, radius, age / strike, age, fallen);
+				rainMarker(d, spot, radius, age / strike, age, seed, fallen);
 				rainFall(d, spot, radius, fall, age / strike, fallen);
 			} else {
 				rainSplash(d, spot, radius, (age - strike) / Math.max(1.0F, life - strike), seed, fallen);
@@ -183,21 +194,19 @@ public final class BossFeatherFx {
 		});
 	}
 
-	private static void rainMarker(FxDraw d, Vec3 at, double r, double f, double age, boolean fallen) {
+	private static void rainMarker(FxDraw d, Vec3 at, double r, double f, double age, int seed, boolean fallen) {
 		double in = FxDraw.smooth(age / 3.0);
 		int rim = fallen ? EMBER : GOLD;
-		// dark floor so the marker reads on snow and sand too, then the fill and the lines
+		// dark floor so the marker reads on snow and sand too, then the fill, then the seal on top
 		flat(d, Layer.BODY, Cell.DISC_A, at, r * 1.0, fallen ? 0x3A0509 : 0x4A1A06, 0.55 * in);
 		flat(d, Layer.GLOW, Cell.HALO, at.add(0, 0.01, 0), r * f * 1.05, rim, (1.0 + 1.4 * f) * in);
-		flat(d, Layer.GLOW, Cell.RING, at.add(0, 0.02, 0), r / 0.78, rim, 2.4 * in);
-		flat(d, Layer.GLOW, Cell.RING, at.add(0, 0.02, 0), r * 0.7 / 0.78, PALE, 1.6 * in);
 		if (f > 0.05) { // the edge of the fill
 			flat(d, Layer.GLOW, Cell.RING, at.add(0, 0.03, 0), r * f / 0.78, WHITE, 2.0 * in);
 		}
-		for (int i = 0; i < 6; i++) { // beads on the outer line, turning slowly
-			double a = i * Math.PI / 3 + age * 0.05;
-			d.sprite(Layer.GLOW, Cell.HALO, at.add(Math.cos(a) * r, 0.04, Math.sin(a) * r), 0.16, 0, WHITE, 2.5 * in);
-		}
+		// every spot gets its seal turned a different way
+		double turn = seed * 0.7;
+		Vec3 e1 = new Vec3(Math.cos(turn), 0, -Math.sin(turn)), e2 = new Vec3(-Math.sin(turn), 0, -Math.cos(turn));
+		RAIN_SEAL.draw(d, at.add(0, 0.02, 0), e1, e2, r * 1.05, age, 0, in, true);
 	}
 
 	private static void rainFall(FxDraw d, Vec3 at, double r, double fall, double f, boolean fallen) {
@@ -264,15 +273,15 @@ public final class BossFeatherFx {
 					continue;
 				}
 				if (sh <= 0) {
-					feather(d, foot[i], top[i], 0.34, k, fallen);
+					feather(d, foot[i], top[i], 0.26, k, 0.2, fallen);
 					continue;
 				}
 				// snapped in the middle, both halves fly outward, twist and drop
 				double j = Math.sin(i * 12.9898 + 4.1);
 				Vec3 mid = foot[i].add(top[i]).scale(0.5), out = foot[i].subtract(c).multiply(1, 0, 1).normalize();
 				Vec3 fly = out.scale(sh * (1.8 + 0.6 * j)).add(0, sh * 0.5 - sh * sh * 2.0, 0), lift = fly.add(0, sh * 0.6, 0);
-				feather(d, foot[i].add(fly), mid.add(fly), 0.3, k, fallen);
-				feather(d, mid.add(lift), top[i].add(lift), 0.3, k, fallen);
+				feather(d, foot[i].add(fly), mid.add(fly), 0.26, k, 0.2, fallen);
+				feather(d, mid.add(lift), top[i].add(lift), 0.26, k, 0.2, fallen);
 			}
 			if (end >= 0 && end < 3) { // flash where it broke
 				double f = end / 3.0;
@@ -289,8 +298,8 @@ public final class BossFeatherFx {
 			double t0 = (i - (SHIELD_FEATHERS - 1) * 0.5) / ((SHIELD_FEATHERS - 1) * 0.5), t1 = t0 + 2.0 / (SHIELD_FEATHERS - 1);
 			double s0 = Math.exp(-Math.pow((t0 - band) / 0.2, 2)), s1 = Math.exp(-Math.pow((t1 - band) / 0.2, 2));
 			Vec3 a = foot[i], b = foot[i + 1], c = top[i + 1].subtract(0, 0.4, 0), e = top[i].subtract(0, 0.4, 0);
-			d.quadGradient(Layer.BODY, Cell.HALO, a, b, c, e, 0.5F, 0.5F, 0.5F, 0.5F, PALE, (0.18 + 0.3 * s0) * k, PALE, (0.18 + 0.3 * s1) * k);
-			d.quadGradient(Layer.GLOW, Cell.HALO, a, b, c, e, 0.5F, 0.5F, 0.5F, 0.5F, GOLD, (1.0 + 4.0 * s0) * k, GOLD, (1.0 + 4.0 * s1) * k);
+			d.quadGradient(Layer.BODY, Cell.HALO, a, b, c, e, 0.5F, 0.5F, 0.5F, 0.5F, PALE, (0.12 + 0.2 * s0) * k, PALE, (0.12 + 0.2 * s1) * k);
+			d.quadGradient(Layer.GLOW, Cell.HALO, a, b, c, e, 0.5F, 0.5F, 0.5F, 0.5F, GOLD, (0.4 + 2.5 * s0) * k, GOLD, (0.4 + 2.5 * s1) * k);
 			d.streak(top[i], top[i + 1], 0.05, PALE, 0.5 * k);
 		}
 	}
@@ -332,10 +341,22 @@ public final class BossFeatherFx {
 
 	// ------------------------------------------------------------------ shared pieces
 
-	/** The blade of light: gold vanes, white-hot core, a crimson quill at the tail (the fallen side is more crimson, never black). */
+	/** A feather of light from the painted sprite: white-hot quill, pale gold vanes, crimson at the tail. Phase 3 shifts it toward ember. */
 	private static void feather(FxDraw d, Vec3 tail, Vec3 tip, double half, double alpha, boolean fallen) {
-		d.spear(tail, tip, half * 1.6, 0.0F, fallen ? 0xFFC060 : VANE, 0.9 * alpha, WHITE, 1.6 * alpha);
-		d.sprite(Layer.BODY, Cell.SOFT_A, tail, half * 0.8, 0, fallen ? 0x5A0A14 : CRIMSON, 0.9 * alpha);
+		feather(d, tail, tip, half, alpha, 0.6, fallen);
+	}
+
+	/** glow = how much light is laid over the painted body; a crowd of feathers like the screen wants less so the vanes stay readable. */
+	private static void feather(FxDraw d, Vec3 tail, Vec3 tip, double half, double alpha, double glow, boolean fallen) {
+		Vec3 axis = tip.subtract(tail);
+		if (axis.lengthSqr() < 1.0E-6) {
+			return;
+		}
+		Vec3 side = d.sideOf(axis.normalize(), tail.add(tip).scale(0.5), half * 1.3);
+		Vec3[] corners = {tail.subtract(side), tip.subtract(side), tip.add(side), tail.add(side)};
+		int tint = fallen ? FALLEN_TINT : 0xFFFFFF;
+		d.texturedQuad(Layer.BODY, FEATHER, corners, FEATHER_UV, tint, 0.95 * alpha);
+		d.texturedQuad(Layer.GLOW, FEATHER, corners, FEATHER_UV, tint, glow * alpha);
 	}
 
 	private static void thisFrame(java.util.function.Consumer<FxDraw> draw) {
