@@ -1893,7 +1893,9 @@ public class VaelithEntity extends Monster implements GeoEntity {
 			openPunish(level, GROUND_WINDOW);
 			if (pendingSweep) {
 				pendingSweep = false;
-				wingSweep(level);
+				wingSweep(level); // the sweep is the hit (6.5 covers the dive's 5), so no second one
+			} else {
+				net.kraftattacke.bully.entity.attack.SeraphShockwaveEntity.spawn(this, position().add(0, 1.0, 0), net.kraftattacke.bully.entity.attack.SeraphShockwaveEntity.DIVE);
 			}
 		}
 	}

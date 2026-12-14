@@ -12,7 +12,7 @@ public class SeraphShockwaveEntity extends SeraphAttackEntity {
 	public static final EntityType<SeraphShockwaveEntity> TYPE = register("seraph_shockwave", SeraphShockwaveEntity::new, 1.0F, 1.0F, 16);
 	public static final int SWEEP = 0, DIVE = 1, COLLAPSE = 2;
 	/** radius, damage, melee wounds (phase 2+), knockback out, knockback up per kind. */
-	private static final double[][] KIND = {{6.5, 22, 1, 1.2, 0.5}, {5.0, 40, 1, 1.0, 0.6}, {16.0, 45, 0, 1.8, 0.6}};
+	private static final double[][] KIND = {{6.5, 22, 1, 1.2, 0.5}, {5.0, 22, 1, 1.2, 0.5}, {16.0, 45, 0, 1.8, 0.6}};
 
 	public SeraphShockwaveEntity(EntityType<? extends SeraphShockwaveEntity> type, Level level) {
 		super(type, level);
