@@ -7,7 +7,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Feather rain: a feather falls onto a marked spot and strikes at age 16 (radius 2, 18 damage), then flashes for 4 ticks. */
+/** Feather rain: a feather falls onto a marked spot and strikes at age 16 (radius 2, 18 damage), then splashes for 10 ticks. */
 public class SeraphRainFeatherEntity extends SeraphAttackEntity {
 	public static final EntityType<SeraphRainFeatherEntity> TYPE = register("seraph_rain_feather", SeraphRainFeatherEntity::new, 1.0F, 1.0F, 16);
 	private static final int STRIKE_AT = 16;
@@ -17,7 +17,7 @@ public class SeraphRainFeatherEntity extends SeraphAttackEntity {
 	}
 
 	public static void spawn(VaelithEntity boss, Vec3 spot) {
-		add(spawn(TYPE, boss, spot, 20, 2.0F, 11.0F, STRIKE_AT, 0));
+		add(spawn(TYPE, boss, spot, 26, 2.0F, 11.0F, STRIKE_AT, 0));
 	}
 
 	@Override
