@@ -1,6 +1,7 @@
 package net.kraftattacke.bully.client.attack;
 
 import net.kraftattacke.bully.client.vfx.BossUltimateFx;
+import net.kraftattacke.bully.client.vfx.LightBladeModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -145,16 +146,10 @@ final class BladePainters {
 		if (k <= 0.01F) {
 			return;
 		}
-		float h = 6.0F * (0.5F + 0.5F * k), w = 2.0F;
+		float h = 6.0F * (0.5F + 0.5F * k);
 		Vector3f base = new Vector3f(0, -1.0F, 0);
-		drawBody(c, pose, BLADE, s.color, pale(s.color, 0.2F), (p, v, rgb) -> {
-			blade(v, p, base, side, h, w, argb(0.85F * k, rgb)); // broad side along the flight
-			blade(v, p, base, dir, h, w * 0.35F, argb(0.5F * k, rgb)); // thin cross plane: still readable head-on
-		});
+		BossUltimateFx.stormBlade(s.x, s.y - 1.0, s.z, dir.x, dir.z, h, k, LightBladeModel.isFallen(s.color));
 		Vector3f back = new Vector3f(dir).mul(-Math.min(10.0F, s.length * f));
-		if (!dark(s.color)) { // black phase: the core stays black, the gold rim carries the light
-			draw(c, pose, glow(BLADE), (p, v) -> blade(v, p, base, side, h * 1.03F, w * 0.6F, argb(0.9F * k, tint)));
-		}
 		if (f > 0) { // motion smear behind it
 			draw(c, pose, glow(BEAM), (p, v) -> {
 				Vector3f up = new Vector3f(0, h * 0.5F, 0);
