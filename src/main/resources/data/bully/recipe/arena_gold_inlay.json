@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "bully:arena_tile_light",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "id": "bully:arena_gold_inlay"
+  }
+}

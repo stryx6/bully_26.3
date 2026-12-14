@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "N": "minecraft:gold_nugget",
+    "G": "minecraft:gold_ingot"
+  },
+  "pattern": [
+    "N",
+    "G",
+    "N"
+  ],
+  "result": {
+    "count": 1,
+    "id": "bully:gold_chain"
+  }
+}

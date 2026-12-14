@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "bully_anim",
+	"version": "1.0.0",
+	"name": "Bully Anim",
+	"description": "Animation blending and screen shake for Bully.",
+	"authors": [
+		"Stryx6"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"net.kraftattacke.bullyanim.AnimMod"
+		],
+		"client": [
+			"net.kraftattacke.bullyanim.AnimClient"
+		]
+	},
+	"mixins": [
+		{
+			"config": "bully_anim.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": ">=26.3 <26.4",
+		"fabric-api": "*"
+	}
+}

@@ -1,0 +1,7 @@
+{
+  "type": "bully:ruined_throne_hall",
+  "biomes": "#bully:has_structure/ruined_throne_hall",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

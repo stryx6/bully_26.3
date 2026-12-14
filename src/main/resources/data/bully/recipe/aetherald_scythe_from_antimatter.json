@@ -8,7 +8,7 @@
   "type": "minecraft:smithing_transform",
   "template": "bully:tool_upgrade_smithing_template",
   "base": "#bully:upgrade_targets/aetherald_scythe",
-  "addition": "minecraft:emerald_block",
+  "addition": "bully:thorn_heart",
   "result": {
     "id": "bully:aetherald_scythe"
   }

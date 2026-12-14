@@ -1,0 +1,19 @@
+{
+    "layers":  {
+                   "humanoid":  [
+                                    {
+                                        "texture":  "bully:azurith"
+                                    }
+                                ],
+                   "humanoid_baby":  [
+                                         {
+                                             "texture":  "bully:azurith"
+                                         }
+                                     ],
+                   "humanoid_leggings":  [
+                                             {
+                                                 "texture":  "bully:azurith"
+                                             }
+                                         ]
+               }
+}

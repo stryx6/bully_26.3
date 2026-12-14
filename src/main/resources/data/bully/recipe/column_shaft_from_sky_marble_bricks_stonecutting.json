@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bully:sky_marble_bricks",
+  "result": {
+    "id": "bully:column_shaft"
+  }
+}

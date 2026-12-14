@@ -2,11 +2,11 @@
     "replace":  false,
     "values":  [
                    "bully:aetherald_boots",
-                   "bully:auronyx_boots",
-                   "bully:feralyth_boots",
-                   "bully:fluxite_boots",
+                   "bully:aurelith_boots",
+                   "bully:ambrion_boots",
+                   "bully:pulsyth_boots",
                    "bully:mystralite_boots",
-                   "bully:nebulazul_boots",
-                   "bully:voidcrist_boots"
+                   "bully:azurith_boots",
+                   "bully:noctyst_boots"
                ]
 }

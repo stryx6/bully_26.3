@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bully:arena_tile_light",
+  "result": {
+    "id": "bully:arena_tile_light_stairs"
+  }
+}

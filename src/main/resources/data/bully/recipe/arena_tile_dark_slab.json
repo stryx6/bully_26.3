@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "bully:arena_tile_dark"
+  },
+  "pattern": [
+    "SSS"
+  ],
+  "result": {
+    "id": "bully:arena_tile_dark_slab",
+    "count": 6
+  }
+}

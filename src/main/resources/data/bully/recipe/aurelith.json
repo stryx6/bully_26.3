@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "Y": "minecraft:gold_block",
+    "C": "bully:antimatter",
+    "D": "bully:crown_ingot"
+  },
+  "pattern": [
+    " D ",
+    "YCY",
+    " Y "
+  ],
+  "result": {
+    "count": 1,
+    "id": "bully:aurelith"
+  }
+}

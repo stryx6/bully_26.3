@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bully:sky_marble",
+  "result": {
+    "id": "bully:arena_tile_light"
+  }
+}

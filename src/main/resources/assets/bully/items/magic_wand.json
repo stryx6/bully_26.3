@@ -1,50 +1,390 @@
 {
-  "model": {
-    "type": "minecraft:range_dispatch",
-    "entries": [
-      {
-        "model": {
-          "type": "minecraft:condition",
-          "on_false": {
-            "type": "minecraft:model",
-            "model": "bully:item/magic_wand_blue"
-          },
-          "on_true": {
-            "type": "minecraft:model",
-            "model": "bully:item/magic_wand_blue_charging"
-          },
-          "property": "minecraft:using_item"
-        },
-        "threshold": 1.0
-      },
-      {
-        "model": {
-          "type": "minecraft:condition",
-          "on_false": {
-            "type": "minecraft:model",
-            "model": "bully:item/magic_wand_green"
-          },
-          "on_true": {
-            "type": "minecraft:model",
-            "model": "bully:item/magic_wand_green_charging"
-          },
-          "property": "minecraft:using_item"
-        },
-        "threshold": 2.0
-      }
-    ],
-    "fallback": {
-      "type": "minecraft:condition",
-      "on_false": {
-        "type": "minecraft:model",
-        "model": "bully:item/magic_wand_red"
-      },
-      "on_true": {
-        "type": "minecraft:model",
-        "model": "bully:item/magic_wand_red_charging"
-      },
-      "property": "minecraft:using_item"
-    },
-    "property": "minecraft:custom_model_data"
-  }
+    "model":  {
+                  "type":  "minecraft:select",
+                  "property":  "minecraft:custom_model_data",
+                  "index":  0,
+                  "cases":  [
+                                {
+                                    "when":  "twisted",
+                                    "model":  {
+                                                  "type":  "minecraft:range_dispatch",
+                                                  "property":  "minecraft:custom_model_data",
+                                                  "entries":  [
+                                                                  {
+                                                                      "threshold":  1,
+                                                                      "model":  {
+                                                                                    "type":  "minecraft:condition",
+                                                                                    "property":  "minecraft:using_item",
+                                                                                    "on_false":  {
+                                                                                                     "type":  "minecraft:model",
+                                                                                                     "model":  "bully:item/magic_wand_twisted_blue"
+                                                                                                 },
+                                                                                    "on_true":  {
+                                                                                                    "type":  "minecraft:model",
+                                                                                                    "model":  "bully:item/magic_wand_twisted_blue_charging"
+                                                                                                }
+                                                                                }
+                                                                  },
+                                                                  {
+                                                                      "threshold":  2,
+                                                                      "model":  {
+                                                                                    "type":  "minecraft:condition",
+                                                                                    "property":  "minecraft:using_item",
+                                                                                    "on_false":  {
+                                                                                                     "type":  "minecraft:model",
+                                                                                                     "model":  "bully:item/magic_wand_twisted_green"
+                                                                                                 },
+                                                                                    "on_true":  {
+                                                                                                    "type":  "minecraft:model",
+                                                                                                    "model":  "bully:item/magic_wand_twisted_green_charging"
+                                                                                                }
+                                                                                }
+                                                                  },
+                                                                  {
+                                                                      "threshold":  3,
+                                                                      "model":  {
+                                                                                    "type":  "minecraft:condition",
+                                                                                    "property":  "minecraft:using_item",
+                                                                                    "on_false":  {
+                                                                                                     "type":  "minecraft:model",
+                                                                                                     "model":  "bully:item/magic_wand_twisted_yellow"
+                                                                                                 },
+                                                                                    "on_true":  {
+                                                                                                    "type":  "minecraft:model",
+                                                                                                    "model":  "bully:item/magic_wand_twisted_yellow_charging"
+                                                                                                }
+                                                                                }
+                                                                  },
+                                                                  {
+                                                                      "threshold":  4,
+                                                                      "model":  {
+                                                                                    "type":  "minecraft:condition",
+                                                                                    "property":  "minecraft:using_item",
+                                                                                    "on_false":  {
+                                                                                                     "type":  "minecraft:model",
+                                                                                                     "model":  "bully:item/magic_wand_twisted_purple"
+                                                                                                 },
+                                                                                    "on_true":  {
+                                                                                                    "type":  "minecraft:model",
+                                                                                                    "model":  "bully:item/magic_wand_twisted_purple_charging"
+                                                                                                }
+                                                                                }
+                                                                  },
+                                                                  {
+                                                                      "threshold":  5,
+                                                                      "model":  {
+                                                                                    "type":  "minecraft:condition",
+                                                                                    "property":  "minecraft:using_item",
+                                                                                    "on_false":  {
+                                                                                                     "type":  "minecraft:model",
+                                                                                                     "model":  "bully:item/magic_wand_twisted_black"
+                                                                                                 },
+                                                                                    "on_true":  {
+                                                                                                    "type":  "minecraft:model",
+                                                                                                    "model":  "bully:item/magic_wand_twisted_black_charging"
+                                                                                                }
+                                                                                }
+                                                                  }
+                                                              ],
+                                                  "fallback":  {
+                                                                   "type":  "minecraft:condition",
+                                                                   "property":  "minecraft:using_item",
+                                                                   "on_false":  {
+                                                                                    "type":  "minecraft:model",
+                                                                                    "model":  "bully:item/magic_wand_twisted_red"
+                                                                                },
+                                                                   "on_true":  {
+                                                                                   "type":  "minecraft:model",
+                                                                                   "model":  "bully:item/magic_wand_twisted_red_charging"
+                                                                               }
+                                                               }
+                                              }
+                                },
+                                {
+                                    "when":  "halo",
+                                    "model":  {
+                                                  "type":  "minecraft:range_dispatch",
+                                                  "property":  "minecraft:custom_model_data",
+                                                  "entries":  [
+                                                                  {
+                                                                      "threshold":  1,
+                                                                      "model":  {
+                                                                                    "type":  "minecraft:condition",
+                                                                                    "property":  "minecraft:using_item",
+                                                                                    "on_false":  {
+                                                                                                     "type":  "minecraft:model",
+                                                                                                     "model":  "bully:item/magic_wand_halo_blue"
+                                                                                                 },
+                                                                                    "on_true":  {
+                                                                                                    "type":  "minecraft:model",
+                                                                                                    "model":  "bully:item/magic_wand_halo_blue_charging"
+                                                                                                }
+                                                                                }
+                                                                  },
+                                                                  {
+                                                                      "threshold":  2,
+                                                                      "model":  {
+                                                                                    "type":  "minecraft:condition",
+                                                                                    "property":  "minecraft:using_item",
+                                                                                    "on_false":  {
+                                                                                                     "type":  "minecraft:model",
+                                                                                                     "model":  "bully:item/magic_wand_halo_green"
+                                                                                                 },
+                                                                                    "on_true":  {
+                                                                                                    "type":  "minecraft:model",
+                                                                                                    "model":  "bully:item/magic_wand_halo_green_charging"
+                                                                                                }
+                                                                                }
+                                                                  },
+                                                                  {
+                                                                      "threshold":  3,
+                                                                      "model":  {
+                                                                                    "type":  "minecraft:condition",
+                                                                                    "property":  "minecraft:using_item",
+                                                                                    "on_false":  {
+                                                                                                     "type":  "minecraft:model",
+                                                                                                     "model":  "bully:item/magic_wand_halo_yellow"
+                                                                                                 },
+                                                                                    "on_true":  {
+                                                                                                    "type":  "minecraft:model",
+                                                                                                    "model":  "bully:item/magic_wand_halo_yellow_charging"
+                                                                                                }
+                                                                                }
+                                                                  },
+                                                                  {
+                                                                      "threshold":  4,
+                                                                      "model":  {
+                                                                                    "type":  "minecraft:condition",
+                                                                                    "property":  "minecraft:using_item",
+                                                                                    "on_false":  {
+                                                                                                     "type":  "minecraft:model",
+                                                                                                     "model":  "bully:item/magic_wand_halo_purple"
+                                                                                                 },
+                                                                                    "on_true":  {
+                                                                                                    "type":  "minecraft:model",
+                                                                                                    "model":  "bully:item/magic_wand_halo_purple_charging"
+                                                                                                }
+                                                                                }
+                                                                  },
+                                                                  {
+                                                                      "threshold":  5,
+                                                                      "model":  {
+                                                                                    "type":  "minecraft:condition",
+                                                                                    "property":  "minecraft:using_item",
+                                                                                    "on_false":  {
+                                                                                                     "type":  "minecraft:model",
+                                                                                                     "model":  "bully:item/magic_wand_halo_black"
+                                                                                                 },
+                                                                                    "on_true":  {
+                                                                                                    "type":  "minecraft:model",
+                                                                                                    "model":  "bully:item/magic_wand_halo_black_charging"
+                                                                                                }
+                                                                                }
+                                                                  }
+                                                              ],
+                                                  "fallback":  {
+                                                                   "type":  "minecraft:condition",
+                                                                   "property":  "minecraft:using_item",
+                                                                   "on_false":  {
+                                                                                    "type":  "minecraft:model",
+                                                                                    "model":  "bully:item/magic_wand_halo_red"
+                                                                                },
+                                                                   "on_true":  {
+                                                                                   "type":  "minecraft:model",
+                                                                                   "model":  "bully:item/magic_wand_halo_red_charging"
+                                                                               }
+                                                               }
+                                              }
+                                },
+                                {
+                                    "when":  "rune",
+                                    "model":  {
+                                                  "type":  "minecraft:range_dispatch",
+                                                  "property":  "minecraft:custom_model_data",
+                                                  "entries":  [
+                                                                  {
+                                                                      "threshold":  1,
+                                                                      "model":  {
+                                                                                    "type":  "minecraft:condition",
+                                                                                    "property":  "minecraft:using_item",
+                                                                                    "on_false":  {
+                                                                                                     "type":  "minecraft:model",
+                                                                                                     "model":  "bully:item/magic_wand_rune_blue"
+                                                                                                 },
+                                                                                    "on_true":  {
+                                                                                                    "type":  "minecraft:model",
+                                                                                                    "model":  "bully:item/magic_wand_rune_blue_charging"
+                                                                                                }
+                                                                                }
+                                                                  },
+                                                                  {
+                                                                      "threshold":  2,
+                                                                      "model":  {
+                                                                                    "type":  "minecraft:condition",
+                                                                                    "property":  "minecraft:using_item",
+                                                                                    "on_false":  {
+                                                                                                     "type":  "minecraft:model",
+                                                                                                     "model":  "bully:item/magic_wand_rune_green"
+                                                                                                 },
+                                                                                    "on_true":  {
+                                                                                                    "type":  "minecraft:model",
+                                                                                                    "model":  "bully:item/magic_wand_rune_green_charging"
+                                                                                                }
+                                                                                }
+                                                                  },
+                                                                  {
+                                                                      "threshold":  3,
+                                                                      "model":  {
+                                                                                    "type":  "minecraft:condition",
+                                                                                    "property":  "minecraft:using_item",
+                                                                                    "on_false":  {
+                                                                                                     "type":  "minecraft:model",
+                                                                                                     "model":  "bully:item/magic_wand_rune_yellow"
+                                                                                                 },
+                                                                                    "on_true":  {
+                                                                                                    "type":  "minecraft:model",
+                                                                                                    "model":  "bully:item/magic_wand_rune_yellow_charging"
+                                                                                                }
+                                                                                }
+                                                                  },
+                                                                  {
+                                                                      "threshold":  4,
+                                                                      "model":  {
+                                                                                    "type":  "minecraft:condition",
+                                                                                    "property":  "minecraft:using_item",
+                                                                                    "on_false":  {
+                                                                                                     "type":  "minecraft:model",
+                                                                                                     "model":  "bully:item/magic_wand_rune_purple"
+                                                                                                 },
+                                                                                    "on_true":  {
+                                                                                                    "type":  "minecraft:model",
+                                                                                                    "model":  "bully:item/magic_wand_rune_purple_charging"
+                                                                                                }
+                                                                                }
+                                                                  },
+                                                                  {
+                                                                      "threshold":  5,
+                                                                      "model":  {
+                                                                                    "type":  "minecraft:condition",
+                                                                                    "property":  "minecraft:using_item",
+                                                                                    "on_false":  {
+                                                                                                     "type":  "minecraft:model",
+                                                                                                     "model":  "bully:item/magic_wand_rune_black"
+                                                                                                 },
+                                                                                    "on_true":  {
+                                                                                                    "type":  "minecraft:model",
+                                                                                                    "model":  "bully:item/magic_wand_rune_black_charging"
+                                                                                                }
+                                                                                }
+                                                                  }
+                                                              ],
+                                                  "fallback":  {
+                                                                   "type":  "minecraft:condition",
+                                                                   "property":  "minecraft:using_item",
+                                                                   "on_false":  {
+                                                                                    "type":  "minecraft:model",
+                                                                                    "model":  "bully:item/magic_wand_rune_red"
+                                                                                },
+                                                                   "on_true":  {
+                                                                                   "type":  "minecraft:model",
+                                                                                   "model":  "bully:item/magic_wand_rune_red_charging"
+                                                                               }
+                                                               }
+                                              }
+                                }
+                            ],
+                  "fallback":  {
+                                   "type":  "minecraft:range_dispatch",
+                                   "property":  "minecraft:custom_model_data",
+                                   "entries":  [
+                                                   {
+                                                       "threshold":  1,
+                                                       "model":  {
+                                                                     "type":  "minecraft:condition",
+                                                                     "property":  "minecraft:using_item",
+                                                                     "on_false":  {
+                                                                                      "type":  "minecraft:model",
+                                                                                      "model":  "bully:item/magic_wand_blue"
+                                                                                  },
+                                                                     "on_true":  {
+                                                                                     "type":  "minecraft:model",
+                                                                                     "model":  "bully:item/magic_wand_blue_charging"
+                                                                                 }
+                                                                 }
+                                                   },
+                                                   {
+                                                       "threshold":  2,
+                                                       "model":  {
+                                                                     "type":  "minecraft:condition",
+                                                                     "property":  "minecraft:using_item",
+                                                                     "on_false":  {
+                                                                                      "type":  "minecraft:model",
+                                                                                      "model":  "bully:item/magic_wand_green"
+                                                                                  },
+                                                                     "on_true":  {
+                                                                                     "type":  "minecraft:model",
+                                                                                     "model":  "bully:item/magic_wand_green_charging"
+                                                                                 }
+                                                                 }
+                                                   },
+                                                   {
+                                                       "threshold":  3,
+                                                       "model":  {
+                                                                     "type":  "minecraft:condition",
+                                                                     "property":  "minecraft:using_item",
+                                                                     "on_false":  {
+                                                                                      "type":  "minecraft:model",
+                                                                                      "model":  "bully:item/magic_wand_yellow"
+                                                                                  },
+                                                                     "on_true":  {
+                                                                                     "type":  "minecraft:model",
+                                                                                     "model":  "bully:item/magic_wand_yellow_charging"
+                                                                                 }
+                                                                 }
+                                                   },
+                                                   {
+                                                       "threshold":  4,
+                                                       "model":  {
+                                                                     "type":  "minecraft:condition",
+                                                                     "property":  "minecraft:using_item",
+                                                                     "on_false":  {
+                                                                                      "type":  "minecraft:model",
+                                                                                      "model":  "bully:item/magic_wand_purple"
+                                                                                  },
+                                                                     "on_true":  {
+                                                                                     "type":  "minecraft:model",
+                                                                                     "model":  "bully:item/magic_wand_purple_charging"
+                                                                                 }
+                                                                 }
+                                                   },
+                                                   {
+                                                       "threshold":  5,
+                                                       "model":  {
+                                                                     "type":  "minecraft:condition",
+                                                                     "property":  "minecraft:using_item",
+                                                                     "on_false":  {
+                                                                                      "type":  "minecraft:model",
+                                                                                      "model":  "bully:item/magic_wand_black"
+                                                                                  },
+                                                                     "on_true":  {
+                                                                                     "type":  "minecraft:model",
+                                                                                     "model":  "bully:item/magic_wand_black_charging"
+                                                                                 }
+                                                                 }
+                                                   }
+                                               ],
+                                   "fallback":  {
+                                                    "type":  "minecraft:condition",
+                                                    "property":  "minecraft:using_item",
+                                                    "on_false":  {
+                                                                     "type":  "minecraft:model",
+                                                                     "model":  "bully:item/magic_wand_red"
+                                                                 },
+                                                    "on_true":  {
+                                                                    "type":  "minecraft:model",
+                                                                    "model":  "bully:item/magic_wand_red_charging"
+                                                                }
+                                                }
+                               }
+              }
 }

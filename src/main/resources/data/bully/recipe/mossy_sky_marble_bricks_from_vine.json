@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "bully:sky_marble_bricks",
+    "minecraft:vine"
+  ],
+  "result": {
+    "id": "bully:mossy_sky_marble_bricks"
+  }
+}

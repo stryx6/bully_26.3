@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bully:gold_trim_block",
+  "result": {
+    "id": "bully:gold_trim_stairs"
+  }
+}

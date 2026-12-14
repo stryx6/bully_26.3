@@ -1,0 +1,9 @@
+{
+    "type":  "minecraft:smithing_transform",
+    "addition":  "bully:azurith",
+    "base":  "minecraft:netherite_axe",
+    "result":  {
+                   "id":  "bully:azurith_axe"
+               },
+    "template":  "bully:antimatter_upgrade_smithing_template"
+}

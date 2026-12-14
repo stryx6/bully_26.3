@@ -1,6 +1,6 @@
 {
   "type": "minecraft:smithing_transform",
-  "addition": "minecraft:emerald_block",
+  "addition": "bully:thorn_heart",
   "base": "#bully:upgrade_targets/aetherald_helmet",
   "result": {
     "id": "bully:aetherald_helmet"

@@ -11,6 +11,10 @@ base {
 }
 
 repositories {
+	exclusiveContent {
+		forRepository { maven { url = "https://api.modrinth.com/maven" } }
+		filter { includeGroup "maven.modrinth" }
+	}
 	// Add repositories to retrieve artifacts from in here.
 	// You should only use this when depending on other mods because
 	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
@@ -47,7 +51,36 @@ dependencies {
 	// ModMenu + Cloth Config are compile-only; jars are committed in libs/ so CI can build; runtime copies live in run/mods.
 	clientCompileOnly files("libs/modmenu-21.0.0.jar")
 	clientCompileOnly files("libs/cloth-config-26.3.158.jar")
+
+	// GeckoLib 5.5.7 (MIT) animates the spell effects; bundled via jar-in-jar.
+	implementation "maven.modrinth:geckolib:kSxHvs99"
+	include "maven.modrinth:geckolib:kSxHvs99"
+
+	// Animation blending and screen shake library (anim/), bundled via jar-in-jar.
+	implementation project(':anim')
+	include project(':anim')
+
+	// Head keep-out check of the Fallen Seraph clips (src/test) runs against the real client model data.
+	testImplementation sourceSets.client.output
+	testImplementation sourceSets.client.compileClasspath
+	testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
 }
+
+test {
+	systemProperty "keepout.pad", System.getProperty("keepout.pad", "1.5")
+	useJUnitPlatform()
+}
+
+// The same check as its own task, so a build with -x test still fails when a Fallen Seraph clip puts the scythe in the boss's head.
+tasks.register("headKeepOut", Test) {
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	systemProperty "keepout.pad", "1.5"
+	useJUnitPlatform()
+	filter { includeTestsMatching "*VaelithHeadKeepOutTest" }
+}
+tasks.named("check") { dependsOn "headKeepOut" }
 
 sourceSets {
 	main {
@@ -198,5 +231,598 @@ publishing {
 		// Notice: This block does NOT have the same function as the block in the top level.
 		// The repositories here will be used for publishing your artifact, not for
 		// retrieving dependencies.
+	}
+}
+
+// Opt-in Fang Ravager + Giant Skull check: .\gradlew.bat runClientGameTest -PfangRavager
+def fangRavager = providers.gradleProperty("fangRavager").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("fangRavager", fangRavager)
+	if (fangRavager) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.FangRavagerGameTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in Seraph Altar mining check: .\gradlew.bat runClientGameTest -PseraphAltar
+def seraphAltar = providers.gradleProperty("seraphAltar").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("seraphAltar", seraphAltar)
+	if (seraphAltar) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.block.SeraphAltarMiningGameTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in Thorned Husk + Thorn Grove check: .\gradlew.bat runClientGameTest -PthornHusk
+def thornHusk = providers.gradleProperty("thornHusk").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("thornHusk", thornHusk)
+	if (thornHusk) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.ThornedHuskGameTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in Sculk Golem + Echo Shrine check: .\gradlew.bat runClientGameTest -PsculkGolem
+def sculkGolem = providers.gradleProperty("sculkGolem").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("sculkGolem", sculkGolem)
+	if (sculkGolem) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.SculkGolemGameTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in check of the elite drops, tier recipes, wand runes and their spell effects: .\gradlew.bat runClientGameTest -PeliteLinks
+def eliteLinks = providers.gradleProperty("eliteLinks").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("eliteLinks", eliteLinks)
+	if (eliteLinks) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.EliteLinksGameTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in screenshots of the elite materials and wand runes (held, in item frames, rune wand) into the screenshots folder: .\gradlew.bat runClientGameTest -PeliteItemShots
+def eliteItemShots = providers.gradleProperty("eliteItemShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("eliteItemShots", eliteItemShots)
+	if (eliteItemShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.EliteItemShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in screenshots of every ring island (fixed seed): .\gradlew.bat runClientGameTest -PislandShots
+def islandShots = providers.gradleProperty("islandShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("islandShots", islandShots)
+	if (islandShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.worldgen.SkyIslandShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in screenshots of the Celestial Ruins structure: .\gradlew.bat runClientGameTest -PruinsShots
+def ruinsShots = providers.gradleProperty("ruinsShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("ruinsShots", ruinsShots)
+	if (ruinsShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.worldgen.CelestialRuinsShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in /locate check for the Celestial Ruins in a real world: .\gradlew.bat runClientGameTest -PlocateTest
+def locateTest = providers.gradleProperty("locateTest").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("locateTest", locateTest)
+	if (locateTest) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.worldgen.RuinsLocateTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in screenshots of the Fallen Seraph spawn and death sequence: .\gradlew.bat runClientGameTest -PseraphShots
+def seraphShots = providers.gradleProperty("seraphShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("seraphShots", seraphShots)
+	if (seraphShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.SeraphSequenceShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in frame strips of the Fallen Seraph cinematics (intro, phase transitions, death): .\gradlew.bat runClientGameTest -PcinematicShots
+def cinematicShots = providers.gradleProperty("cinematicShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("cinematicShots", cinematicShots)
+	if (cinematicShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.SeraphCinematicShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in export of the Celestial Ruins center as NBT: .\gradlew.bat runClientGameTest -PexportRuins
+def exportRuins = providers.gradleProperty("exportRuins").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("exportRuins", exportRuins)
+	if (exportRuins) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.worldgen.RuinsExportTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in export of the outer island buildings as NBT (17 modules x 3 palettes): .\gradlew.bat runClientGameTest -PexportIslands
+def exportIslands = providers.gradleProperty("exportIslands").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("exportIslands", exportIslands)
+	if (exportIslands) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.worldgen.IslandExportTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in contact sheets of every Fallen Seraph attack: .\gradlew.bat runClientGameTest -PattackShots
+def attackShots = providers.gradleProperty("attackShots").isPresent() || providers.gradleProperty("attackVideo").isPresent() // -PattackVideo: one screenshot per tick (20 fps) of the main states
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("attackShots", attackShots)
+	if (attackShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.SeraphAttackShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in rotation-sign probe of the Fallen Seraph: .gradlew.bat runClientGameTest -PsignProbe
+def signProbe = providers.gradleProperty("signProbe").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("signProbe", signProbe)
+	if (signProbe) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.SeraphSignProbeTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in 20 fps frames of the sealed crystal over the altar and its shatter: .gradlew.bat runClientGameTest -PcrystalShots
+def crystalShots = providers.gradleProperty("crystalShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("crystalShots", crystalShots)
+	if (crystalShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.SeraphCrystalShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in screenshots of the Sculk Golem model from all sides, vs an iron golem and in the Echo Shrine: .gradlew.bat runClientGameTest -PsculkGolemShots
+def sculkGolemShots = providers.gradleProperty("sculkGolemShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("sculkGolemShots", sculkGolemShots)
+	if (sculkGolemShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.SculkGolemShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in screenshots of the Echo Shrine from outside and inside: .\gradlew.bat runClientGameTest -PechoShrineShots
+def echoShrineShots = providers.gradleProperty("echoShrineShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("echoShrineShots", echoShrineShots)
+	if (echoShrineShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.EchoShrineShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in Rift Shulker + Rift Scar check: .\gradlew.bat runClientGameTest -PriftShulker
+def riftShulker = providers.gradleProperty("riftShulker").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("riftShulker", riftShulker)
+	if (riftShulker) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.RiftShulkerGameTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in screenshots of the Rift Shulker and the Rift Scar: .\gradlew.bat runClientGameTest -PriftShulkerShots
+def riftShulkerShots = providers.gradleProperty("riftShulkerShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("riftShulkerShots", riftShulkerShots)
+	if (riftShulkerShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.RiftShulkerShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in frames of the boss body motion (idle hover, flight lean in 4 directions, 3 attacks): .\gradlew.bat runClientGameTest -PmotionShots
+def motionShots = providers.gradleProperty("motionShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("motionShots", motionShots)
+	if (motionShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.SeraphMotionShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in Fallen Seraph texture shots (3 phases x several cameras): .\gradlew.bat runClientGameTest -PtexShots
+def texShots = providers.gradleProperty("texShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("texShots", texShots)
+	if (texShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.VaelithTextureShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in 20 fps frames of every Fallen Seraph attack entity (phase 1 and 3, daylight): .\gradlew.bat runClientGameTest -PattackFx
+def attackFx = providers.gradleProperty("attackFx").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("attackFx", attackFx)
+	if (attackFx) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.SeraphAttackFxProbe"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in 20 fps frames of the Ember Lance on the shared effect layer (front and 3/4, day and night): .\gradlew.bat runClientGameTest -PlanceFx
+def lanceFx = providers.gradleProperty("lanceFx").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("lanceFx", lanceFx)
+	if (lanceFx) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.item.EmberLanceFxTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in 20 fps frames of the Black Hole on the shared effect layer: .\gradlew.bat runClientGameTest -PholeFx
+def holeFx = providers.gradleProperty("holeFx").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("holeFx", holeFx)
+	if (holeFx) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.item.BlackHoleFxTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in 20 fps frames of the Seraph Bow (idle, pulling, arrows in flight): .\gradlew.bat runClientGameTest -PbowShots
+def bowShots = providers.gradleProperty("bowShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("bowShots", bowShots)
+	if (bowShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.item.SeraphBowShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in 20 fps frames of single Fallen Seraph clips (reads build/clipvideo.txt): .gradlew.bat runClientGameTest -PclipVideo
+def clipVideo = providers.gradleProperty("clipVideo").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("clipVideo", clipVideo)
+	if (clipVideo) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.SeraphClipVideoTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in boss review frames (reads build/bossreview.txt): .\gradlew.bat runClientGameTest -PbossReview
+def bossReview = providers.gradleProperty("bossReview").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("bossReview", bossReview)
+	if (bossReview) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.SeraphBossReviewTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in feather attack frames (reads C:/Users/strep/boss_feathers_scenarios.txt): .\gradlew.bat runClientGameTest -Pfeathers
+def feathers = providers.gradleProperty("feathers").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("feathers", feathers)
+	if (feathers) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.BossFeathersShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in boss bow attack frames (reads C:\Users\strep\boss_bow_scenarios.txt): .\gradlew.bat runClientGameTest -Pbow
+def bossBow = providers.gradleProperty("bow").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("bossBow", bossBow)
+	if (bossBow) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.BossBowShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in stills of the Fallen Seraph's melee attacks (reads C:/Users/strep/boss_melee_scenarios.txt): .\gradlew.bat runClientGameTest -PbossMelee
+def bossMelee = providers.gradleProperty("bossMelee").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("bossMelee", bossMelee)
+	if (bossMelee) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.BossMeleeFxTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in filmed boss ultimates (reads C:/Users/strep/boss_ultimates_scenarios.txt): .\gradlew.bat runClientGameTest -Pultimates
+def ultimates = providers.gradleProperty("ultimates").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("ultimates", ultimates)
+	if (ultimates) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.BossUltimatesShotTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in loot screenshots of structure containers: .\gradlew.bat runClientGameTest -PlootShots
+def lootShots = providers.gradleProperty("lootShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("lootShots", lootShots)
+	if (lootShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.worldgen.LootShotsGameTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in check + screenshots of the Sky Ruins fixes: .gradlew.bat runClientGameTest -PskyFixShots
+def skyFixShots = providers.gradleProperty("skyFixShots").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("skyFixShots", skyFixShots)
+	if (skyFixShots) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.worldgen.SkyFixShotsGameTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in Crowned Brute + Ruined Throne Hall check: .\gradlew.bat runClientGameTest -PcrownBrute
+def crownBrute = providers.gradleProperty("crownBrute").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("crownBrute", crownBrute)
+	if (crownBrute) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.CrownedBruteGameTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in golden clock scenarios: .\gradlew.bat runClientGameTest -PclockTest
+def clockTestOn = providers.gradleProperty("clockTest").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("clockTest", clockTestOn)
+	if (clockTestOn) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.GoldenClockGameTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in Vaelith balance simulation: .\gradlew.bat runClientGameTest -PbossBalance=matrix,scale,pillar,heal,fight:sword:0.3
+def bossBalanceOn = providers.gradleProperty("bossBalance").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("bossBalance", bossBalanceOn)
+	if (bossBalanceOn) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.SeraphBalanceGameTest"]'
+					: line
+			}
+		}
+	}
+}
+tasks.named("runClientGameTest", JavaExec).configure {
+	if (bossBalanceOn) {
+		systemProperty "bully.balance", providers.gradleProperty("bossBalance").get()
+		systemProperty "bully.nowound", providers.gradleProperty("balNoWound").isPresent().toString()
+		systemProperty "bully.cap", providers.gradleProperty("balCap").getOrElse("20000")
+		systemProperty "bully.tickrate",providers.gradleProperty("balTps").getOrElse("20")
+	}
+}
+
+// Opt-in rewind module scenarios: .\gradlew.bat runClientGameTest -PrewindTest
+def rewindTestOn = providers.gradleProperty("rewindTest").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("rewindTest", rewindTestOn)
+	if (rewindTestOn) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.rewind.RewindGameTest"]'
+					: line
+			}
+		}
+	}
+}
+
+// Opt-in stills of Vaelith's halo, laser, chain and blade attacks: .\gradlew.bat runClientGameTest -Phalo
+def bossHaloFx = providers.gradleProperty("halo").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("bossHaloFx", bossHaloFx)
+	if (bossHaloFx) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.entity.BossHaloFxTest"]'
+					: line
+			}
+		}
 	}
 }

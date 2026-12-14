@@ -1,0 +1,21 @@
+{
+  "parent": "bully:defeat_vaelith",
+  "criteria": {
+    "flawless": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bully:dark_star"
+    },
+    "title": {
+      "translate": "advancements.bully.vaelith_flawless.title"
+    },
+    "description": {
+      "translate": "advancements.bully.vaelith_flawless.description"
+    },
+    "frame": "challenge",
+    "hidden": true
+  }
+}

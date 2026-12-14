@@ -2,11 +2,11 @@
     "replace":  false,
     "values":  [
                    "bully:aetherald_pickaxe",
-                   "bully:auronyx_pickaxe",
-                   "bully:feralyth_pickaxe",
-                   "bully:fluxite_pickaxe",
+                   "bully:aurelith_pickaxe",
+                   "bully:ambrion_pickaxe",
+                   "bully:pulsyth_pickaxe",
                    "bully:mystralite_pickaxe",
-                   "bully:nebulazul_pickaxe",
-                   "bully:voidcrist_pickaxe"
+                   "bully:azurith_pickaxe",
+                   "bully:noctyst_pickaxe"
                ]
 }

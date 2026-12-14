@@ -1,0 +1,9 @@
+{
+    "type":  "minecraft:smithing_transform",
+    "template":  "bully:tool_upgrade_smithing_template",
+    "base":  "#bully:upgrade_targets/noctyst_spear",
+    "addition":  "bully:rift_crystal",
+    "result":  {
+                   "id":  "bully:noctyst_spear"
+               }
+}

@@ -1,0 +1,9 @@
+{
+    "type":  "minecraft:smithing_transform",
+    "addition":  "minecraft:redstone_block",
+    "base":  "#bully:upgrade_targets/pulsyth_sword",
+    "result":  {
+                   "id":  "bully:pulsyth_sword"
+               },
+    "template":  "bully:tool_upgrade_smithing_template"
+}

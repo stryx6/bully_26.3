@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "bully:sky_marble_bricks"
+  },
+  "pattern": [
+    "SSS"
+  ],
+  "result": {
+    "id": "bully:sky_marble_bricks_slab",
+    "count": 6
+  }
+}

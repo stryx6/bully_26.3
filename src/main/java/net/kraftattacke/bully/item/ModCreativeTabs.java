@@ -24,36 +24,36 @@ public final class ModCreativeTabs {
 								ModItems.AETHERALD_CHESTPLATE,
 								ModItems.AETHERALD_LEGGINGS,
 								ModItems.AETHERALD_BOOTS);
-						addTier(output, ModItems.AURONYX, ModTools.AURONYX,
-								ModItems.AURONYX_HELMET,
-								ModItems.AURONYX_CHESTPLATE,
-								ModItems.AURONYX_LEGGINGS,
-								ModItems.AURONYX_BOOTS);
-						addTier(output, ModItems.FERALYTH, ModTools.FERALYTH,
-								ModItems.FERALYTH_HELMET,
-								ModItems.FERALYTH_CHESTPLATE,
-								ModItems.FERALYTH_LEGGINGS,
-								ModItems.FERALYTH_BOOTS);
-						addTier(output, ModItems.FLUXITE, ModTools.FLUXITE,
-								ModItems.FLUXITE_HELMET,
-								ModItems.FLUXITE_CHESTPLATE,
-								ModItems.FLUXITE_LEGGINGS,
-								ModItems.FLUXITE_BOOTS);
+						addTier(output, ModItems.AURELITH, ModTools.AURELITH,
+								ModItems.AURELITH_HELMET,
+								ModItems.AURELITH_CHESTPLATE,
+								ModItems.AURELITH_LEGGINGS,
+								ModItems.AURELITH_BOOTS);
+						addTier(output, ModItems.AMBRION, ModTools.AMBRION,
+								ModItems.AMBRION_HELMET,
+								ModItems.AMBRION_CHESTPLATE,
+								ModItems.AMBRION_LEGGINGS,
+								ModItems.AMBRION_BOOTS);
+						addTier(output, ModItems.PULSYTH, ModTools.PULSYTH,
+								ModItems.PULSYTH_HELMET,
+								ModItems.PULSYTH_CHESTPLATE,
+								ModItems.PULSYTH_LEGGINGS,
+								ModItems.PULSYTH_BOOTS);
 						addTier(output, ModItems.MYSTRALITE, ModTools.MYSTRALITE,
 								ModItems.MYSTRALITE_HELMET,
 								ModItems.MYSTRALITE_CHESTPLATE,
 								ModItems.MYSTRALITE_LEGGINGS,
 								ModItems.MYSTRALITE_BOOTS);
-						addTier(output, ModItems.NEBULAZUL, ModTools.NEBULAZUL,
-								ModItems.NEBULAZUL_HELMET,
-								ModItems.NEBULAZUL_CHESTPLATE,
-								ModItems.NEBULAZUL_LEGGINGS,
-								ModItems.NEBULAZUL_BOOTS);
-						addTier(output, ModItems.VOIDCRIST, ModTools.VOIDCRIST,
-								ModItems.VOIDCRIST_HELMET,
-								ModItems.VOIDCRIST_CHESTPLATE,
-								ModItems.VOIDCRIST_LEGGINGS,
-								ModItems.VOIDCRIST_BOOTS);
+						addTier(output, ModItems.AZURITH, ModTools.AZURITH,
+								ModItems.AZURITH_HELMET,
+								ModItems.AZURITH_CHESTPLATE,
+								ModItems.AZURITH_LEGGINGS,
+								ModItems.AZURITH_BOOTS);
+						addTier(output, ModItems.NOCTYST, ModTools.NOCTYST,
+								ModItems.NOCTYST_HELMET,
+								ModItems.NOCTYST_CHESTPLATE,
+								ModItems.NOCTYST_LEGGINGS,
+								ModItems.NOCTYST_BOOTS);
 						addEnchantBooksAndPotions(parameters, output);
 						output.accept(ModItems.MUSIC_DISC_ATTACK);
 						output.accept(ModItems.MUSIC_DISC_ELDERWOOD);
@@ -63,6 +63,8 @@ public final class ModCreativeTabs {
 						output.accept(ModItems.MUSIC_DISC_SHADOWROOT);
 						output.accept(ModItems.MUSIC_DISC_SILVERROAD);
 						output.accept(ModItems.MUSIC_DISC_UNDERTALE);
+						output.accept(ModItems.MUSIC_DISC_VAELITH);
+						addSkyRuinsBlocks(output);
 					})
 					.build()
 	);
@@ -102,13 +104,100 @@ public final class ModCreativeTabs {
 		}
 	}
 
+	private static void addSkyRuinsBlocks(CreativeModeTab.Output output) {
+		output.accept(ModBlocks.SKY_MARBLE);
+		output.accept(ModBlocks.SKY_MARBLE_BRICKS);
+		output.accept(ModBlocks.GILDED_SKY_MARBLE);
+		output.accept(ModBlocks.GILDED_SKY_MARBLE_BRICKS);
+		output.accept(ModBlocks.GILDED_COLUMN_SHAFT);
+		output.accept(ModBlocks.CRACKED_SKY_MARBLE_BRICKS);
+		output.accept(ModBlocks.MOSSY_SKY_MARBLE_BRICKS);
+		output.accept(ModBlocks.OVERGROWN_SKY_MARBLE_BRICKS);
+		output.accept(ModBlocks.CHISELED_SKY_MARBLE);
+		output.accept(ModBlocks.POLISHED_SKY_MARBLE);
+		output.accept(ModBlocks.COLUMN_SHAFT);
+		output.accept(ModBlocks.COLUMN_BASE);
+		output.accept(ModBlocks.COLUMN_CAPITAL);
+		output.accept(ModBlocks.BROKEN_COLUMN);
+		output.accept(ModBlocks.ARENA_TILE_LIGHT);
+		output.accept(ModBlocks.ARENA_TILE_DARK);
+		output.accept(ModBlocks.ARENA_GOLD_INLAY);
+		output.accept(ModBlocks.ARENA_TURQUOISE_INLAY);
+		output.accept(ModBlocks.ARENA_RUNE_TILE);
+		output.accept(ModBlocks.GOLD_TRIM_BLOCK);
+		output.accept(ModBlocks.TURQUOISE_CRYSTAL_BLOCK);
+		output.accept(ModBlocks.SKY_ROCK);
+		output.accept(ModBlocks.SKY_ROCK_MOSSY);
+		output.accept(ModBlocks.ROOT_ROCK);
+		output.accept(ModBlocks.SKY_MARBLE_STAIRS);
+		output.accept(ModBlocks.SKY_MARBLE_SLAB);
+		output.accept(ModBlocks.SKY_MARBLE_BRICKS_STAIRS);
+		output.accept(ModBlocks.SKY_MARBLE_BRICKS_SLAB);
+		output.accept(ModBlocks.MOSSY_SKY_MARBLE_BRICKS_STAIRS);
+		output.accept(ModBlocks.MOSSY_SKY_MARBLE_BRICKS_SLAB);
+		output.accept(ModBlocks.POLISHED_SKY_MARBLE_STAIRS);
+		output.accept(ModBlocks.POLISHED_SKY_MARBLE_SLAB);
+		output.accept(ModBlocks.GOLD_TRIM_SLAB);
+		output.accept(ModBlocks.SKY_MARBLE_BRICKS_WALL);
+		output.accept(ModBlocks.MOSSY_SKY_MARBLE_BRICKS_WALL);
+		output.accept(ModBlocks.SKY_MARBLE_WALL);
+		output.accept(ModBlocks.POLISHED_SKY_MARBLE_WALL);
+		output.accept(ModBlocks.CRACKED_SKY_MARBLE_BRICKS_STAIRS);
+		output.accept(ModBlocks.CRACKED_SKY_MARBLE_BRICKS_SLAB);
+		output.accept(ModBlocks.CRACKED_SKY_MARBLE_BRICKS_WALL);
+		output.accept(ModBlocks.OVERGROWN_SKY_MARBLE_BRICKS_STAIRS);
+		output.accept(ModBlocks.OVERGROWN_SKY_MARBLE_BRICKS_SLAB);
+		output.accept(ModBlocks.OVERGROWN_SKY_MARBLE_BRICKS_WALL);
+		output.accept(ModBlocks.GILDED_SKY_MARBLE_STAIRS);
+		output.accept(ModBlocks.GILDED_SKY_MARBLE_SLAB);
+		output.accept(ModBlocks.GILDED_SKY_MARBLE_WALL);
+		output.accept(ModBlocks.GILDED_SKY_MARBLE_BRICKS_STAIRS);
+		output.accept(ModBlocks.GILDED_SKY_MARBLE_BRICKS_SLAB);
+		output.accept(ModBlocks.GILDED_SKY_MARBLE_BRICKS_WALL);
+		output.accept(ModBlocks.GOLD_TRIM_STAIRS);
+		output.accept(ModBlocks.GOLD_TRIM_WALL);
+		output.accept(ModBlocks.TURQUOISE_CRYSTAL_BLOCK_STAIRS);
+		output.accept(ModBlocks.TURQUOISE_CRYSTAL_BLOCK_SLAB);
+		output.accept(ModBlocks.SKY_ROCK_STAIRS);
+		output.accept(ModBlocks.SKY_ROCK_SLAB);
+		output.accept(ModBlocks.SKY_ROCK_WALL);
+		output.accept(ModBlocks.SKY_ROCK_MOSSY_STAIRS);
+		output.accept(ModBlocks.SKY_ROCK_MOSSY_SLAB);
+		output.accept(ModBlocks.SKY_ROCK_MOSSY_WALL);
+		output.accept(ModBlocks.ROOT_ROCK_STAIRS);
+		output.accept(ModBlocks.ROOT_ROCK_SLAB);
+		output.accept(ModBlocks.ROOT_ROCK_WALL);
+		output.accept(ModBlocks.ARENA_TILE_LIGHT_STAIRS);
+		output.accept(ModBlocks.ARENA_TILE_LIGHT_SLAB);
+		output.accept(ModBlocks.ARENA_TILE_DARK_STAIRS);
+		output.accept(ModBlocks.ARENA_TILE_DARK_SLAB);
+		output.accept(ModBlocks.GOLD_LANTERN);
+		output.accept(ModBlocks.GOLD_CHAIN);
+		output.accept(ModBlocks.GOLD_TORCH);
+		output.accept(ModBlocks.HANGING_IVY);
+		output.accept(ModBlocks.SKY_FERN);
+		output.accept(ModBlocks.GLOWING_BLOOM);
+	}
+
 	private static void addAntimatterSection(CreativeModeTab.Output output) {
 		output.accept(ModItems.ANTIMATTER);
 		output.accept(ModBlocks.ANTIMATTER_BLOCK);
+		output.accept(ModItems.THORN_HEART);
+		output.accept(ModItems.FANG_AMBER);
+		output.accept(ModItems.CROWN_INGOT);
+		output.accept(ModItems.ECHO_CORE);
+		output.accept(ModItems.RIFT_CRYSTAL);
+		output.accept(ModItems.CROWN_RUNE);
+		output.accept(ModItems.FANG_RUNE);
+		output.accept(ModItems.THORN_RUNE);
+		output.accept(ModItems.ECHO_RUNE);
+		output.accept(ModItems.RIFT_RUNE);
 		output.accept(ModItems.ROSARIUM_CRYSTAL);
 		output.accept(ModBlocks.ROSARIUM_CRYSTAL_BLOCK);
 		output.accept(ModItems.LARGE_STICK);
 		output.accept(ModItems.DARK_STAR);
+		output.accept(ModItems.HALO_SHARD);
+		output.accept(ModItems.SERAPH_BOW);
 		output.accept(ModItems.MAGIC_CRYSTAL);
 		output.accept(ModItems.EMPTY_TRIM_TEMPLATE);
 		output.accept(ModItems.ECHO_ARMOR_TRIM_SMITHING_TEMPLATE);
@@ -117,6 +206,7 @@ public final class ModCreativeTabs {
 		output.accept(ModItems.FANG_ARMOR_TRIM_SMITHING_TEMPLATE);
 		output.accept(ModItems.THORN_ARMOR_TRIM_SMITHING_TEMPLATE);
 		output.accept(ModItems.ANTIMATTER_UPGRADE_SMITHING_TEMPLATE);
+		output.accept(ModItems.ASCENSION_UPGRADE_SMITHING_TEMPLATE);
 		output.accept(ModItems.ARMOR_UPGRADE_SMITHING_TEMPLATE);
 		output.accept(ModItems.TOOL_UPGRADE_SMITHING_TEMPLATE);
 		if (net.kraftattacke.bully.config.BullyConfig.get().features.magicWand) output.accept(ModItems.MAGIC_WAND);

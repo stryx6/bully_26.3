@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "bully:block/gold_trim_block",
+    "top": "bully:block/gold_trim_block",
+    "side": "bully:block/gold_trim_block"
+  }
+}

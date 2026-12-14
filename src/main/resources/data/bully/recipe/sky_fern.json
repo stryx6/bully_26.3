@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:fern",
+    "minecraft:quartz"
+  ],
+  "result": {
+    "id": "bully:sky_fern",
+    "count": 1
+  }
+}

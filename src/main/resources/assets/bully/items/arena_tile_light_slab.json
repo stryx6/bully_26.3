@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "bully:block/arena_tile_light_slab"
+  }
+}

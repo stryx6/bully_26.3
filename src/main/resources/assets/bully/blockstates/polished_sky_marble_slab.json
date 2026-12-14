@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "type=bottom": { "model": "bully:block/polished_sky_marble_slab" },
+    "type=top": { "model": "bully:block/polished_sky_marble_slab_top" },
+    "type=double": { "model": "bully:block/polished_sky_marble" }
+  }
+}

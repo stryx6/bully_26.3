@@ -1,0 +1,15 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "bully:feature",
+      "feature": "scythes"
+    }
+  ],
+  "type": "minecraft:smithing_transform",
+  "addition": "bully:aurelith",
+  "base": "minecraft:mace",
+  "result": {
+    "id": "bully:aurelith_scythe"
+  },
+  "template": "bully:antimatter_upgrade_smithing_template"
+}

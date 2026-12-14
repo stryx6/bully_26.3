@@ -1,0 +1,20 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "bully:feature",
+      "feature": "magic_wand"
+    }
+  ],
+  "type": "minecraft:smithing_transform",
+  "template": "bully:ascension_upgrade_smithing_template",
+  "base": "bully:magic_wand",
+  "addition": "bully:halo_shard",
+  "result": {
+    "id": "bully:magic_wand",
+    "components": {
+      "minecraft:custom_data": {
+        "ascended": true
+      }
+    }
+  }
+}

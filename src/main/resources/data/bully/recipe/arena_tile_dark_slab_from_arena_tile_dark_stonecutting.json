@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bully:arena_tile_dark",
+  "result": {
+    "count": 2,
+    "id": "bully:arena_tile_dark_slab"
+  }
+}

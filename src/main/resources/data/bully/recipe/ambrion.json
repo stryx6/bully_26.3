@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "Y": "minecraft:resin_bricks",
+    "C": "bully:antimatter",
+    "D": "bully:fang_amber"
+  },
+  "pattern": [
+    " D ",
+    "YCY",
+    " Y "
+  ],
+  "result": {
+    "count": 1,
+    "id": "bully:ambrion"
+  }
+}

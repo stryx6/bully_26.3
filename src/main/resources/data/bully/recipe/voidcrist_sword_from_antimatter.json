@@ -1,9 +1,0 @@
-{
-    "type":  "minecraft:smithing_transform",
-    "addition":  "minecraft:amethyst_block",
-    "base":  "#bully:upgrade_targets/voidcrist_sword",
-    "result":  {
-                   "id":  "bully:voidcrist_sword"
-               },
-    "template":  "bully:tool_upgrade_smithing_template"
-}

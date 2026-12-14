@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "bully:arena_tile_light",
+    "minecraft:prismarine_crystals"
+  ],
+  "result": {
+    "id": "bully:arena_turquoise_inlay"
+  }
+}

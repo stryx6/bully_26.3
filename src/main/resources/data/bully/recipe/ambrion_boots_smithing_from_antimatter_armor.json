@@ -1,0 +1,9 @@
+{
+    "type":  "minecraft:smithing_transform",
+    "addition":  "bully:fang_amber",
+    "base":  "#bully:upgrade_targets/ambrion_boots",
+    "result":  {
+                   "id":  "bully:ambrion_boots"
+               },
+    "template":  "bully:armor_upgrade_smithing_template"
+}

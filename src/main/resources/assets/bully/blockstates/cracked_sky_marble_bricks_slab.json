@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bully:block/cracked_sky_marble_bricks_slab"
+    },
+    "type=top": {
+      "model": "bully:block/cracked_sky_marble_bricks_slab_top"
+    },
+    "type=double": {
+      "model": "bully:block/cracked_sky_marble_bricks"
+    }
+  }
+}

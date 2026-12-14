@@ -1,0 +1,9 @@
+{
+    "type":  "minecraft:smithing_transform",
+    "addition":  "bully:ambrion",
+    "base":  "minecraft:netherite_shovel",
+    "result":  {
+                   "id":  "bully:ambrion_shovel"
+               },
+    "template":  "bully:antimatter_upgrade_smithing_template"
+}

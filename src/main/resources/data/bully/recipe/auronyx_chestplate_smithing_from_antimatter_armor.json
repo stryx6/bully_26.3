@@ -1,9 +1,0 @@
-{
-    "type":  "minecraft:smithing_transform",
-    "addition":  "minecraft:gold_block",
-    "base":  "#bully:upgrade_targets/auronyx_chestplate",
-    "result":  {
-                   "id":  "bully:auronyx_chestplate"
-               },
-    "template":  "bully:armor_upgrade_smithing_template"
-}

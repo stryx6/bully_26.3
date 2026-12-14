@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "bully:block/turquoise_crystal_block",
+    "top": "bully:block/turquoise_crystal_block",
+    "side": "bully:block/turquoise_crystal_block"
+  }
+}

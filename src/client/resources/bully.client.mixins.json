@@ -9,9 +9,19 @@
 		"AbstractContainerScreenMixin",
 		"AbstractRecipeBookScreenMixin",
 		"MouseHandlerMixin",
+		"FirstPersonHandsMixin",
+		"HumanoidModelMixin",
+		"MusicManagerMixin",
+		"BossHealthOverlayMixin",
+		"GameRendererShakeMixin",
+		"GameRendererFxMixin",
+		"ModelPartCubesAccessor",
+		"RewindPlayerMixin",
+		"RewindPacketMixin",
 		"ConditionalItemModelPropertiesAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1
 	}
 }
+

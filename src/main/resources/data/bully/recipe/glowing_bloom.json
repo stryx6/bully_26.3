@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glow_berries",
+    "minecraft:lily_of_the_valley"
+  ],
+  "result": {
+    "id": "bully:glowing_bloom",
+    "count": 1
+  }
+}

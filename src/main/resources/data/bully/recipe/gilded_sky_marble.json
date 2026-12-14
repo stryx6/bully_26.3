@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "bully:sky_marble",
+    "N": "minecraft:gold_nugget"
+  },
+  "pattern": [
+    "SSS",
+    "SNS",
+    "SSS"
+  ],
+  "result": {
+    "id": "bully:gilded_sky_marble",
+    "count": 8
+  }
+}

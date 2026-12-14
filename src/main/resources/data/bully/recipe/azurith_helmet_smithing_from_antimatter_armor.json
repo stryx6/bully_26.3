@@ -1,0 +1,9 @@
+{
+    "type":  "minecraft:smithing_transform",
+    "addition":  "bully:echo_core",
+    "base":  "#bully:upgrade_targets/azurith_helmet",
+    "result":  {
+                   "id":  "bully:azurith_helmet"
+               },
+    "template":  "bully:armor_upgrade_smithing_template"
+}

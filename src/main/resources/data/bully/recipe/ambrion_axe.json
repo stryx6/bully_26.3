@@ -1,0 +1,9 @@
+{
+    "type":  "minecraft:smithing_transform",
+    "addition":  "bully:ambrion",
+    "base":  "minecraft:netherite_axe",
+    "result":  {
+                   "id":  "bully:ambrion_axe"
+               },
+    "template":  "bully:antimatter_upgrade_smithing_template"
+}

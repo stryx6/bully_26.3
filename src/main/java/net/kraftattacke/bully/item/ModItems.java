@@ -5,20 +5,20 @@ import java.util.function.Function;
 
 import net.kraftattacke.bully.material.AetheraldToolMaterial;
 import net.kraftattacke.bully.material.AetheraldArmorMaterial;
-import net.kraftattacke.bully.material.FluxiteArmorMaterial;
-import net.kraftattacke.bully.material.FluxiteToolMaterial;
+import net.kraftattacke.bully.material.PulsythArmorMaterial;
+import net.kraftattacke.bully.material.PulsythToolMaterial;
 import net.kraftattacke.bully.material.AntimatterArmorMaterial;
 import net.kraftattacke.bully.material.AntimatterToolMaterial;
-import net.kraftattacke.bully.material.AuronyxArmorMaterial;
-import net.kraftattacke.bully.material.AuronyxToolMaterial;
-import net.kraftattacke.bully.material.FeralythArmorMaterial;
-import net.kraftattacke.bully.material.FeralythToolMaterial;
+import net.kraftattacke.bully.material.AurelithArmorMaterial;
+import net.kraftattacke.bully.material.AurelithToolMaterial;
+import net.kraftattacke.bully.material.AmbrionArmorMaterial;
+import net.kraftattacke.bully.material.AmbrionToolMaterial;
 import net.kraftattacke.bully.material.MystraliteArmorMaterial;
 import net.kraftattacke.bully.material.MystraliteToolMaterial;
-import net.kraftattacke.bully.material.NebulazulArmorMaterial;
-import net.kraftattacke.bully.material.NebulazulToolMaterial;
-import net.kraftattacke.bully.material.VoidcristArmorMaterial;
-import net.kraftattacke.bully.material.VoidcristToolMaterial;
+import net.kraftattacke.bully.material.AzurithArmorMaterial;
+import net.kraftattacke.bully.material.AzurithToolMaterial;
+import net.kraftattacke.bully.material.NoctystArmorMaterial;
+import net.kraftattacke.bully.material.NoctystToolMaterial;
 import net.kraftattacke.bully.Bully;
 import net.kraftattacke.bully.ScytheStats;
 import net.kraftattacke.bully.ScytheStatsConfig;
@@ -93,6 +93,11 @@ public final class ModItems {
 			Identifier.fromNamespaceAndPath(Bully.MOD_ID, "silverroad")
 	);
 
+	private static final ResourceKey<JukeboxSong> VAELITH_JUKEBOX_SONG = ResourceKey.create(
+			Registries.JUKEBOX_SONG,
+			Identifier.fromNamespaceAndPath(Bully.MOD_ID, "vaelith")
+	);
+
 
 	public static final Item ANTIMATTER = register(
 			"antimatter",
@@ -120,22 +125,22 @@ public final class ModItems {
 					.fireResistant()
 	);
 
-	public static final Item AURONYX = register(
-			"auronyx",
+	public static final Item AURELITH = register(
+			"aurelith",
 			Item::new,
 			new Item.Properties()
 					.fireResistant()
 	);
 
-	public static final Item FERALYTH = register(
-			"feralyth",
+	public static final Item AMBRION = register(
+			"ambrion",
 			Item::new,
 			new Item.Properties()
 					.fireResistant()
 	);
 
-	public static final Item FLUXITE = register(
-			"fluxite",
+	public static final Item PULSYTH = register(
+			"pulsyth",
 			Item::new,
 			new Item.Properties()
 					.fireResistant()
@@ -148,19 +153,33 @@ public final class ModItems {
 					.fireResistant()
 	);
 
-	public static final Item NEBULAZUL = register(
-			"nebulazul",
+	public static final Item AZURITH = register(
+			"azurith",
 			Item::new,
 			new Item.Properties()
 					.fireResistant()
 	);
 
-	public static final Item VOIDCRIST = register(
-			"voidcrist",
+	public static final Item NOCTYST = register(
+			"noctyst",
 			Item::new,
 			new Item.Properties()
 					.fireResistant()
 	);
+
+	// Dropped by the five trim mini-elites: one needed per ingot and per antimatter upgrade of its tier.
+	public static final Item THORN_HEART = register("thorn_heart", Item::new, new Item.Properties());
+	public static final Item FANG_AMBER = register("fang_amber", Item::new, new Item.Properties());
+	public static final Item CROWN_INGOT = register("crown_ingot", Item::new, new Item.Properties());
+	public static final Item ECHO_CORE = register("echo_core", Item::new, new Item.Properties());
+	public static final Item RIFT_CRYSTAL = register("rift_crystal", Item::new, new Item.Properties());
+
+	// Wand runes, applied to the Magic Wand in the anvil (see WandRunes).
+	public static final Item CROWN_RUNE = register("crown_rune", Item::new, new Item.Properties().rarity(Rarity.RARE));
+	public static final Item FANG_RUNE = register("fang_rune", Item::new, new Item.Properties().rarity(Rarity.RARE));
+	public static final Item THORN_RUNE = register("thorn_rune", Item::new, new Item.Properties().rarity(Rarity.RARE));
+	public static final Item ECHO_RUNE = register("echo_rune", Item::new, new Item.Properties().rarity(Rarity.RARE));
+	public static final Item RIFT_RUNE = register("rift_rune", Item::new, new Item.Properties().rarity(Rarity.RARE));
 
 	public static final Item LARGE_STICK = register(
 			"large_stick",
@@ -194,6 +213,23 @@ public final class ModItems {
 					.fireResistant())
 	);
 
+	public static final Item HALO_SHARD = register(
+			"halo_shard",
+			Item::new,
+			ExplosionResistantItems.protect(new Item.Properties()
+					.rarity(Rarity.EPIC)
+					.fireResistant())
+	);
+
+	public static final Item SERAPH_BOW = register(
+			"seraph_bow",
+			SeraphBowItem::new,
+			new Item.Properties()
+					.rarity(Rarity.EPIC)
+					.durability(1200)
+					.enchantable(22)
+	);
+
 	public static final Item ANTIMATTER_UPGRADE_SMITHING_TEMPLATE = register(
 			"antimatter_upgrade_smithing_template",
 			props -> new SmithingTemplateItem(
@@ -218,6 +254,20 @@ public final class ModItems {
 					props
 			),
 			new Item.Properties()
+	);
+
+	public static final Item ASCENSION_UPGRADE_SMITHING_TEMPLATE = register(
+			"ascension_upgrade_smithing_template",
+			props -> new SmithingTemplateItem(
+					Component.translatable("item.bully.ascension_upgrade_smithing_template.applies_to"),
+					Component.translatable("item.bully.ascension_upgrade_smithing_template.ingredients"),
+					Component.translatable("item.bully.ascension_upgrade_smithing_template"),
+					Component.translatable("item.bully.ascension_upgrade_smithing_template.base_slot_description"),
+					List.of(Identifier.withDefaultNamespace("container/slot/sword")),
+					List.of(Identifier.withDefaultNamespace("container/slot/ingot")),
+					props
+			),
+			new Item.Properties().rarity(Rarity.EPIC)
 	);
 
 	public static final Item ARMOR_UPGRADE_SMITHING_TEMPLATE = register(
@@ -282,29 +332,29 @@ public final class ModItems {
 					.fireResistant())
 	);
 
-	public static final Item AURONYX_SWORD = register(
-			"auronyx_sword",
+	public static final Item AURELITH_SWORD = register(
+			"aurelith_sword",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.sword(AuronyxToolMaterial.INSTANCE, 4.0F, -2.2F)
+					.sword(AurelithToolMaterial.INSTANCE, 4.0F, -2.2F)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
 
-	public static final Item FERALYTH_SWORD = register(
-			"feralyth_sword",
+	public static final Item AMBRION_SWORD = register(
+			"ambrion_sword",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.sword(FeralythToolMaterial.INSTANCE, 4.0F, -2.2F)
+					.sword(AmbrionToolMaterial.INSTANCE, 4.0F, -2.2F)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
 
-	public static final Item FLUXITE_SWORD = register(
-			"fluxite_sword",
+	public static final Item PULSYTH_SWORD = register(
+			"pulsyth_sword",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.sword(FluxiteToolMaterial.INSTANCE, 4.0F, -2.2F)
+					.sword(PulsythToolMaterial.INSTANCE, 4.0F, -2.2F)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
@@ -318,20 +368,20 @@ public final class ModItems {
 					.fireResistant())
 	);
 
-	public static final Item NEBULAZUL_SWORD = register(
-			"nebulazul_sword",
+	public static final Item AZURITH_SWORD = register(
+			"azurith_sword",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.sword(NebulazulToolMaterial.INSTANCE, 4.0F, -2.2F)
+					.sword(AzurithToolMaterial.INSTANCE, 4.0F, -2.2F)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
 
-	public static final Item VOIDCRIST_SWORD = register(
-			"voidcrist_sword",
+	public static final Item NOCTYST_SWORD = register(
+			"noctyst_sword",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.sword(VoidcristToolMaterial.INSTANCE, 4.0F, -2.2F)
+					.sword(NoctystToolMaterial.INSTANCE, 4.0F, -2.2F)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
@@ -450,20 +500,20 @@ public final class ModItems {
 					.fireResistant())
 	);
 
-	public static final Item FLUXITE_HELMET = register(
-			"fluxite_helmet",
+	public static final Item PULSYTH_HELMET = register(
+			"pulsyth_helmet",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(FluxiteArmorMaterial.INSTANCE, ArmorType.HELMET)
+					.humanoidArmor(PulsythArmorMaterial.INSTANCE, ArmorType.HELMET)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
 
-	public static final Item NEBULAZUL_HELMET = register(
-			"nebulazul_helmet",
+	public static final Item AZURITH_HELMET = register(
+			"azurith_helmet",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(NebulazulArmorMaterial.INSTANCE, ArmorType.HELMET)
+					.humanoidArmor(AzurithArmorMaterial.INSTANCE, ArmorType.HELMET)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
@@ -477,29 +527,29 @@ public final class ModItems {
 					.fireResistant())
 	);
 
-	public static final Item VOIDCRIST_HELMET = register(
-			"voidcrist_helmet",
+	public static final Item NOCTYST_HELMET = register(
+			"noctyst_helmet",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(VoidcristArmorMaterial.INSTANCE, ArmorType.HELMET)
+					.humanoidArmor(NoctystArmorMaterial.INSTANCE, ArmorType.HELMET)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
 
-	public static final Item AURONYX_HELMET = register(
-			"auronyx_helmet",
+	public static final Item AURELITH_HELMET = register(
+			"aurelith_helmet",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(AuronyxArmorMaterial.INSTANCE, ArmorType.HELMET)
+					.humanoidArmor(AurelithArmorMaterial.INSTANCE, ArmorType.HELMET)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
 
-	public static final Item FERALYTH_HELMET = register(
-			"feralyth_helmet",
+	public static final Item AMBRION_HELMET = register(
+			"ambrion_helmet",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(FeralythArmorMaterial.INSTANCE, ArmorType.HELMET)
+					.humanoidArmor(AmbrionArmorMaterial.INSTANCE, ArmorType.HELMET)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
@@ -522,20 +572,20 @@ public final class ModItems {
 					.fireResistant())
 	);
 
-	public static final Item FLUXITE_CHESTPLATE = register(
-			"fluxite_chestplate",
+	public static final Item PULSYTH_CHESTPLATE = register(
+			"pulsyth_chestplate",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(FluxiteArmorMaterial.INSTANCE, ArmorType.CHESTPLATE)
+					.humanoidArmor(PulsythArmorMaterial.INSTANCE, ArmorType.CHESTPLATE)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
 
-	public static final Item NEBULAZUL_CHESTPLATE = register(
-			"nebulazul_chestplate",
+	public static final Item AZURITH_CHESTPLATE = register(
+			"azurith_chestplate",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(NebulazulArmorMaterial.INSTANCE, ArmorType.CHESTPLATE)
+					.humanoidArmor(AzurithArmorMaterial.INSTANCE, ArmorType.CHESTPLATE)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
@@ -549,29 +599,29 @@ public final class ModItems {
 					.fireResistant())
 	);
 
-	public static final Item VOIDCRIST_CHESTPLATE = register(
-			"voidcrist_chestplate",
+	public static final Item NOCTYST_CHESTPLATE = register(
+			"noctyst_chestplate",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(VoidcristArmorMaterial.INSTANCE, ArmorType.CHESTPLATE)
+					.humanoidArmor(NoctystArmorMaterial.INSTANCE, ArmorType.CHESTPLATE)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
 
-	public static final Item AURONYX_CHESTPLATE = register(
-			"auronyx_chestplate",
+	public static final Item AURELITH_CHESTPLATE = register(
+			"aurelith_chestplate",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(AuronyxArmorMaterial.INSTANCE, ArmorType.CHESTPLATE)
+					.humanoidArmor(AurelithArmorMaterial.INSTANCE, ArmorType.CHESTPLATE)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
 
-	public static final Item FERALYTH_CHESTPLATE = register(
-			"feralyth_chestplate",
+	public static final Item AMBRION_CHESTPLATE = register(
+			"ambrion_chestplate",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(FeralythArmorMaterial.INSTANCE, ArmorType.CHESTPLATE)
+					.humanoidArmor(AmbrionArmorMaterial.INSTANCE, ArmorType.CHESTPLATE)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
@@ -594,20 +644,20 @@ public final class ModItems {
 					.fireResistant())
 	);
 
-	public static final Item FLUXITE_LEGGINGS = register(
-			"fluxite_leggings",
+	public static final Item PULSYTH_LEGGINGS = register(
+			"pulsyth_leggings",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(FluxiteArmorMaterial.INSTANCE, ArmorType.LEGGINGS)
+					.humanoidArmor(PulsythArmorMaterial.INSTANCE, ArmorType.LEGGINGS)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
 
-	public static final Item NEBULAZUL_LEGGINGS = register(
-			"nebulazul_leggings",
+	public static final Item AZURITH_LEGGINGS = register(
+			"azurith_leggings",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(NebulazulArmorMaterial.INSTANCE, ArmorType.LEGGINGS)
+					.humanoidArmor(AzurithArmorMaterial.INSTANCE, ArmorType.LEGGINGS)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
@@ -621,27 +671,27 @@ public final class ModItems {
 					.fireResistant())
 	);
 
-	public static final Item VOIDCRIST_LEGGINGS = register(
-			"voidcrist_leggings",
+	public static final Item NOCTYST_LEGGINGS = register(
+			"noctyst_leggings",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(VoidcristArmorMaterial.INSTANCE, ArmorType.LEGGINGS)
+					.humanoidArmor(NoctystArmorMaterial.INSTANCE, ArmorType.LEGGINGS)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
-	public static final Item AURONYX_LEGGINGS = register(
-			"auronyx_leggings",
+	public static final Item AURELITH_LEGGINGS = register(
+			"aurelith_leggings",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(AuronyxArmorMaterial.INSTANCE, ArmorType.LEGGINGS)
+					.humanoidArmor(AurelithArmorMaterial.INSTANCE, ArmorType.LEGGINGS)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
-	public static final Item FERALYTH_LEGGINGS = register(
-			"feralyth_leggings",
+	public static final Item AMBRION_LEGGINGS = register(
+			"ambrion_leggings",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(FeralythArmorMaterial.INSTANCE, ArmorType.LEGGINGS)
+					.humanoidArmor(AmbrionArmorMaterial.INSTANCE, ArmorType.LEGGINGS)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
@@ -664,20 +714,20 @@ public final class ModItems {
 					.fireResistant())
 	);
 
-	public static final Item FLUXITE_BOOTS = register(
-			"fluxite_boots",
+	public static final Item PULSYTH_BOOTS = register(
+			"pulsyth_boots",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(FluxiteArmorMaterial.INSTANCE, ArmorType.BOOTS)
+					.humanoidArmor(PulsythArmorMaterial.INSTANCE, ArmorType.BOOTS)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
 
-	public static final Item NEBULAZUL_BOOTS = register(
-			"nebulazul_boots",
+	public static final Item AZURITH_BOOTS = register(
+			"azurith_boots",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(NebulazulArmorMaterial.INSTANCE, ArmorType.BOOTS)
+					.humanoidArmor(AzurithArmorMaterial.INSTANCE, ArmorType.BOOTS)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
@@ -691,29 +741,29 @@ public final class ModItems {
 					.fireResistant())
 	);
 
-	public static final Item VOIDCRIST_BOOTS = register(
-			"voidcrist_boots",
+	public static final Item NOCTYST_BOOTS = register(
+			"noctyst_boots",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(VoidcristArmorMaterial.INSTANCE, ArmorType.BOOTS)
+					.humanoidArmor(NoctystArmorMaterial.INSTANCE, ArmorType.BOOTS)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
 
-	public static final Item AURONYX_BOOTS = register(
-			"auronyx_boots",
+	public static final Item AURELITH_BOOTS = register(
+			"aurelith_boots",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(AuronyxArmorMaterial.INSTANCE, ArmorType.BOOTS)
+					.humanoidArmor(AurelithArmorMaterial.INSTANCE, ArmorType.BOOTS)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
 
-	public static final Item FERALYTH_BOOTS = register(
-			"feralyth_boots",
+	public static final Item AMBRION_BOOTS = register(
+			"ambrion_boots",
 			Item::new,
 			ExplosionResistantItems.protect(new Item.Properties()
-					.humanoidArmor(FeralythArmorMaterial.INSTANCE, ArmorType.BOOTS)
+					.humanoidArmor(AmbrionArmorMaterial.INSTANCE, ArmorType.BOOTS)
 					.rarity(Rarity.EPIC)
 					.fireResistant())
 	);
@@ -788,6 +838,17 @@ public final class ModItems {
 					.stacksTo(1)
 					.rarity(Rarity.RARE)
 					.jukeboxPlayable(SHADOWROOT_JUKEBOX_SONG)
+	);
+
+	public static final Item MUSIC_DISC_VAELITH = register(
+	"music_disc_vaelith",
+	Item ::new,
+	new Item.Properties()
+	.stacksTo(1)
+	.rarity(Rarity.EPIC)
+			.jukeboxPlayable(VAELITH_JUKEBOX_SONG)
+
+
 	);
 
 	public static final  Item EMPTY_TRIM_TEMPLATE = register(

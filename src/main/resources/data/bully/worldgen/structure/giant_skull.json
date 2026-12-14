@@ -1,0 +1,7 @@
+{
+  "type": "bully:giant_skull",
+  "biomes": "#bully:has_structure/giant_skull",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

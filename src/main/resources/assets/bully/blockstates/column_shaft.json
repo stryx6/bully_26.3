@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "axis=y": { "model": "bully:block/column_shaft" },
+    "axis=x": { "model": "bully:block/column_shaft", "x": 90, "y": 90 },
+    "axis=z": { "model": "bully:block/column_shaft", "x": 90 }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "bully:block/root_rock",
+    "top": "bully:block/root_rock",
+    "side": "bully:block/root_rock"
+  }
+}

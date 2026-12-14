@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bully:root_rock",
+  "result": {
+    "id": "bully:root_rock_wall"
+  }
+}

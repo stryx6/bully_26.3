@@ -1,0 +1,12 @@
+{
+    "replace":  false,
+    "values":  [
+                   "bully:antimatter_chestplate",
+                   "bully:aetherald_chestplate",
+                   "bully:aurelith_chestplate",
+                   "bully:pulsyth_chestplate",
+                   "bully:mystralite_chestplate",
+                   "bully:azurith_chestplate",
+                   "bully:noctyst_chestplate"
+               ]
+}

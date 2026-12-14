@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "Y": "minecraft:amethyst_block",
+    "C": "bully:antimatter",
+    "D": "bully:rift_crystal"
+  },
+  "pattern": [
+    " D ",
+    "YCY",
+    " Y "
+  ],
+  "result": {
+    "count": 1,
+    "id": "bully:noctyst"
+  }
+}

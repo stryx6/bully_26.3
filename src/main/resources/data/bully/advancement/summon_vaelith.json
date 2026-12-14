@@ -1,0 +1,19 @@
+{
+  "parent": "bully:find_celestial_ruins",
+  "criteria": {
+    "summoned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "bully:seraph_altar"
+    },
+    "title": {
+      "translate": "advancements.bully.summon_vaelith.title"
+    },
+    "description": {
+      "translate": "advancements.bully.summon_vaelith.description"
+    }
+  }
+}

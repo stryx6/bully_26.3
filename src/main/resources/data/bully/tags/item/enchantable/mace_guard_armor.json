@@ -3,11 +3,11 @@
   "values": [
     "#bully:enchantable/aetherald_armor",
     "#bully:enchantable/antimatter_armor",
-    "#bully:enchantable/auronyx_armor",
-    "#bully:enchantable/feralyth_armor",
-    "#bully:enchantable/fluxite_armor",
+    "#bully:enchantable/aurelith_armor",
+    "#bully:enchantable/ambrion_armor",
+    "#bully:enchantable/pulsyth_armor",
     "#bully:enchantable/mystralite_armor",
-    "#bully:enchantable/nebulazul_armor",
-    "#bully:enchantable/voidcrist_armor"
+    "#bully:enchantable/azurith_armor",
+    "#bully:enchantable/noctyst_armor"
   ]
 }

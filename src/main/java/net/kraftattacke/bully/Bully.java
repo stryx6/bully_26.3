@@ -27,9 +27,20 @@ public class Bully implements ModInitializer {
 		net.kraftattacke.bully.utilitymenu.UtilityMenus.register();
 		net.kraftattacke.bully.portable.PortableStations.register();
 		ModNetworking.register();
+		net.kraftattacke.bully.entity.SpellFxEntity.register();
+		net.kraftattacke.bully.entity.EmberBoltEntity.register();
+		net.kraftattacke.bully.entity.VaelithEntity.register();
+		net.kraftattacke.bully.entity.ThornedHuskEntity.register();
+		net.kraftattacke.bully.entity.SculkGolemEntity.register();
+		net.kraftattacke.bully.entity.RiftShulkerEntity.register();
+		net.kraftattacke.bully.entity.FangRavagerEntity.register();
+		net.kraftattacke.bully.entity.CrownedBruteEntity.register();
+		net.kraftattacke.bully.entity.SeraphArrow.register();
+		net.kraftattacke.bully.entity.attack.SeraphAttackEntities.register();
 		ModSounds.register();
 		ModParticles.register();
 		ModBlocks.registerModBlocks();
+		net.kraftattacke.bully.block.SeraphAltarBlockEntity.register();
 		ModItems.registerItemGroups();
 		ModItems.register();
 		ModTools.register();
@@ -38,7 +49,19 @@ public class Bully implements ModInitializer {
 		ModVillagers.register();
 		AttackEvents.register();
 		MagicWandLightEvents.register();
+		net.kraftattacke.bully.item.ElementalReactions.register();
+		net.kraftattacke.bully.entity.SeraphLights.register();
 		net.kraftattacke.bully.command.ModCommands.register();
+		net.kraftattacke.bully.item.WandStyles.register();
+		net.kraftattacke.bully.item.WandModes.register();
+		net.kraftattacke.bully.item.SpellZones.register();
+		net.kraftattacke.bully.item.WandRunes.register();
+		net.kraftattacke.bully.worldgen.CelestialRuins.register();
+		net.kraftattacke.bully.worldgen.ThornGrove.register();
+		net.kraftattacke.bully.worldgen.GiantSkull.register();
+		net.kraftattacke.bully.worldgen.RuinedThroneHall.register();
+		net.kraftattacke.bully.worldgen.EchoShrine.register();
+		net.kraftattacke.bully.worldgen.RiftScar.register();
 
 		LOGGER.info("Bully initialized");
 	}

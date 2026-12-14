@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "bully:block/gilded_sky_marble_bricks"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "bully:ascension_upgrade_smithing_template",
+  "base": "minecraft:bow",
+  "addition": "bully:halo_shard",
+  "result": {
+    "id": "bully:seraph_bow"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "bully:block/column_end",
+    "side": "bully:block/gilded_column_shaft"
+  }
+}

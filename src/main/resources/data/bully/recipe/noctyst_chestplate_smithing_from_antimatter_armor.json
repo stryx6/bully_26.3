@@ -1,0 +1,9 @@
+{
+    "type":  "minecraft:smithing_transform",
+    "addition":  "bully:rift_crystal",
+    "base":  "#bully:upgrade_targets/noctyst_chestplate",
+    "result":  {
+                   "id":  "bully:noctyst_chestplate"
+               },
+    "template":  "bully:armor_upgrade_smithing_template"
+}

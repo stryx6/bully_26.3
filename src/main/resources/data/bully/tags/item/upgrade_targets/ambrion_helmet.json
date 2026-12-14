@@ -1,0 +1,12 @@
+{
+    "replace":  false,
+    "values":  [
+                   "bully:antimatter_helmet",
+                   "bully:aetherald_helmet",
+                   "bully:aurelith_helmet",
+                   "bully:pulsyth_helmet",
+                   "bully:mystralite_helmet",
+                   "bully:azurith_helmet",
+                   "bully:noctyst_helmet"
+               ]
+}

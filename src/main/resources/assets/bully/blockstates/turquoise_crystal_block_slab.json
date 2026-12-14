@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "bully:block/turquoise_crystal_block_slab"
+    },
+    "type=top": {
+      "model": "bully:block/turquoise_crystal_block_slab_top"
+    },
+    "type=double": {
+      "model": "bully:block/turquoise_crystal_block"
+    }
+  }
+}

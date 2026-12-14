@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "bully:block/cracked_sky_marble_bricks",
+    "top": "bully:block/cracked_sky_marble_bricks",
+    "side": "bully:block/cracked_sky_marble_bricks"
+  }
+}

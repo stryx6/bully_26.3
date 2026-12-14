@@ -18,7 +18,11 @@
 		"ItemCombinerMenuAccessor",
 		"ServerPlaceRecipeMixin",
 		"ExampleMixin",
-		"VillagerTradeParticlesMixin"
+		"VillagerTradeParticlesMixin",
+		"RewindMoveMixin",
+		"MobFinalizeSpawnMixin",
+		"SculkShriekerMixin",
+		"ShulkerBulletMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

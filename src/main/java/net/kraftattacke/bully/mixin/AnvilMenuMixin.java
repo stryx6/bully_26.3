@@ -1,7 +1,9 @@
 package net.kraftattacke.bully.mixin;
 
 import net.kraftattacke.bully.enchantment.EnchantingContext;
+import net.kraftattacke.bully.item.ModItems;
 import net.kraftattacke.bully.item.SwordCoating;
+import net.kraftattacke.bully.item.WandRunes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -41,6 +43,17 @@ public abstract class AnvilMenuMixin {
 			result.set(SwordCoating.TYPE, new SwordCoating(potion, SwordCoating.hitsFor(potion)));
 			menu.bully$getResultSlots().setItem(0, result);
 			this.cost.set(SwordCoating.ANVIL_COST);
+			this.repairItemCountCost = 1;
+			ci.cancel();
+			return;
+		}
+
+		// Magic Wand + rune: the wand keeps the rune. A rune it already has gives no result.
+		String rune = WandRunes.runeOf(addition);
+		if (rune != null && target.is(ModItems.MAGIC_WAND)) {
+			boolean fresh = !WandRunes.has(target, rune);
+			menu.bully$getResultSlots().setItem(0, fresh ? WandRunes.withRune(target, rune) : ItemStack.EMPTY);
+			this.cost.set(WandRunes.ANVIL_COST);
 			this.repairItemCountCost = 1;
 			ci.cancel();
 			return;

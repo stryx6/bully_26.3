@@ -1,9 +1,0 @@
-{
-    "type":  "minecraft:smithing_transform",
-    "addition":  "minecraft:amethyst_block",
-    "base":  "#bully:upgrade_targets/voidcrist_leggings",
-    "result":  {
-                   "id":  "bully:voidcrist_leggings"
-               },
-    "template":  "bully:armor_upgrade_smithing_template"
-}

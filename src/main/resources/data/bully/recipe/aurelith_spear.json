@@ -1,0 +1,9 @@
+{
+    "type":  "minecraft:smithing_transform",
+    "addition":  "bully:aurelith",
+    "base":  "minecraft:netherite_spear",
+    "result":  {
+                   "id":  "bully:aurelith_spear"
+               },
+    "template":  "bully:antimatter_upgrade_smithing_template"
+}

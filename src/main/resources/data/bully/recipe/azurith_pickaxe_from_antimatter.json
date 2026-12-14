@@ -1,0 +1,9 @@
+{
+    "type":  "minecraft:smithing_transform",
+    "template":  "bully:tool_upgrade_smithing_template",
+    "base":  "#bully:upgrade_targets/azurith_pickaxe",
+    "addition":  "bully:echo_core",
+    "result":  {
+                   "id":  "bully:azurith_pickaxe"
+               }
+}

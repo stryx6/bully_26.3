@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "bully:block/overgrown_sky_marble_bricks"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "type=bottom": { "model": "bully:block/gold_trim_slab" },
+    "type=top": { "model": "bully:block/gold_trim_slab_top" },
+    "type=double": { "model": "bully:block/gold_trim_block" }
+  }
+}

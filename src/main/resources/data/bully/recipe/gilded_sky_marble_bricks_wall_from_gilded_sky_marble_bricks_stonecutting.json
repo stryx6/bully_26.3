@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "bully:gilded_sky_marble_bricks",
+  "result": {
+    "id": "bully:gilded_sky_marble_bricks_wall"
+  }
+}
