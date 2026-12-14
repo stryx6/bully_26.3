@@ -50,7 +50,7 @@ public final class BossSeals {
 	}
 
 	/** A band of runes between two radii; the sign of each slot walks through the 24 Futhark signs in steps of mul. */
-	private static float runes(float x, float y, float r, float angle, float inner, float outer, int count, float scale, int mul, int add) {
+	static float runes(float x, float y, float r, float angle, float inner, float outer, int count, float scale, int mul, int add) {
 		if (r <= inner || r >= outer) {
 			return 0.0F;
 		}
@@ -63,7 +63,7 @@ public final class BossSeals {
 	}
 
 	/** Small dots on a ring at radius at, `count` of them. */
-	private static float beads(float r, float angle, float at, int count, float size) {
+	static float beads(float r, float angle, float at, int count, float size) {
 		float step = (float) (TAU / count);
 		float rel = angle - Math.round(angle / step) * step;
 		return disc((float) Math.hypot(r - at, r * rel), size);
