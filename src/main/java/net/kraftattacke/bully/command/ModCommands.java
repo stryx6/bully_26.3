@@ -33,7 +33,7 @@ public final class ModCommands {
 	private static int playSound(CommandSourceStack source, String name) {
 		net.minecraft.sounds.SoundEvent sound = net.kraftattacke.bully.ModSounds.ALL.get(name);
 		if (sound == null) {
-			source.sendFailure(Component.literal("Unknown sound: " + name));
+			source.sendFailure(Component.translatable("message.bully.unknown_sound", name));
 			return 0;
 		}
 		net.minecraft.world.phys.Vec3 p = source.getPosition();
@@ -55,7 +55,7 @@ public final class ModCommands {
 		}
 		boss.setPos(source.getPosition().add(0, 6, 0));
 		level.addFreshEntity(boss);
-		source.sendSuccess(() -> Component.literal("Fallen Seraph summoned"), true);
+		source.sendSuccess(() -> Component.translatable("message.bully.seraph_summoned"), true);
 		return 1;
 	}
 
@@ -66,10 +66,10 @@ public final class ModCommands {
 			MagicWandItem.applyConfig();
 		} catch (Exception error) {
 			Bully.LOGGER.warn("Failed to reload bully config", error);
-			source.sendFailure(Component.literal("Could not load the config, see the log"));
+			source.sendFailure(Component.translatable("message.bully.config_load_failed"));
 			return 0;
 		}
-		source.sendSuccess(() -> Component.literal("Bully config reloaded"), true);
+		source.sendSuccess(() -> Component.translatable("message.bully.config_reloaded"), true);
 		return 1;
 	}
 }

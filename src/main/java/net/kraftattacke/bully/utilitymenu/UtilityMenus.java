@@ -56,7 +56,7 @@ public final class UtilityMenus {
     public static void open(ServerPlayer player, UtilityMenu.Page page, BlockPos origin) {
         player.openMenu(new ExtendedMenuProvider<BlockPos>() {
             @Override public BlockPos getScreenOpeningData(ServerPlayer player) { return origin; }
-            @Override public Component getDisplayName() { return Component.literal("Bully Menu"); }
+            @Override public Component getDisplayName() { return Component.translatable("gui.utilitymenu.themenugui.label_utility_menu_v4"); }
             @Override public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
                 return new UtilityMenu(id, inventory, origin, page);
             }
