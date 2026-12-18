@@ -39,7 +39,7 @@ final class RingFx {
 			return true;
 		}
 		// the front: a solid gold band so it reads against the sky, light on top, a soft haze trailing behind it
-		d.annulus(Layer.BODY, Cell.RING, c, EAST, NORTH, Math.max(0.0, r - 1.1), r + 0.35, 0.0, Math.PI * 2.0, 24, true, GOLD, 0.9 * fade);
+		d.annulus(Layer.BODY, Cell.SOFT_A, c, EAST, NORTH, Math.max(0.0, r - 1.1), r + 0.35, 0.0, Math.PI * 2.0, 24, true, GOLD, 0.85 * fade);
 		d.annulus(Layer.GLOW, Cell.RING, c.add(0, 0.02, 0), EAST, NORTH, Math.max(0.0, r - 0.6), r + 0.25, 0.0, Math.PI * 2.0, 24, true, WHITE, 1.8 * fade);
 		d.annulus(Layer.GLOW, Cell.HALO, c.add(0, 0.01, 0), EAST, NORTH, Math.max(0.0, r - 3.2), r, 0.0, Math.PI * 2.0, 24, true, ORANGE, 0.55 * fade);
 		int n = Math.max(24, (int) (r * 5.0));

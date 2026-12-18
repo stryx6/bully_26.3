@@ -18,7 +18,7 @@ public class SeraphLaserEntity extends SeraphAttackEntity {
 	private static final double LENGTH_BLOCKS = 28.0, THICKNESS = 1.3;
 	/** Lightbeam Fan (B = 1..3): the same beam from a seal in front of the boss, fixed in place; it fires at BEAM_FROM like the halo laser and sweeps FAN_SWEEP degrees until FAN_END. */
 	private static final int FAN_END = 66;
-	private static final float FAN_SPACING = 40.0F, FAN_SWEEP = 24.0F, FAN_PITCH = 12.0F, FAN_DAMAGE = 14.0F;
+	private static final float FAN_SPACING = 40.0F, FAN_SWEEP = 24.0F, FAN_PITCH = 8.0F, FAN_DAMAGE = 14.0F;
 	private float fanYaw;
 
 	public SeraphLaserEntity(EntityType<? extends SeraphLaserEntity> type, Level level) {
