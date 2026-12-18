@@ -310,17 +310,28 @@ public final class BossUltimateFx {
 		});
 	}
 
-	private static final double STORM_BLADE = 7.0, STORM_HEIGHT = 2.8; // STORM_HEIGHT: the middle of the gate
+	private static final double STORM_HEIGHT = 2.8; // the middle of the gate
+	/** The volley: across the lane (right), up, ticks of delay at the launch, length. The first is the big sword. */
+	private static final double[][] VOLLEY = {{0.0, 0.0, 0, 7.0}, {-1.5, 0.5, 1, 3.5}, {1.5, 0.5, 1, 3.5}, {-0.8, -0.7, 2, 3.0}, {0.8, -0.7, 2, 3.0}, {0.0, 1.1, 3, 3.0}};
 
-	/** The sword of the blade storm: it lies flat at the height of the gate, its point toward the flight direction, and is shot like a spear. */
-	public static void stormBlade(double x, double y, double z, double dirX, double dirZ, float age, double trail, double alpha, boolean fallen) {
+	/**
+	 * The swords of the blade storm: they lie flat in the gate, their points toward the flight direction, and are shot one after the other like
+	 * spears. The entity is the big one, `travelled` is how far it has flown and `speed` blocks per tick; the others start a few ticks later.
+	 */
+	public static void stormBlade(double x, double y, double z, double dirX, double dirZ, float age, double travelled, double speed, double alpha, boolean fallen) {
 		Vec3 dir = new Vec3(dirX, 0.0, dirZ);
-		Vec3 middle = new Vec3(x, y + STORM_HEIGHT + 0.12 * Math.sin(age * 0.4), z);
-		Vec3 tail = middle.subtract(dir.scale(STORM_BLADE * 0.5));
+		Vec3 right = new Vec3(dirZ, 0.0, -dirX);
 		FxScene.addThisFrame(d -> {
-			LightBladeModel.draw(d, middle.add(dir.scale(STORM_BLADE * 0.5)), dir, STORM_BLADE, null, alpha, fallen);
-			// a thin streak of light behind it
-			d.streak(tail.subtract(dir.scale(trail)), tail, 0.3, fallen ? PALE : GOLD, 0.45 * alpha);
+			for (int i = 0; i < VOLLEY.length; i++) {
+				double[] s = VOLLEY[i];
+				double lag = s[2] * speed;
+				double flown = Math.max(0.0, travelled - lag);
+				Vec3 middle = new Vec3(x, y + STORM_HEIGHT + 0.12 * Math.sin(age * 0.4 + i), z).subtract(dir.scale(Math.min(travelled, lag))).add(right.scale(s[0])).add(0, s[1], 0);
+				Vec3 tail = middle.subtract(dir.scale(s[3] * 0.5));
+				LightBladeModel.draw(d, middle.add(dir.scale(s[3] * 0.5)), dir, s[3], null, alpha, fallen);
+				// a thin streak of light behind each
+				d.streak(tail.subtract(dir.scale(Math.min(10.0, flown))), tail, i == 0 ? 0.3 : 0.2, fallen ? PALE : GOLD, (i == 0 ? 0.45 : 0.35) * alpha);
+			}
 			return true;
 		});
 	}

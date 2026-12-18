@@ -144,7 +144,7 @@ final class BladePainters {
 		if (k <= 0.01F) {
 			return;
 		}
-		BossUltimateFx.stormBlade(s.x, s.y, s.z, dir.x, dir.z, s.age, Math.min(10.0, s.length * f), k, LightBladeModel.isFallen(s.color));
+		BossUltimateFx.stormBlade(s.x, s.y, s.z, dir.x, dir.z, s.age, s.length * f, s.length / fly, k, LightBladeModel.isFallen(s.color));
 	}
 
 	/** A strip along the lane that fades in over its first and out over its last few blocks, so it has no hard ends. */
