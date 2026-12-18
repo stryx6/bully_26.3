@@ -33,7 +33,7 @@ public final class ModVillagers {
 				BuiltInRegistries.VILLAGER_PROFESSION,
 				DISCOGRAPHER_PROFESSION,
 				new VillagerProfession(
-						Component.literal("Discographer"),
+						Component.translatable("entity.bully.villager.discographer"),
 						holder -> holder.is(DISCOGRAPHER_POI),
 						holder -> holder.is(DISCOGRAPHER_POI),
 						ImmutableSet.of(),

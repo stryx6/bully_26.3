@@ -130,7 +130,7 @@ public class BullyClient implements ClientModInitializer {
 				double total = Double.parseDouble(number.group().replace(',', '.')) + bonus;
 				lines.set(i, Component.literal(text.substring(0, number.start()) + format(total) + text.substring(number.end()))
 						.withColor(DAMAGE_YELLOW)
-						.append(Component.literal(" (for more details press Shift)").withColor(0x888888).withStyle(ChatFormatting.ITALIC)));
+						.append(Component.literal(" ").append(Component.translatable("tooltip.bully.shift_details")).withColor(0x888888).withStyle(ChatFormatting.ITALIC)));
 			}
 			return;
 		}
