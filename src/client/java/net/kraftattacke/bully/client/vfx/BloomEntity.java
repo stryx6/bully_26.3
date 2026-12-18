@@ -85,6 +85,14 @@ final class BloomEntity {
 			double run = BloomDraw.easeOut(t / 10.0);
 			d.annulus(Layer.GLOW, Cell.HALO, fx.pos().add(0.0, 0.04, 0.0), EAST, NORTH, Math.max(0.0, 0.9 * run - 0.4), 0.9 * run + 0.05, 0.0, Math.PI * 2.0, 96, true, FxPalette.BLOOM_SPRING, 3.0 * (1.0 - t / 10.0));
 		}
+		// two soft rings of light climb the body, the second a few ticks behind the first
+		for (int k = 0; k < 2; k++) {
+			double climb = (t - 3.0 * k) / 14.0;
+			if (climb > 0.0 && climb < 1.0) {
+				Vec3 at = fx.pos().add(0.0, fx.height() * 1.05 * BloomDraw.easeOut(climb), 0.0);
+				d.annulus(Layer.GLOW, Cell.HALO, at, EAST, NORTH, 0.38, 0.62, 0.0, Math.PI * 2.0, 64, true, k == 0 ? FxPalette.BLOOM_GOLD : FxPalette.BLOOM_SPRING, 2.4 * Math.sin(Math.PI * climb));
+			}
+		}
 		for (int i = 0; i < 18; i++) {
 			int seed = fx.seed() * 31 + i;
 			double age = t - 8.0 * BloomDraw.rnd(seed, 1);

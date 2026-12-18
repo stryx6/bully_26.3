@@ -19,6 +19,10 @@ final class BloomField implements FxScene.Effect {
 	private static final double PULSE_TICKS = 16.0;
 	private static final double PETAL_TICKS = 34.0;
 
+	private static final int VINES = 8;
+	private static final int BEADS = 60;
+	private static final int VINE = 0x39C25A;
+
 	private final Vec3 centre;
 	private final double radius;
 	private final double zoneTicks;
@@ -56,6 +60,9 @@ final class BloomField implements FxScene.Effect {
 		if (t < 12.0) {
 			d.glow(centre.add(0.0, 0.5, 0.0), radius * 0.6, FxPalette.BLOOM_HALO, 1.6 * (1.0 - t / 12.0));
 		}
+		landing(d, floor, t);
+		vines(d, floor, t, fade);
+		bigBlossom(d, floor, t, unwrite);
 		for (int i = 0; i < flowers; i++) {
 			double a = BloomDraw.rnd(i, 1) * Math.PI * 2.0;
 			double r = radius * 0.9 * Math.sqrt(BloomDraw.rnd(i, 2));
@@ -73,6 +80,83 @@ final class BloomField implements FxScene.Effect {
 			}
 		}
 		return true;
+	}
+
+	/** The seed lands: a ring of light runs out, a column of it rises and low petals are thrown out over the ground. */
+	private void landing(FxDraw d, Vec3 floor, double t) {
+		if (t > 16.0) {
+			return;
+		}
+		double run = BloomDraw.easeOut(t / 10.0);
+		double alpha = 1.0 - t / 16.0;
+		d.annulus(Layer.GLOW, Cell.HALO, floor.add(0.0, 0.02, 0.0), EAST, NORTH, Math.max(0.0, radius * 0.5 * run - 0.5), radius * 0.5 * run + 0.05, 0.0, Math.PI * 2.0, 96, true, FxPalette.BLOOM_GOLD, 3.0 * alpha);
+		d.streak(floor, floor.add(0.0, 3.2 * BloomDraw.easeOut(t / 6.0), 0.0), 0.35 * alpha, FxPalette.BLOOM_PALE, 1.1 * alpha);
+		for (int i = 0; i < 26; i++) {
+			double a = BloomDraw.rnd(i, 11) * Math.PI * 2.0;
+			double reach = (0.8 + 2.2 * BloomDraw.rnd(i, 12)) * BloomDraw.easeOut(t / 14.0);
+			double height = 0.25 + 0.9 * BloomDraw.rnd(i, 13) * Math.sin(Math.PI * Math.min(1.0, t / 16.0));
+			Vec3 p = floor.add(Math.cos(a) * reach, height, Math.sin(a) * reach);
+			BloomDraw.flutter(d, p, 0.13, t * 0.5 + i, i % 3 == 0 ? FxPalette.BLOOM_GOLD : FxPalette.BLOOM_WHITE, 3.0 * alpha);
+		}
+	}
+
+	/** The middle of the circle: a stem pushes up, the bud on it opens in stages, breathes at every heal and closes when the zone ends. */
+	private void bigBlossom(FxDraw d, Vec3 floor, double t, double unwrite) {
+		double size = Math.max(0.9, Math.min(1.5, radius * 0.3));
+		double rise = BloomDraw.easeOut(t / 8.0);
+		double height = size * 1.1 * rise * (1.0 - unwrite);
+		double open = BloomDraw.clamp((t - 7.0) / 24.0) * (1.0 - BloomDraw.clamp(unwrite * 1.6));
+		double breath = 0.0;
+		for (int j = 0; pulseAt(j) <= zoneTicks; j++) {
+			double since = t - pulseAt(j);
+			if (since >= 0.0 && since < 8.0) {
+				breath = Math.max(breath, Math.sin(Math.PI * since / 8.0));
+			}
+		}
+		for (int i = 0; i <= 12; i++) {
+			double u = i / 12.0;
+			BloomDraw.bead(d, floor.add(Math.sin(u * 3.0) * 0.05, height * u, 0.0), 0.1 * (1.0 - 0.3 * u) * Math.min(1.0, rise * 3.0), 0x2EA84F);
+		}
+		double scale = 1.0 - unwrite * unwrite;
+		Vec3 top = floor.add(0.0, height, 0.0);
+		BloomBlossom.draw(d, top, new Vec3(0.0, 1.0, 0.0), size * (0.35 + 0.65 * rise) * scale * (1.0 + 0.06 * breath), open, t * 0.01);
+		if (breath > 0.0) {
+			d.glow(top.add(0.0, size * 0.4, 0.0), size * 1.6, FxPalette.BLOOM_GOLD, 0.8 * breath);
+		}
+	}
+
+	/** Eight vines run out over the ground from the middle, leafing as they go, and open a small flower where each one ends. */
+	private void vines(FxDraw d, Vec3 floor, double t, double fade) {
+		for (int k = 0; k < VINES; k++) {
+			double grown = BloomDraw.easeOut((t - 2.0 - k * 0.6) / 15.0);
+			if (grown <= 0.0) {
+				continue;
+			}
+			double start = k * Math.PI * 2.0 / VINES;
+			Vec3 last = null;
+			for (int i = 0; i <= BEADS; i++) {
+				double u = (double) i / BEADS;
+				if (u > grown) {
+					break;
+				}
+				double a = start + u * 1.2 + 0.25 * Math.sin(u * 7.0 + k);
+				double r = radius * (0.12 + 0.78 * u);
+				Vec3 p = floor.add(Math.cos(a) * r, 0.04 + 0.05 * Math.sin(u * 9.0 + k), Math.sin(a) * r);
+				BloomDraw.bead(d, p, 0.085 * (1.0 - 0.45 * u) * fade, VINE);
+				if (i % 4 == 0) {
+					d.glow(p, 0.35, FxPalette.BLOOM_HALO, 0.5 * fade);
+				}
+				if (i % 8 == 5) {
+					double side = (i / 8) % 2 == 0 ? 1.0 : -1.0;
+					Vec3 out = new Vec3(-Math.sin(a + 1.2), 0.25, Math.cos(a + 1.2)).scale(side);
+					BloomDraw.leaf(d, p, p.add(out.scale(0.45 * fade)), 0.13 * fade, FxPalette.BLOOM_LEAF);
+				}
+				last = p;
+			}
+			if (last != null && grown >= 1.0) {
+				BloomDraw.flower(d, last, 0.38, BloomDraw.easeOut((t - 20.0 - k * 0.8) / 8.0) * fade, k * 1.3, 2.0);
+			}
+		}
 	}
 
 	/** One heal of the zone: a soft band runs out over the ground and petals rise from the whole circle. */
