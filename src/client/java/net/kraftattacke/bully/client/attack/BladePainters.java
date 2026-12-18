@@ -130,32 +130,31 @@ final class BladePainters {
 		if (lane > 0.01F) {
 			float pulse = 0.65F + 0.35F * Mth.sin(s.age * (0.5F + 0.6F * Mth.clamp(s.age / warn, 0, 1)));
 			Vector3f hw = new Vector3f(side).mul(2.0F), y = new Vector3f(0, 0.06F, 0);
-			draw(c, pose, body(BEAM), (p, v) -> quad(v, p, new Vector3f(start).sub(hw).add(y), new Vector3f(end).sub(hw).add(y), new Vector3f(end).add(hw).add(y),
-					new Vector3f(start).add(hw).add(y), 0, 0, s.length / 4, 1, argb(0.32F * lane, s.color)));
-			Vector3f thin = new Vector3f(side).mul(0.12F);
+			draw(c, pose, body(BEAM), (p, v) -> laneStrip(v, p, start, end, y, hw, s.length, 0, 0.14F * lane, s.color));
+			Vector3f thin = new Vector3f(side).mul(0.07F);
 			draw(c, pose, glow(BEAM), (p, v) -> {
 				for (float o : new float[] {-1.95F, 1.95F}) {
 					Vector3f off = new Vector3f(side).mul(o).add(0, 0.07F, 0);
-					quad(v, p, new Vector3f(start).add(off).sub(thin), new Vector3f(end).add(off).sub(thin), new Vector3f(end).add(off).add(thin),
-							new Vector3f(start).add(off).add(thin), -s.age * 0.3F, 0, s.length / 4 - s.age * 0.3F, 1, argb(0.7F * lane * pulse, tint));
+					laneStrip(v, p, start, end, off, thin, s.length, -s.age * 0.3F, 0.5F * lane * pulse, tint);
 				}
 			});
 		}
-		// the blade: grows in the last 4 warning ticks at the lane start, sweeps, fades over the last 2 ticks
-		float k = smooth((s.age - warn + 4.0F) / 4.0F) * s.tailFade(8.0F); // tail: stops at the lane end, fades 8 ticks
+		// the blade: hangs flat in the gate for the last 10 warning ticks, then is shot along the lane point first and fades over the last 2 ticks
+		float k = smooth((s.age - warn + 10.0F) / 5.0F) * s.tailFade(8.0F); // tail: stops at the lane end, fades 8 ticks
 		if (k <= 0.01F) {
 			return;
 		}
-		float h = 6.0F * (0.5F + 0.5F * k);
-		Vector3f base = new Vector3f(0, -1.0F, 0);
-		BossUltimateFx.stormBlade(s.x, s.y - 1.0, s.z, h, k, LightBladeModel.isFallen(s.color));
-		Vector3f back = new Vector3f(dir).mul(-Math.min(10.0F, s.length * f));
-		if (f > 0) { // motion smear behind it
-			draw(c, pose, glow(BEAM), (p, v) -> {
-				Vector3f up = new Vector3f(0, h * 0.5F, 0);
-				quad(v, p, new Vector3f(base), new Vector3f(base).add(back), new Vector3f(base).add(back).add(up).add(up), new Vector3f(base).add(up).add(up), 0, 1, 1, 0,
-						argb(0.5F * k, tint), argb(0, tint), argb(0, tint), argb(0.5F * k, tint));
-			});
+		BossUltimateFx.stormBlade(s.x, s.y, s.z, dir.x, dir.z, s.age, Math.min(10.0, s.length * f), k, LightBladeModel.isFallen(s.color));
+	}
+
+	/** A strip along the lane that fades in over its first and out over its last few blocks, so it has no hard ends. */
+	private static void laneStrip(VertexConsumer v, PoseStack.Pose p, Vector3f start, Vector3f end, Vector3f off, Vector3f hw, float length, float scroll, float alpha, int rgb) {
+		float fade = Math.min(6.0F, length / 3.0F) / length;
+		float[] t = {0.0F, fade, 1.0F - fade, 1.0F}, a = {0.0F, alpha, alpha, 0.0F};
+		for (int i = 0; i < 3; i++) {
+			Vector3f p0 = new Vector3f(start).lerp(end, t[i]).add(off), p1 = new Vector3f(start).lerp(end, t[i + 1]).add(off);
+			quad(v, p, new Vector3f(p0).sub(hw), new Vector3f(p1).sub(hw), new Vector3f(p1).add(hw), new Vector3f(p0).add(hw),
+					t[i] * length / 4 + scroll, 0, t[i + 1] * length / 4 + scroll, 1, argb(a[i], rgb), argb(a[i + 1], rgb), argb(a[i + 1], rgb), argb(a[i], rgb));
 		}
 	}
 }

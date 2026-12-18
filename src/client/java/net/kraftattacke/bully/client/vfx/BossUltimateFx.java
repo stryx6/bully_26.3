@@ -310,11 +310,17 @@ public final class BossUltimateFx {
 		});
 	}
 
-	/** The giant blade that sweeps the lane: the light sword standing upright. */
-	public static void stormBlade(double x, double y, double z, double height, double alpha, boolean fallen) {
-		Vec3 base = new Vec3(x, y, z);
+	private static final double STORM_BLADE = 7.0, STORM_HEIGHT = 2.8; // STORM_HEIGHT: the middle of the gate
+
+	/** The sword of the blade storm: it lies flat at the height of the gate, its point toward the flight direction, and is shot like a spear. */
+	public static void stormBlade(double x, double y, double z, double dirX, double dirZ, float age, double trail, double alpha, boolean fallen) {
+		Vec3 dir = new Vec3(dirX, 0.0, dirZ);
+		Vec3 middle = new Vec3(x, y + STORM_HEIGHT + 0.12 * Math.sin(age * 0.4), z);
+		Vec3 tail = middle.subtract(dir.scale(STORM_BLADE * 0.5));
 		FxScene.addThisFrame(d -> {
-			LightBladeModel.draw(d, base.add(0, height, 0), UP, height, null, alpha, fallen);
+			LightBladeModel.draw(d, middle.add(dir.scale(STORM_BLADE * 0.5)), dir, STORM_BLADE, null, alpha, fallen);
+			// a thin streak of light behind it
+			d.streak(tail.subtract(dir.scale(trail)), tail, 0.3, fallen ? PALE : GOLD, 0.45 * alpha);
 			return true;
 		});
 	}
