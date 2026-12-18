@@ -148,7 +148,7 @@ final class BladePainters {
 		}
 		float h = 6.0F * (0.5F + 0.5F * k);
 		Vector3f base = new Vector3f(0, -1.0F, 0);
-		BossUltimateFx.stormBlade(s.x, s.y - 1.0, s.z, dir.x, dir.z, h, k, LightBladeModel.isFallen(s.color));
+		BossUltimateFx.stormBlade(s.x, s.y - 1.0, s.z, h, k, LightBladeModel.isFallen(s.color));
 		Vector3f back = new Vector3f(dir).mul(-Math.min(10.0F, s.length * f));
 		if (f > 0) { // motion smear behind it
 			draw(c, pose, glow(BEAM), (p, v) -> {

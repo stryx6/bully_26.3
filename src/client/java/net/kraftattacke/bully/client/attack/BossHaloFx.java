@@ -398,7 +398,7 @@ final class BossHaloFx {
 			Vec3 tipPos = base.add(0, height * rise, 0).add(tangent.scale(0.5 * rise));
 			Vec3 behind = new Vec3(c.x + Math.cos(a - 0.5) * r, feet + height * 0.5 * rise, c.z + Math.sin(a - 0.5) * r);
 			d.streak(behind, base.add(0, height * 0.5 * rise, 0), 0.12, YELLOW, 0.9 * k);
-			lightBlade(d, base.subtract(0, 0.1, 0), tipPos, tangent, k, n.fallen);
+			lightBlade(d, base.subtract(0, 0.1, 0), tipPos, k, n.fallen);
 			d.glow(base.add(0, 0.2, 0), 0.9, ORANGE, 0.6 * k);
 			d.star(tipPos, 0.35, n.age * 0.3 + i, WHITE, 0.7 * k * rise);
 		}
@@ -409,13 +409,13 @@ final class BossHaloFx {
 		return true;
 	}
 
-	/** One light sword from its pommel to its tip, the guard across `span`, fatter than life so it reads from across the arena. */
-	private static void lightBlade(FxDraw d, Vec3 pommel, Vec3 tip, Vec3 span, double alpha, boolean fallen) {
+	/** One light sword from its pommel to its tip. */
+	private static void lightBlade(FxDraw d, Vec3 pommel, Vec3 tip, double alpha, boolean fallen) {
 		Vec3 axis = tip.subtract(pommel);
 		if (axis.length() < 0.2) {
 			return;
 		}
-		LightBladeModel.draw(d, tip, axis.normalize(), span, axis.length(), 1.6, null, alpha, fallen);
+		LightBladeModel.draw(d, tip, axis.normalize(), axis.length(), null, alpha, fallen);
 	}
 
 	// ------------------------------------------------------------------ wing clip cage
@@ -433,7 +433,7 @@ final class BossHaloFx {
 			return true;
 		}
 		int slots = n.a > 0 ? n.a : 10;
-		double r = n.radius, height = 2.6;
+		double r = n.radius, height = 4.5;
 		Vec3 c = n.pos;
 		double ground = groundY(c.add(0, 0.5, 0));
 		double armed = FxDraw.smooth((n.age - (CAGE_ARMED - 2.0)) / 4.0);
@@ -456,7 +456,7 @@ final class BossHaloFx {
 			if (armed < 0.99) { // harmless until it closes: a pale pillar says so
 				d.ribbon(Layer.GLOW, Cell.CORE, base, base.add(0, 4.0, 0), 0.06, 0.03, 5.0, 0.0, PALE, 0.5 * k * (1.0 - armed) * (0.7 + 0.3 * Math.sin(n.age * 0.8 + i)), PALE, 0.0);
 			}
-			lightBlade(d, base.subtract(0, 0.1, 0), tipPos, new Vec3(-radial.z, 0, radial.x), alpha, n.fallen);
+			lightBlade(d, base.subtract(0, 0.1, 0), tipPos, alpha, n.fallen);
 			d.glow(base.add(0, 0.2, 0), 1.0, armed > 0.5 ? RED : PALE, 0.7 * k);
 		}
 		// the way out: a white pillar and a glint on the ground in the gap

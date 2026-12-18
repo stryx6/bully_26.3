@@ -35,7 +35,7 @@ public final class BossUltimateFx {
 
 	// Judgment entity timing (SeraphJudgmentEntity): sword falls 35..45, stands to 105, then dissolves
 	private static final float J_FALL_START = 35, J_FALL = 45, J_FADE = 105, J_SLIDE_START = 18;
-	private static final double J_SKY = 34.0, J_SWORD = 16.0, J_GUARD_SHARE = 0.7; // J_GUARD_SHARE: how far from the tip the guard sits, as a share of the sword
+	private static final double J_SKY = 34.0, J_SWORD = 16.0, J_GUARD_SHARE = 0.9; // J_GUARD_SHARE: how far from the tip the guard sits, as a share of the sword
 
 	/** Ages at which one-shot payoffs already fired, so a painter that runs every frame fires each once. */
 	private static final Map<Long, Float> LAST_AGE = new HashMap<>();
@@ -149,9 +149,7 @@ public final class BossUltimateFx {
 			tip = (hangTip + 2.0) * (1.0 - f * f) - 2.0;
 		}
 		Vec3 tipAt = ground.add(0, tip, 0), sky = ground.add(0, J_SKY, 0);
-		// the guard is turned a little off the camera line so it shows its full span
-		Vec3 span = facing(d, tipAt);
-		LightBladeModel.draw(d, tipAt, new Vec3(0.0, -1.0, 0.0), span, J_SWORD, 1.8, sky, k, fallen);
+		LightBladeModel.draw(d, tipAt, new Vec3(0.0, -1.0, 0.0), J_SWORD, sky, k, fallen);
 		d.glow(tipAt.add(0, 1.5, 0), 5.0, PALE, 1.1 * k);
 		if (tip + J_SWORD <= J_SKY) { // the pommel has come through the circle
 			d.star(ground.add(0, tip + J_SWORD, 0), 1.6, age * 0.05, PALE, 0.9 * k);
@@ -312,13 +310,11 @@ public final class BossUltimateFx {
 		});
 	}
 
-	/** The giant blade that sweeps the lane: the light sword standing upright, its guard turned a little off the flight line so it reads from the front and from the side. */
-	public static void stormBlade(double x, double y, double z, double dirX, double dirZ, double height, double alpha, boolean fallen) {
+	/** The giant blade that sweeps the lane: the light sword standing upright. */
+	public static void stormBlade(double x, double y, double z, double height, double alpha, boolean fallen) {
 		Vec3 base = new Vec3(x, y, z);
-		double turn = Math.toRadians(40.0);
-		Vec3 span = new Vec3(dirX * Math.cos(turn) - dirZ * Math.sin(turn), 0.0, dirX * Math.sin(turn) + dirZ * Math.cos(turn));
 		FxScene.addThisFrame(d -> {
-			LightBladeModel.draw(d, base.add(0, height, 0), UP, span, height, 2.6, null, alpha, fallen);
+			LightBladeModel.draw(d, base.add(0, height, 0), UP, height, null, alpha, fallen);
 			return true;
 		});
 	}
