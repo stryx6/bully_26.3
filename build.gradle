@@ -609,6 +609,21 @@ tasks.named("processGametestResources", ProcessResources).configure {
 	}
 }
 
+// Opt-in 20 fps frames of Life Bloom on the shared effect layer: .\gradlew.bat runClientGameTest -PbloomFx
+def bloomFx = providers.gradleProperty("bloomFx").isPresent()
+tasks.named("processGametestResources", ProcessResources).configure {
+	inputs.property("bloomFx", bloomFx)
+	if (bloomFx) {
+		filesMatching("fabric.mod.json") {
+			filter { String line ->
+				line.contains('"fabric-client-gametest":')
+					? '    "fabric-client-gametest": ["net.kraftattacke.bully.item.LifeBloomFxTest"]'
+					: line
+			}
+		}
+	}
+}
+
 // Opt-in 20 fps frames of the Seraph Bow (idle, pulling, arrows in flight): .\gradlew.bat runClientGameTest -PbowShots
 def bowShots = providers.gradleProperty("bowShots").isPresent()
 tasks.named("processGametestResources", ProcessResources).configure {

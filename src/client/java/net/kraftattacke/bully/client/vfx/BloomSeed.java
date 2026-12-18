@@ -5,8 +5,8 @@ import java.util.function.Supplier;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The seed Life Bloom throws: a glowing bud on a high arc from the wand to the spot where the bloom opens, three leaves turning round it
- * and a trail of petals. It lands after exactly the ticks the server waits before it heals.
+ * The seed Life Bloom throws: a solid bud on a high arc from the wand to the spot where the bloom opens, turning along its flight in a
+ * trail of light and petals. It lands after exactly the ticks the server waits before it heals.
  */
 final class BloomSeed implements FxScene.Effect {
 	private static final int TRAIL = 14;
@@ -60,18 +60,10 @@ final class BloomSeed implements FxScene.Effect {
 				BloomDraw.flutter(d, p.add(drift), 0.07, d.time * 0.4 + i, i % 4 == 0 ? FxPalette.BLOOM_GOLD : FxPalette.BLOOM_WHITE, 1.6 * fade);
 			}
 		}
-		// three leaves turn round the bud, the bud itself is a warm white core in green light
-		Vec3 side = dir.cross(new Vec3(0.0, 1.0, 0.0));
-		side = side.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : side.normalize();
-		Vec3 other = dir.cross(side);
-		for (int i = 0; i < 3; i++) {
-			double a = d.time * 0.45 + i * Math.PI * 2.0 / 3.0;
-			Vec3 out = side.scale(Math.cos(a)).add(other.scale(Math.sin(a)));
-			Vec3 base = head.add(out.scale(0.08)).subtract(dir.scale(0.12));
-			BloomDraw.blade(d, base, base.add(out.scale(0.3)).subtract(dir.scale(0.12)), 0.075, FxPalette.BLOOM_LEAF, 2.4);
-		}
-		d.glow(head, 0.9, FxPalette.BLOOM_HALO, 1.5);
-		d.star(head, 0.32, d.time * 0.2, FxPalette.BLOOM_WHITE, 1.2);
+		// the bud grows out of the wand tip, points along the flight and loosens its sepals as it nears the ground
+		double grow = BloomDraw.easeOut(t / 4.0);
+		BloomBlossom.draw(d, head, dir, 0.3 * grow, 0.04 + 0.22 * s * s, d.time * 0.35);
+		d.glow(head, 0.8, FxPalette.BLOOM_HALO, 1.0);
 		return true;
 	}
 }
