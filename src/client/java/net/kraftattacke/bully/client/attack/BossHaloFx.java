@@ -151,7 +151,7 @@ final class BossHaloFx {
 		e1 = e1.lengthSqr() < 1.0E-4 ? EAST : e1.normalize();
 		Vec3 e2 = dir.cross(e1);
 		Vec3 muzzle = from.add(dir.scale(1.5));
-		HALO_SEAL.draw(d, muzzle, e1, e2, 1.7, n.age, out, 1.0, false);
+		HALO_SEAL.draw(d, muzzle, e1, e2, n.b > 0 ? 1.0 : 1.7, n.age, out, 1.0, false);
 
 		if (n.age < LASER_FIRE + 1.5) {
 			aim(d, n, from, dir, end, hit, normal);
@@ -177,7 +177,7 @@ final class BossHaloFx {
 		length(d, n, from, dir, end, k);
 		if (hit != null) {
 			impact(d, n, end, normal, k, t);
-			if (first(LASER_SCORCHED, n.id)) {
+			if (n.b > 0 ? fanSlot(n) : first(LASER_SCORCHED, n.id)) { // a sweeping fan beam burns a new mark every few ticks
 				FxScene.add(new Scorch(end, normal, FxScene.now()));
 			}
 		}
@@ -186,6 +186,18 @@ final class BossHaloFx {
 			FxPost.light((float) (k * 1.2 * (1.0 - 0.5 * d.daylight)), (float) (k * 0.7 * (1.0 - 0.5 * d.daylight)), at[0], at[1]);
 		}
 		return true;
+	}
+
+	private static final java.util.Map<Integer, Integer> FAN_SLOT = new java.util.HashMap<>();
+
+	/** True once per 6 ticks of a fan beam's life. */
+	private static boolean fanSlot(Snap n) {
+		if (FAN_SLOT.size() > 64) {
+			FAN_SLOT.clear();
+		}
+		int slot = (int) (n.age / 6.0);
+		Integer last = FAN_SLOT.put(n.id, slot);
+		return last == null || last.intValue() != slot;
 	}
 
 	/** Thin flickering aim line, steady and bright after the lock, with the width of the beam drawn as two edge lines. */

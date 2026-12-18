@@ -9,7 +9,7 @@ public final class SeraphAttackEntities {
 		var all = new Object[] {SeraphHaloEntity.TYPE, SeraphFeatherEntity.TYPE, SeraphRainFeatherEntity.TYPE, SeraphLaserEntity.TYPE, SeraphChainEntity.TYPE,
 				SeraphBladeCircleEntity.TYPE, SeraphCageEntity.TYPE, SeraphLightBladeEntity.TYPE, SeraphJudgmentEntity.TYPE, SeraphNovaEntity.TYPE,
 				SeraphShockwaveEntity.TYPE, SeraphCollapseEntity.TYPE, SeraphFeatherShieldEntity.TYPE, SeraphHaloScaleEntity.TYPE,
-				SeraphClockEntity.TYPE};
-		assert all.length == 15;
+				SeraphClockEntity.TYPE, SeraphPillarEntity.TYPE};
+		assert all.length == 16;
 	}
 }
