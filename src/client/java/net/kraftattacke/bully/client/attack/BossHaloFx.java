@@ -197,7 +197,7 @@ final class BossHaloFx {
 		}
 		int slot = (int) (n.age / 6.0);
 		Integer last = FAN_SLOT.put(n.id, slot);
-		return last == null || last != slot;
+		return last == null || last.intValue() != slot;
 	}
 
 	/** Thin flickering aim line, steady and bright after the lock, with the width of the beam drawn as two edge lines. */

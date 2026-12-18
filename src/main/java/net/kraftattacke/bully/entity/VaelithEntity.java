@@ -1604,8 +1604,10 @@ public class VaelithEntity extends Monster implements GeoEntity {
 		line = reach < 0.5 ? new Vec3(0, 0, 1) : line.scale(1.0 / reach);
 		int count = phase() == 3 ? 5 : 3;
 		for (int i = 0; i < count; i++) {
-			double back = Math.min(i * 4.0, Math.max(0.0, reach - 3.0)); // never closer than 3 blocks to the boss
-			net.kraftattacke.bully.entity.attack.SeraphPillarEntity.spawn(this, at.subtract(line.scale(back)), i);
+			if (i > 0 && i * 4.0 > reach - 3.0) {
+				break; // never closer than 3 blocks to the boss, and no two seals on the same spot
+			}
+			net.kraftattacke.bully.entity.attack.SeraphPillarEntity.spawn(this, at.subtract(line.scale(i * 4.0)), i);
 		}
 		if (phase() == 3) {
 			Vec3 side = new Vec3(-line.z, 0, line.x).scale(3.5);
