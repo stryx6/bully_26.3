@@ -73,6 +73,7 @@ public class SeraphAttackRenderer<T extends SeraphAttackEntity> extends EntityRe
 		reg(SeraphNovaEntity.TYPE, ZonePainters::nova);
 		reg(SeraphShockwaveEntity.TYPE, ZonePainters::shockwave);
 		reg(SeraphCollapseEntity.TYPE, ZonePainters::collapse);
+		reg(net.kraftattacke.bully.entity.attack.SeraphPillarEntity.TYPE, PillarFx::paint);
 		reg(net.kraftattacke.bully.entity.attack.SeraphClockEntity.TYPE, (s, pose, c, cam) -> net.kraftattacke.bully.client.vfx.BossUltimateFx.clock(s.x, s.y, s.z, s.age, s.a, s.b, s.end));
 	}
 

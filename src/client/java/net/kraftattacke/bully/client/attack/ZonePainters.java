@@ -90,6 +90,10 @@ final class ZonePainters {
 
 	/** Expanding shockwave ring (sweep / dive / collapse, A = kind) over its lifetime: flash disc + bright front + dust band behind it. */
 	static void shockwave(SeraphAttackRenderer.State s, PoseStack pose, SubmitNodeCollector c, Vector3f cam) {
+		if (s.a == net.kraftattacke.bully.entity.attack.SeraphShockwaveEntity.RING) {
+			RingFx.paint(s);
+			return;
+		}
 		float t = Mth.clamp(s.age / Math.max(1, s.lifetime), 0, 1);
 		float k = 1.0F - smooth(t);
 		if (k <= 0.01F) {

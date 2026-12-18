@@ -237,10 +237,16 @@ public class VaelithEntity extends Monster implements GeoEntity {
 		attack(Atk.CHAIN, SeraphState.CHAIN, idle, SeraphState.length(SeraphState.CHAIN), 9, 0, 100);
 		attack(Atk.BLADE_CIRCLE, SeraphState.BLADE_CIRCLE, idle, 60, 0, 0, 100);
 		attack(Atk.LIGHT_BLADES, SeraphState.LIGHT_BLADES, idle, 140, 0, 0, 100);
+		attack(Atk.HOLY_PILLARS, SeraphState.HOLY_PILLARS, idle, SeraphState.length(SeraphState.HOLY_PILLARS), 0, 0, 60);
+		attack(Atk.BEAM_FAN, SeraphState.BEAM_FAN, idle, SeraphState.length(SeraphState.BEAM_FAN), 0, 0, 30);
+		attack(Atk.MERCY_CHAIN, SeraphState.MERCY_CHAIN, idle, SeraphState.length(SeraphState.MERCY_CHAIN), 18, 5, 24);
 		// dive: leap in when the target is far, otherwise straight down; the dive sweep variant uses the same state
 		entry(Atk.DIVE, SeraphState.LEAP_DIVE, LEAP_RANGE, 100);
 		entry(Atk.DIVE, SeraphState.DIVE, 0, LEAP_RANGE);
 		entry(Atk.DIVE_SWEEP, SeraphState.DIVE, 0, 100);
+		// Nimbus Shockring: the same dive, but the landing sends a ring along the ground instead of the instant blast
+		entry(Atk.NIMBUS_RING, SeraphState.LEAP_DIVE, LEAP_RANGE, 100);
+		entry(Atk.NIMBUS_RING, SeraphState.DIVE, 0, LEAP_RANGE);
 		runner(SeraphState.LEAP_DIVE, SeraphState.DIVE, SeraphState.length(SeraphState.LEAP_DIVE), 0);
 		runner(SeraphState.DIVE, idle, 52, 16);
 		// combo: leap in when far, then A -> B -> A (-> B in phase 3) -> end clip (the punish window)
@@ -293,7 +299,7 @@ public class VaelithEntity extends Monster implements GeoEntity {
 		for (String c : new String[] {"dash_start", "dash_loop", "dash_end", "dive_start", "dive_fall", "dive_land", "feather_rain_start", "feather_rain_loop", "feather_rain_end", "blade_circle_start", "blade_circle_loop", "blade_circle_end", "stun_loop", "stun_end"}) {
 			clipStates.put(c, new net.minecraft.world.entity.AnimationState());
 		}
-		for (int s = 1; s < 37; s++) {
+		for (int s = 1; s < 40; s++) {
 			String c = SeraphState.clip(s);
 			if (c != null) {
 				clipStates.computeIfAbsent(c, k -> new net.minecraft.world.entity.AnimationState());
@@ -400,11 +406,12 @@ public class VaelithEntity extends Monster implements GeoEntity {
 		atkCooldown[slot] = a.cooldown;
 		lastAttack = a;
 		pendingSweep = a == Atk.DIVE_SWEEP;
+		pendingRing = a == Atk.NIMBUS_RING;
 	}
 
 	/** Bow attacks need the bow in hand, scythe attacks the scythe; the feather wave works with both. */
 	private boolean weaponFits(Atk a) {
-		if (a == Atk.FEATHER_WAVE) {
+		if (a == Atk.FEATHER_WAVE || a == Atk.NIMBUS_RING || a == Atk.HOLY_PILLARS || a == Atk.BEAM_FAN || a == Atk.MERCY_CHAIN) {
 			return true;
 		}
 		boolean bow = switch (a) { case ARROW, VOLLEY, FAN, CHARGE, HALO, HALO_LASER -> true; default -> false; };
@@ -444,6 +451,10 @@ public class VaelithEntity extends Monster implements GeoEntity {
 			case "DIVE" -> far ? SeraphState.LEAP_DIVE : SeraphState.DIVE;
 			case "SWITCH" -> SeraphState.WEAPON_SWITCH;
 			case "SWITCH_BOW" -> SeraphState.WEAPON_SWITCH_BOW;
+			case "NIMBUS_RING" -> { pendingRing = true; yield far ? SeraphState.LEAP_DIVE : SeraphState.DIVE; }
+			case "HOLY_PILLARS" -> SeraphState.HOLY_PILLARS;
+			case "BEAM_FAN" -> SeraphState.BEAM_FAN;
+			case "MERCY_CHAIN" -> SeraphState.MERCY_CHAIN;
 			case "DIVE_SWEEP" -> { pendingSweep = true; yield SeraphState.DIVE; }
 			default -> throw new IllegalArgumentException(name);
 		};
@@ -500,6 +511,18 @@ public class VaelithEntity extends Monster implements GeoEntity {
 			case SeraphState.REFLECT -> {
 				if (t == 0) { reflectCooldown = 240; rangedHits.clear(); playSound(ModSounds.SERAPH_COLLAPSE_CHARGE, 2.0F, 1.6F); }
 				if (t == 10) { reflectTicks = 40; net.kraftattacke.bully.entity.attack.SeraphFeatherShieldEntity.spawn(this, 40); }
+			}
+			case SeraphState.HOLY_PILLARS -> { if (t == 0) holyPillars(target); }
+			case SeraphState.BEAM_FAN -> { if (t == 0) beamFan(target); }
+			case SeraphState.MERCY_CHAIN -> {
+				if (t == 0) {
+					attackCooldown = Math.max(attackCooldown, 90);
+					playSound(SoundEvents.CHAIN_PLACE, 3.0F, 0.6F);
+					SeraphCinematics.telegraph(this, target.position(), 2.0F, MERCY_AIM);
+				}
+				if (t == MERCY_AIM) {
+					net.kraftattacke.bully.entity.attack.SeraphChainEntity.spawnMercy(this, target);
+				}
 			}
 			case SeraphState.BLADE_CIRCLE -> { if (t == 0) bladeCircle(); }
 			case SeraphState.CAGE -> { if (t == 0) wingClipCage(target); }
@@ -1347,7 +1370,7 @@ public class VaelithEntity extends Monster implements GeoEntity {
 	// ---------------------------------------------------------------- attack selection (per-phase attack sets)
 
 	private enum Atk {
-		ARROW(40), VOLLEY(200), HALO(120), SWEEP(90), RAIN(240), DIVE(270), FAN(270), DASH_SWEEP(140), COLLAPSE(380), CHARGE(300), DIVE_SWEEP(300), FEATHER_WAVE(160), CHAIN(260), BLADE_CIRCLE(300), HALO_LASER(300), COMBO(260), LIGHT_BLADES(420);
+		ARROW(40), VOLLEY(200), HALO(120), SWEEP(90), RAIN(240), DIVE(270), FAN(270), DASH_SWEEP(140), COLLAPSE(380), CHARGE(300), DIVE_SWEEP(300), FEATHER_WAVE(160), CHAIN(260), BLADE_CIRCLE(300), HALO_LASER(300), COMBO(260), LIGHT_BLADES(420), NIMBUS_RING(340), HOLY_PILLARS(300), BEAM_FAN(380), MERCY_CHAIN(340);
 
 		final int cooldown;
 
@@ -1360,7 +1383,7 @@ public class VaelithEntity extends Monster implements GeoEntity {
 	private Atk lastAttack;
 	/** Running attack effects (chain, blade circle, laser): return true when finished. */
 	private final List<java.util.function.Predicate<ServerLevel>> timers = new ArrayList<>();
-	private boolean pendingSweep;
+	private boolean pendingSweep, pendingRing;
 	private boolean chargeDash, dashHit;
 
 	/** Locks the attack cadence and dashes for the length of a bow clip so the animation is not cut off. */
@@ -1384,11 +1407,11 @@ public class VaelithEntity extends Monster implements GeoEntity {
 	private static double weight(Atk a, int phase, boolean near) {
 		return switch (phase) {
 			// phase 1: bow only (ranged)
-			case 1 -> switch (a) { case ARROW -> near ? 1 : 3; case VOLLEY -> near ? 3 : 2; case HALO -> 2; case FAN -> near ? 1 : 2; case FEATHER_WAVE -> 2; default -> 0; };
+			case 1 -> switch (a) { case ARROW -> near ? 1 : 3; case VOLLEY -> near ? 3 : 2; case HALO -> 2; case FAN -> near ? 1 : 2; case FEATHER_WAVE -> 2; case HOLY_PILLARS -> 2.5; case NIMBUS_RING -> near ? 3 : 1.5; default -> 0; };
 			// phase 2: scythe only (melee), no feathers, chains or rain from afar
-			case 2 -> switch (a) { case COMBO -> 3; case LIGHT_BLADES -> 2.5; case DIVE -> near ? 1.5 : 2; case SWEEP -> near ? 3 : 0.5; case DASH_SWEEP -> near ? 4 : 3; default -> 0; };
+			case 2 -> switch (a) { case COMBO -> 3; case LIGHT_BLADES -> 2.5; case DIVE -> near ? 1.5 : 2; case SWEEP -> near ? 3 : 0.5; case DASH_SWEEP -> near ? 4 : 3; case BEAM_FAN -> 2.5; case MERCY_CHAIN -> near ? 1 : 2.5; default -> 0; };
 			// phase 3: both, bow from afar and scythe up close
-			default -> switch (a) { case COMBO -> near ? 4 : 1.5; case LIGHT_BLADES -> 3; case COLLAPSE -> 1.5; case DIVE_SWEEP -> 3; case SWEEP -> near ? 3 : 0; case BLADE_CIRCLE -> near ? 3 : 1; case CHARGE -> near ? 1 : 3; case ARROW -> near ? 0.5 : 2; case VOLLEY -> near ? 1 : 2; case HALO_LASER -> near ? 1 : 3; case FEATHER_WAVE -> 1.5; default -> 0; };
+			default -> switch (a) { case COMBO -> near ? 4 : 1.5; case LIGHT_BLADES -> 3; case COLLAPSE -> 1.5; case DIVE_SWEEP -> 3; case SWEEP -> near ? 3 : 0; case BLADE_CIRCLE -> near ? 3 : 1; case CHARGE -> near ? 1 : 3; case ARROW -> near ? 0.5 : 2; case VOLLEY -> near ? 1 : 2; case HALO_LASER -> near ? 1 : 3; case FEATHER_WAVE -> 1.5; case HOLY_PILLARS -> 3; case NIMBUS_RING -> near ? 2 : 1; case BEAM_FAN -> 1.5; case MERCY_CHAIN -> 1.5; default -> 0; };
 		};
 	}
 
@@ -1418,6 +1441,7 @@ public class VaelithEntity extends Monster implements GeoEntity {
 		}
 		chargeTicks = 0;
 		pendingSweep = false;
+		pendingRing = false;
 		int st = getAttackState();
 		if (st != SeraphState.SPAWN && st != SeraphState.PHASE_CHANGE && st != SeraphState.DEATH) {
 			setAttackState(SeraphState.IDLE);
@@ -1564,6 +1588,41 @@ public class VaelithEntity extends Monster implements GeoEntity {
 		Vec3 c = target.position().add(0, 0.3, 0);
 		int slots = phase() == 3 ? 12 : 10;
 		net.kraftattacke.bully.entity.attack.SeraphCageEntity.spawn(this, c, slots, random.nextInt(slots));
+	}
+
+	private static final int MERCY_AIM = 18;
+
+	/**
+	 * Holy Pillars: gold seals mark the ground under the target and along the line from the boss to it, fixed where they appear.
+	 * 1.2 s later a pillar of light erupts from each, the far ones first. Phase 1 marks 3 spots, phase 3 marks 5 plus two beside the target.
+	 */
+	private void holyPillars(LivingEntity target) {
+		playSound(ModSounds.SERAPH_COLLAPSE_CHARGE, 3.0F, 1.3F);
+		Vec3 at = target.position();
+		Vec3 line = at.subtract(position()).multiply(1, 0, 1);
+		double reach = line.length();
+		line = reach < 0.5 ? new Vec3(0, 0, 1) : line.scale(1.0 / reach);
+		int count = phase() == 3 ? 5 : 3;
+		for (int i = 0; i < count; i++) {
+			double back = Math.min(i * 4.0, Math.max(0.0, reach - 3.0)); // never closer than 3 blocks to the boss
+			net.kraftattacke.bully.entity.attack.SeraphPillarEntity.spawn(this, at.subtract(line.scale(back)), i);
+		}
+		if (phase() == 3) {
+			Vec3 side = new Vec3(-line.z, 0, line.x).scale(3.5);
+			net.kraftattacke.bully.entity.attack.SeraphPillarEntity.spawn(this, at.add(side), 1);
+			net.kraftattacke.bully.entity.attack.SeraphPillarEntity.spawn(this, at.subtract(side), 1);
+		}
+	}
+
+	/** Lightbeam Fan: three seals open in front of the boss, then their beams sweep across the ground with gaps between them. */
+	private void beamFan(LivingEntity target) {
+		playSound(ModSounds.SERAPH_COLLAPSE_CHARGE, 3.0F, 1.2F);
+		Vec3 dir = target.position().subtract(position()).multiply(1, 0, 1);
+		float yaw = dir.lengthSqr() < 0.01 ? getYRot() : (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
+		for (int i = 0; i < 3; i++) {
+			net.kraftattacke.bully.entity.attack.SeraphLaserEntity.spawnFan(this, yaw, i);
+		}
+		after(66, () -> openPunish((ServerLevel) level(), 40));
 	}
 
 	/** Eight blades of light orbit the boss for 3 s. */
@@ -1894,6 +1953,9 @@ public class VaelithEntity extends Monster implements GeoEntity {
 			if (pendingSweep) {
 				pendingSweep = false;
 				wingSweep(level); // the sweep is the hit (6.5 covers the dive's 5), so no second one
+			} else if (pendingRing) {
+				pendingRing = false;
+				net.kraftattacke.bully.entity.attack.SeraphShockwaveEntity.spawn(this, position(), net.kraftattacke.bully.entity.attack.SeraphShockwaveEntity.RING);
 			} else {
 				net.kraftattacke.bully.entity.attack.SeraphShockwaveEntity.spawn(this, position().add(0, 1.0, 0), net.kraftattacke.bully.entity.attack.SeraphShockwaveEntity.DIVE);
 			}

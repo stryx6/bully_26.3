@@ -9,12 +9,13 @@ public final class SeraphState {
 	public static final int IDLE = 0, SPAWN = 1, PHASE_CHANGE = 2, STUN = 3, DEATH = 4, WEAPON_SWITCH = 5, WEAPON_SWITCH_BOW = 6,
 			ARROW = 7, VOLLEY = 8, FAN = 9, CHARGE = 10, HALO = 11, HALO_LASER = 12, SWEEP = 13, DASH = 14, LEAP = 15,
 			COMBO_A = 16, COMBO_B = 17, COMBO_C = 18, COMBO_D = 19, COMBO_END = 20, DIVE = 21, RAIN = 22, FEATHER_WAVE = 23,
-			CHAIN = 24, BLADE_CIRCLE = 25, LIGHT_BLADES = 26, NOVA = 27, JUDGMENT = 28, COLLAPSE = 29, LEAP_COMBO = 30, LEAP_DIVE = 31, DASH_SWEEP = 32, CAGE = 33, JCHAIN = 34, REFLECT = 35, CLOCK = 36;
+			CHAIN = 24, BLADE_CIRCLE = 25, LIGHT_BLADES = 26, NOVA = 27, JUDGMENT = 28, COLLAPSE = 29, LEAP_COMBO = 30, LEAP_DIVE = 31, DASH_SWEEP = 32, CAGE = 33, JCHAIN = 34, REFLECT = 35, CLOCK = 36,
+			HOLY_PILLARS = 37, BEAM_FAN = 38, MERCY_CHAIN = 39;
 
 	/** Clip per state id (null = none). Combo states C and D replay the clips of A and B. */
-	private static final String[] CLIP = new String[37];
+	private static final String[] CLIP = new String[40];
 	/** Clip length in ticks per state id. */
-	private static final int[] LENGTH = new int[37];
+	private static final int[] LENGTH = new int[40];
 
 	private static void def(int state, String clip, int length) {
 		CLIP[state] = clip;
@@ -58,6 +59,9 @@ public final class SeraphState {
 		def(JUDGMENT, "ultimate_sword", 160);
 		def(CLOCK, "ultimate_sword", 32); // Golden Clock: the sword raise only; Task 3 swaps in its own clip
 		def(COLLAPSE, "collapse", 50);
+		def(HOLY_PILLARS, "light_chain", 52);
+		def(BEAM_FAN, "halo_laser", 60);
+		def(MERCY_CHAIN, "light_chain", 52);
 	}
 
 	private SeraphState() {
